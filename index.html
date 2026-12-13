@@ -4,7 +4,7 @@
 <title>Tupos tutuksi vol 2</title>
 <style>
 html,body{margin:0;height:100%;background:#1b2a1b;overflow:hidden;font-family:Arial,Helvetica,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
-canvas{display:block}#c{position:absolute;left:0;top:0;pointer-events:none;z-index:2}#hud,#msg,#speedo,#spbar,#splbl,.btn,#top,#lim,#warn,#liccon,#cpad,.joy{z-index:3}#menu,#end{z-index:5}
+canvas{display:block}#c{position:absolute;left:0;top:0;pointer-events:none;z-index:2}#hud,#msg,#speedo,#spbar,#splbl,.btn,#top,#lim,#warn,#liccon,#cpad,.joy{z-index:3}#menu,#end{z-index:5}#warn{z-index:4}
 #road{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:none;background:#1d4f9c;color:#fff;border:3px solid #fff;border-radius:6px;padding:5px 16px;font:bold 22px Arial;box-shadow:0 2px 8px rgba(0,0,0,.5);z-index:3;pointer-events:none;white-space:nowrap}
 #hud{position:absolute;left:10px;top:10px;color:#fff;font-size:15px;text-shadow:0 1px 3px #000;line-height:1.45;pointer-events:none;max-width:62vw}
 #hud b{color:#ffd400}
@@ -22,7 +22,7 @@ canvas{display:block}#c{position:absolute;left:0;top:0;pointer-events:none;z-ind
 #top{position:absolute;right:10px;top:10px;display:flex;gap:6px}
 #jbD{position:absolute;right:10px;top:226px;z-index:3;max-width:160px;background:rgba(0,0,0,.55);color:#fff;border:1px solid #ffd400;border-radius:6px;padding:6px 9px;font-size:12px;line-height:1.25;cursor:pointer;user-select:none;-webkit-user-select:none}
 #top div{background:rgba(0,0,0,.45);color:#fff;border:1px solid #ffd400;border-radius:6px;padding:6px 9px;font-size:13px}
-#liccon{position:absolute;left:10px;top:122px;width:230px;background:#0d1b2a;border:3px solid #6b7785;border-radius:8px;color:#d8f3ff;font:13px 'Courier New',monospace;padding:6px 8px;display:none;pointer-events:none;box-shadow:0 3px 10px rgba(0,0,0,.6)}
+#liccon{position:absolute;right:10px;top:54px;transform-origin:top right;width:230px;background:#0d1b2a;border:3px solid #6b7785;border-radius:8px;color:#d8f3ff;font:13px 'Courier New',monospace;padding:6px 8px;display:none;pointer-events:none;box-shadow:0 3px 10px rgba(0,0,0,.6)}
 #liccon .h{display:flex;justify-content:space-between;background:#f2c200;color:#000;font-weight:bold;padding:2px 5px;margin:-3px -5px 5px;border-radius:3px}
 #liccon .r{display:flex;justify-content:space-between}#liccon .v{color:#7dff8a;font-weight:bold}
 #liccon .bar{height:12px;background:#22313f;border:1px solid #6b7785;margin:4px 0 2px;position:relative}#liccon .bar i{display:block;height:100%}
@@ -40,8 +40,8 @@ canvas{display:block}#c{position:absolute;left:0;top:0;pointer-events:none;z-ind
 .joy .jlf{left:6px;top:50%;transform:translateY(-50%);width:40px;text-align:left}.joy .jrt{right:6px;top:50%;transform:translateY(-50%);width:40px;text-align:right}
 .joy .jtt{position:absolute;top:-17px;left:0;right:0;text-align:center;color:#ffd400;font:bold 11px Arial;text-shadow:0 1px 2px #000;pointer-events:none}
 @media (max-width:1150px){#hud{top:50px}}
-@media (max-width:600px){#hud{top:50px;font-size:13px;max-width:calc(100vw - 190px)}#road{bottom:98px;font-size:16px;padding:4px 10px}#lim{right:14px;bottom:auto;top:200px;width:44px;height:44px;font-size:17px;border-width:6px}#liccon{font-size:11px;width:180px}}
-@media (max-height:520px){#liccon{font-size:11px;width:196px;padding:4px 6px}.cb{height:40px;font-size:11px}#cpad{grid-template-columns:repeat(2,64px);gap:5px;bottom:150px!important}#hud{font-size:13px}.joy{width:124px;height:124px;bottom:12px}.joy .knob{width:44px;height:44px}body.touch #liccon .joyd{display:none}body.touch #joyL{left:214px}}
+@media (max-width:600px){#hud{top:50px;font-size:13px;max-width:calc(100vw - 190px)}#road{bottom:98px;font-size:16px;padding:4px 10px}#lim{right:14px;bottom:auto;top:200px;width:44px;height:44px;font-size:17px;border-width:6px}#liccon{font-size:11px;width:180px}body.crn #hud{max-width:calc(100vw - 234px)}}
+@media (max-height:520px){#liccon{font-size:11px;width:196px;padding:4px 6px}.cb{height:40px;font-size:11px}#cpad{grid-template-columns:repeat(2,64px);gap:5px;bottom:150px!important}#hud{font-size:13px}.joy{width:124px;height:124px;bottom:12px}.joy .knob{width:44px;height:44px}body.touch #liccon .joyd{display:none}}
 #cpad{position:absolute;right:12px;bottom:186px;display:none;grid-template-columns:repeat(2,72px);gap:6px}
 .cb{height:46px;border-radius:9px;background:rgba(255,212,0,.22);border:2px solid rgba(255,212,0,.8);color:#fff;font:bold 12px Arial;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1}
 #menu{position:absolute;inset:0;background:rgba(10,20,10,.94);color:#fff;overflow:auto;text-align:center;padding:18px 12px 40px;box-sizing:border-box}
@@ -70,7 +70,7 @@ canvas{display:block}#c{position:absolute;left:0;top:0;pointer-events:none;z-ind
 <div class="cb" id="ck">Kuorma ⟲</div><div class="cb" id="cl">Kuorma ⟳</div></div>
 <div class="joy" id="joyL"><div class="jtt">VASEN OHJAIN</div><div class="jlab ju"></div><div class="jlab jdn"></div><div class="jlab jlf"></div><div class="jlab jrt"></div><div class="knob"></div></div>
 <div class="joy" id="joyR"><div class="jtt">OIKEA OHJAIN</div><div class="jlab ju"></div><div class="jlab jdn"></div><div class="jlab jlf"></div><div class="jlab jrt"></div><div class="knob"></div></div>
-<div id="menu"><h1>Tupos tutuksi vol 2</h1>
+<div id="menu"><h1>Tupos tutuksi vol 2</h1><div style="font-size:11px;opacity:.6;margin:-6px 0 6px">versio 13.12.2026 klo 21 · nosturi: oikea ohjain ↑ = koukku ylös</div>
 <p>Aja Tupoksen oikeita katuja pitkin oikeassa maastossa (OpenStreetMap ja Copernicus-korkeusmalli). Mukana ovat liikenne, nopeusrajoitukset, vuorokaudenajat ja sää, tutut paikat, oikea nosturikeikka ja uutena 🍕 Pizzalähetti Limingan keskustasta Tupokseen.</p>
 <p style="font-size:13px;opacity:.85">Ohjaus: nuolet tai WASD, välilyönti on jarru ja Shift erikoiskyky. C vaihtaa kameraa, M kartan mittakaavaa ja +/− zoomaa. Pizzalähetissä N vaihtaa kohdetta. Puhelimessa käytä ruudun painikkeita.</p>
 <p style="font-size:13px;opacity:.85"><b>Nosturi (LTM) kuin Liebherrin ohjaimilla:</b> T laskee tukijalat. <b>Vasen ohjain = WASD</b>: A/D kääntö vasemmalle/oikealle, W teleskooppi ulos, S sisään. <b>Oikea ohjain = nuolet</b>: ↑ vinssi ylös (nosto), ↓ vinssi alas (lasku), ← puomi ylös, → puomi alas. Nopeus kiihtyy pehmeästi, kun näppäintä pidetään pohjassa. G koukku kiinni/irti, K/L kuorman kääntö, H rakennuksen nopeutus. <b>J tai ⏭ Keikalle</b> siirtää nosturin suoraan keikan työmaalle (ajo jää väliin; tukijalat lasketaan itse T:llä, ja keikan aika ja mitaliraja lasketaan saapumisesta ilman ajo-osuutta). Vanhat näppäimet Q/E, R/F, Z/X ja V/B toimivat yhä. Kosketusnäytöllä on kaksi virtuaalista ohjainta.</p>
@@ -236,7 +236,7 @@ const roadM={};
  roadM.edge=addMesh(edge,0xd8d2c0,PO);roadM.main=addMesh(mainA,0x48484d,PO);roadM.minor=addMesh(minorA,0x4c4c51,PO);roadM.gravel=addMesh(gravel,0x9b8a62,PO);roadM.light=addMesh(light,0xc9b88a,PO);
  const lake=GB();for(const w of waters){if(w.t==='water'){let pts=w.p.slice();if(pts.length>3&&pts[0][0]===pts[pts.length-1][0]&&pts[0][1]===pts[pts.length-1][1])pts.pop();let lo=Infinity;for(const q of pts)lo=Math.min(lo,groundH(q[0],q[1]));const v2=pts.map(q=>new THREE.Vector2(q[0],q[1]));try{const tris=THREE.ShapeUtils.triangulateShape(v2,[]);for(const t of tris)for(const i of t)lake.push(pts[i][0],lo+0.12,pts[i][1]);}catch(e){}}else ribbon(river,w.p,4,0.1,true);}
  roadM.lake=addMesh(lake,0x3b7fb5,Object.assign({roughness:0.25,metalness:0.1},PO));roadM.river=addMesh(river,0x3b7fb5,Object.assign({roughness:0.25,metalness:0.1},PO));}
-// --- buildings (familiar places coloured, home marked) ---
+// --- buildings (familiar places coloured) ---
 const POICOL={school:0xf0a830,kindergarten:0xe58fd0,library:0x4f8fe0,clinic:0x5fc4a8,dentist:0x5fc4a8,shop:0xd8322a,convenience:0xd8322a,supermarket:0xd8322a,social_facility:0xb39ddb,pharmacy:0x5fc4a8};
 const bPoi=new Map();(MAP.pois||[]).forEach((p,i)=>{if(p[4]>=0){if(!bPoi.has(p[4]))bPoi.set(p[4],[]);bPoi.get(p[4]).push(i);}});
 const HOMEB=MAP.home;const bInfo=[];
@@ -246,7 +246,7 @@ const bldM={walls:[],roof:null};
  blds.forEach((b,bi)=>{let pts=b.p.slice();if(pts.length>3&&pts[0][0]===pts[pts.length-1][0]&&pts[0][1]===pts[pts.length-1][1])pts.pop();if(pts.length<3)return;
   const area=(b.x1-b.x0)*(b.y1-b.y0);const hsh=((bi*2654435761)>>>0)%1000/1000;let h=area>600?6+hsh*5:area>120?3.6+hsh*2.4:2.6+hsh;
   let lo=Infinity,hi=-Infinity;for(const q of pts){const g=groundH(q[0],q[1]);lo=Math.min(lo,g);hi=Math.max(hi,g);}const base=lo-0.4,top=hi+h;
-  let col=cols[bi%3];const pl=bPoi.get(bi);if(pl)col=POICOL[MAP.pois[pl[0]][1]]||col;if(bi===HOMEB)col=0xa8352a;if(MAP.pizza&&bi===MAP.pizza.bi){col=0xe8d9b0;}
+  let col=cols[bi%3];const pl=bPoi.get(bi);if(pl)col=POICOL[MAP.pois[pl[0]][1]]||col;if(MAP.pizza&&bi===MAP.pizza.bi){col=0xe8d9b0;}
   bInfo[bi]={top,cx:(b.x0+b.x1)/2,cz:(b.y0+b.y1)/2,pts};
   const Wl=wg(col);for(let i=0;i<pts.length;i++){const a=pts[i],c=pts[(i+1)%pts.length];Wl.push(a[0],base,a[1], c[0],base,c[1], c[0],top,c[1], a[0],base,a[1], c[0],top,c[1], a[0],top,a[1]);}
   try{const tris=THREE.ShapeUtils.triangulateShape(pts.map(q=>new THREE.Vector2(q[0],q[1])),[]);for(const t of tris)for(const i of t)roof.push(pts[i][0],top,pts[i][1]);}catch(e){}});
@@ -330,9 +330,7 @@ const poiLabels=[];
   if(big)placeBoard(name,KIND[kind]||'',bg,'#fff',bx+(n?Math.cos(n)*2.5*n:0),bz+(n?Math.sin(n)*2.5*n:0),2.6,1.3);else placeBoard(name,KIND[kind]||'',bg,'#fff',bx,bz,2.0,0.9);
   const lt=boardTex(name,null,bg,'#fff');const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:lt.t,depthWrite:false,fog:false}));const lh=big?2.6:1.8;spr.scale.set(lh*lt.aspect,lh,1);
   const sx=big?bInfo[bi].cx:x,sz=big?bInfo[bi].cz:z;spr.position.set(sx,top+(big?3:5)+n*2.9,sz);spr.renderOrder=6;spr.userData.noCollide=true;scene.add(spr);poiLabels.push({spr,x:sx,z:sz,far:big?600:280,near:big?12:35});});
- // home
- const hb=bInfo[HOMEB];if(hb){const [hx,hz]=poiBoardPos(HOMEB,hb.cx,hb.cz);placeBoard('🏠 Koti','Juhannussauna 12','#a8352a','#fff',hx,hz,2.4,1.4);
-  const lt=boardTex('🏠 Koti',null,'#a8352a','#fff');const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:lt.t,depthWrite:false,fog:false}));spr.scale.set(3*lt.aspect,3,1);spr.position.set(hb.cx,hb.top+3.5,hb.cz);spr.renderOrder=6;spr.userData.noCollide=true;scene.add(spr);poiLabels.push({spr,x:hb.cx,z:hb.cz,far:900,near:10});}}
+}
 function updateLabels(){const big=vk==='ltm'||vk==='lumiaura'?1.5:1;for(const l of nameLabels){const d=Math.hypot(l.x-car.x,l.z-car.y);l.spr.visible=d<260;if(l.spr.visible){l.spr.material.opacity=d<180?1:1-(d-180)/80;l.spr.position.y=l.gy+5.5*big;}}
  for(const l of poiLabels){const d=Math.hypot(l.x-car.x,l.z-car.y);l.spr.visible=d<l.far&&d>l.near;}}
 
@@ -899,7 +897,7 @@ function setupKatos(){const hb=bInfo[HOMEB];if(!hb)return false;const rp=closest
  JOB.mkF=placeMk(rectMarker(8.0,6.0,'Katto rungon päälle',{posts:false,ly:2}),F.x,F.z,F.yaw,frameTop+0.02);JOB.mkF.visible=false;
  JOB.workers=[0,1,2].map(i=>{const g=jobAdd(makeWorker(i));const x=A.x+(i-1)*1.2,z=A.z+5.5;return {g,x,z,tx:x,tz:z,h:0,ph:i*2,work:false};});
  clearTrees(F.x,F.z,7);clearTrees(A.x,A.z,7);
- jobTail('katos',S,'Juhannussauna 12 (koti)','Nosta valmis autokatoksen katto (2,5 t) sivuun, odota että kirvesmiehet rakentavat rungon, ja nosta katto takaisin rungon päälle');return true;}
+ jobTail('katos',S,'Juhannussauna 12','Nosta valmis autokatoksen katto (2,5 t) sivuun, odota että kirvesmiehet rakentavat rungon, ja nosta katto takaisin rungon päälle');return true;}
 function setupSiilo(){const si=schoolInfo();if(!si)return false;const hc=si.hc;const rp=closestRoadPoint(hc.cx,hc.cz,motorRoad);if(!rp)return false;const S={x:rp.x,y:rp.y,h:rp.h};
  const B=findSpot(hc.cx,hc.cz,S,2.4,2.4,[0],7,24,[]);if(!B)return false;const Pk=findSpot(S.x,S.y,S,2.0,2.0,[0],7,15,[{x:B.x,z:B.z,r:4}]);if(!Pk)return false;
  const g0=groundH(B.x,B.z),top=g0+0.9;const pl=new THREE.Group();const conc=stdM(0xa9a59c,{roughness:0.95});const c=new THREE.Mesh(new THREE.CylinderGeometry(1.9,2.0,1.5,28),conc);c.position.y=0.15;c.castShadow=c.receiveShadow=true;pl.add(c);
@@ -1373,10 +1371,11 @@ function frame(now){const rdt=(now-last)/1000;const dt=Math.min(0.05,rdt);last=n
  drawLiccon(dt);
  const showDrive=running&&!crane;['bl','br','bf','bb','bs'].forEach(id=>$(id).style.display=showDrive?'flex':'none');$('bt').style.display=running&&vk==='ltm'?'flex':'none';$('pzN').style.display=running&&mode==='pizza'?'':'none';$('jbF').style.display=running&&JOB.active&&JOB.phase==='build'?'':'none';$('jbT').style.display=jobTeleportShown()?'':'none';$('jbD').style.display=jobDeclineShown()?'':'none';$('ch').style.display=JOB.active&&JOB.kind==='katos'?'':'none';$('bt').textContent=crane?'TUET YLÖS':'TUET';{const cr=running&&crane&&CR.state==='ready',js=cr&&SHOW_JOY,short=innerHeight<=520;$('cpad').style.display=cr?'grid':'none';
   // 📞 decline button: under the minimap; when the crane pad is shown it sits left of the pad so they never overlap
-  {const d=$('jbD').style;if(cr&&d.display!=='none'){const cp=$('cpad');d.right=(cp.offsetWidth+24)+'px';d.left='auto';d.top=Math.max(60,cp.getBoundingClientRect().top)+'px';}else if(d.display!=='none'){const hu=$('hud');d.right='auto';d.left='10px';d.top=(hu.offsetTop+hu.offsetHeight+8)+'px';}}$('joyL').style.display=$('joyR').style.display=js?'block':'none';
+  craneLayout(short);
+  {const d=$('jbD').style;if(cr&&d.display!=='none'&&SHOW_JOY&&short){const cr2=$('cpad').getBoundingClientRect();d.left=Math.round(cr2.left)+'px';d.right='auto';d.top=Math.round(cr2.top-$('jbD').offsetHeight-8)+'px';}else if(cr&&d.display!=='none'){const cp=$('cpad'),cr2=cp.getBoundingClientRect();if(cr2.left<innerWidth/2){d.left=(cr2.right+12)+'px';d.right='auto';}else{d.right=(cp.offsetWidth+24)+'px';d.left='auto';}d.top=Math.max(60,cr2.top)+'px';}else if(d.display!=='none'){const hu=$('hud');d.right='auto';d.left='10px';d.top=(hu.offsetTop+hu.offsetHeight+8)+'px';}}$('joyL').style.display=$('joyR').style.display=js?'block':'none';
   // TUET button: above the left stick (touch), beside the stick on short screens, right of the LICCON panel on desktop
-  const bt=$('bt').style;if(!crane){bt.left='';bt.bottom='100px';}else if(SHOW_JOY){bt.left=short?'350px':'';bt.bottom=short?'30px':'176px';}else{bt.left=($('liccon').offsetWidth+22)+'px';bt.bottom='18px';}}['speedo','spbar','splbl'].forEach(id=>$(id).style.display=crane?'none':'');if(crane)$('liccon').style.top=($('hud').offsetHeight+16)+'px';
- ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);drawMini();
+  const bt=$('bt').style;if(!crane){bt.left='';bt.bottom='100px';}else if(SHOW_JOY){bt.left=short?'150px':'';bt.bottom=short?'30px':'176px';}else{bt.left='';bt.bottom='18px';}}['speedo','spbar','splbl'].forEach(id=>$(id).style.display=crane?'none':'');fitLiccon();
+ ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);if($('liccon').style.display!=='block')drawMini(); // crane work: LICCON takes the minimap's place
  const kmh=Math.round(Math.abs(car.v)*3.6);$('speedo').innerHTML=kmh+'<small>km/h'+(spec.fly>0?' · ilmassa':info.water?' · vesi':info.onRoad?'':' · maasto')+(running&&ENV.winter&&info.mu<0.7?' · liukas':running&&ENV.rain?' · märkä':'')+'</small>';
  let h='';if(target&&!target.job){const el=(performance.now()-tStart)/1000;const dist=Math.round(Math.hypot(target.x-car.x,target.y-car.y));h+='Kohde: <b>'+target.name+'</b>'+(target.kind!=='katu'?' ('+(KIND[target.kind]||target.kind)+')':'')+' · '+dist+' m<br>Aika <b>'+el.toFixed(0)+' s</b> · kulta '+target.gold+' / hopea '+target.T+' / pronssi '+Math.round(target.bronze)+' s<br>';}
  if(JOB.active)h+=jobHud(crane);
@@ -1386,6 +1385,18 @@ function frame(now){const rdt=(now-last)/1000;const dt=Math.min(0.05,rdt);last=n
  sun.position.set(car.x+SUNDIR.x,SUNDIR.y,car.y+SUNDIR.z);sun.target.position.set(car.x,gy,car.y);sun.target.updateMatrixWorld();
  craneFx(dt);if(CR.shake>0){const k=CR.shake;cam.position.x+=(Math.random()-0.5)*k;cam.position.y+=(Math.random()-0.5)*k*0.6;cam.position.z+=(Math.random()-0.5)*k;}
  renderer.render(scene,cam);requestAnimationFrame(frame);}
+// crane UI layout: LICCON sits in the minimap's spot (top right, under the top buttons) and the minimap is hidden.
+// On short touch screens (phone landscape) the crane buttons move to the left so the right column is free for LICCON.
+// Phone landscape: the crane buttons form one row at the bottom centre (between TUET and the right stick), so the HUD text stays clear.
+function craneLayout(short){const on=$('liccon').style.display==='block';document.body.classList.toggle('crn',on);const cp=$('cpad'),cs=cp.style;
+ if(on&&SHOW_JOY&&short){cs.gridTemplateColumns='repeat(4,64px)';cs.setProperty('bottom','12px','important');cs.right='auto';const w=cp.offsetWidth,bt=$('bt').getBoundingClientRect(),jr=$('joyR').getBoundingClientRect();
+  let l=Math.max((bt.width?bt.right:150)+10,(innerWidth-w)/2);if(jr.width&&l+w>jr.left-10)l=Math.max(8,jr.left-10-w);cs.left=Math.round(l)+'px';}
+ else if(on&&!SHOW_JOY){cs.gridTemplateColumns='';cs.setProperty('bottom','18px','important');cs.left='';cs.right='12px';} // desktop: buttons bottom right, LICCON gets the full column above
+ else{cs.gridTemplateColumns='';cs.removeProperty('bottom');cs.left='';cs.right='';}}
+// scale LICCON down so it never runs into the crane buttons / right stick / decline button below it
+function fitLiccon(){const lc=$('liccon'),ls=lc.style;if(ls.display!=='block'){ls.transform='';return;}const top=Math.round($('top').getBoundingClientRect().bottom+8);ls.top=top+'px';
+ const w=lc.offsetWidth,x0=innerWidth-10-w;let lim=innerHeight-8;for(const id of ['cpad','joyR','jbD','bt']){const el=$(id);if(el.style.display==='none'||getComputedStyle(el).display==='none')continue;const r=el.getBoundingClientRect();if(r.width&&r.right>x0&&r.bottom>top)lim=Math.min(lim,r.top-(id==='joyR'?24:8));}
+ const h=lc.offsetHeight,s=Math.max(0.5,Math.min(1,(lim-top)/h));ls.transform=s<0.999?'scale('+s.toFixed(3)+')':'';}
 let mini=null,miniSc=1,miniLvl=1,miniView=null,miniKey='',miniVX=0,miniVY=0;
 const MINIV=[1200,4400,0],MININ=['Lähikartta','Tupos','Koko kartta'];
 function cycleMini(){miniLvl=(miniLvl+1)%MINIV.length;say('Kartta: '+MININ[miniLvl],1);}
@@ -1399,7 +1410,6 @@ function buildMini(){const W=bx1-bx0,H=by1-by0;miniSc=Math.min(0.45,(LIGHTGFX()?
  m.textAlign='center';m.textBaseline='middle';m.font='bold '+Math.max(7,Math.round(20*miniSc*2))+'px Arial';m.fillStyle='#fff';m.strokeStyle='rgba(0,0,0,.6)';m.lineWidth=2;
  for(const n of miniNames){m.save();m.translate((n.x-bx0)*miniSc,(n.z-by0)*miniSc);let a=n.ang;if(a>Math.PI/2)a-=Math.PI;if(a<-Math.PI/2)a+=Math.PI;m.rotate(a);m.strokeText(n.name,0,0);m.fillText(n.name,0,0);m.restore();}
  for(const p of POIDOT){m.fillStyle=p.c;m.beginPath();m.arc((p.x-bx0)*miniSc,(p.y-by0)*miniSc,4,0,7);m.fill();}
- const hb=bInfo[HOMEB];if(hb){m.fillStyle='#ff5252';m.font='bold 16px Arial';m.fillText('⌂',(hb.cx-bx0)*miniSc,(hb.cz-by0)*miniSc);}
  if(MAP.pizza){m.font='bold 18px Arial';m.fillText('🍕',(MAP.pizza.x-bx0)*miniSc,(MAP.pizza.y-by0)*miniSc);m.font='bold 12px Arial';m.fillStyle='#ffd0c0';m.fillText('Liminka',(MAP.pizza.x-bx0)*miniSc,(MAP.pizza.y-by0)*miniSc+18);}}
 function drawMini(){if(!mini)buildMini();const S=Math.min(160,innerWidth*0.32)*DPR,x0=cv.width-S-10*DPR,y0=54*DPR;
  let vw=MINIV[miniLvl],cx=car.x,cy=car.y;if(!vw){vw=Math.max(bx1-bx0,by1-by0);cx=(bx0+bx1)/2;cy=(by0+by1)/2;}
