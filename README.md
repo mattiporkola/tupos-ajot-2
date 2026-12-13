@@ -29,8 +29,7 @@ käynnistys vaatii nettiyhteyden. Toimii tietokoneella ja puhelimessa (kosketuso
 5. **Nosturin käyttö (Liebherr LTM 1060-3.1)**: pysähdy ja paina **T**, niin tukijalat laskeutuvat.
    Ohjaimet: **Q/E** kääntö, **R/F** puomi, **Z/X** teleskooppi, **V/B** koukku ja **G** kiinnitys tai irrotus.
    LICCON-tyylinen näyttö kertoo säteen, puomin pituuden ja kulman, kuorman, sallitun kuorman ja
-   käyttöasteen. Uudessa pelitavassa **Nosturikeikka** ajetaan työmaalle ja nostetaan 5 tonnin kontti
-   merkitylle paikalle. Ylikuorma (yli 100 %) keskeyttää noston. Ohjaamokamera näyttää nosturin hytistä.
+   käyttöasteen. Ohjaamokamera näyttää nosturin hytistä. Katso myös kohta 9 (nosturikeikat ja fysiikka).
 6. **Uudet ajoneuvot**:
    - **Traktori ja peräkärry**: kärry kääntyy nivelestä. Erikoiskykynä on tasauspyörästön lukko.
    - **Lumiaura-auto**: talvella laskettu aura jättää tielle puhtaan ja pitävän uran, josta saa pisteitä.
@@ -54,6 +53,29 @@ käynnistys vaatii nettiyhteyden. Toimii tietokoneella ja puhelimessa (kosketuso
    - Minikartan mittakaavaa vaihdetaan **M**-näppäimellä tai Kartta-napista (lähikartta, Tupos tai koko kartta).
      Pizzalähetissä minikartalla näkyy myös reitti kohteeseen.
 
+9. **Nosturikeikat** (pelitapa Nosturikeikka, vain LTM): keikat vaihtuvat satunnaisesti, ja jokaisella on oma
+   työmaa, kuormat, nostovälineet ja mitalirajat.
+   - **Kontti 5 t**: kontti merkitylle paikalle satunnaisen kadun varrella.
+   - **Autokatos, Juhannussauna 12** (koti): valmis katto (2,5 t, 8 × 6 m) nostetaan perustukselta sivuun
+     keltaiseen ruutuun. Sitten kolme kirvesmiestä rakentaa rungon (pilarit, palkit ja vinotuet ilmestyvät
+     vähitellen, noin 45 s, **H** tai ⏩ nopeuttaa ×6). Lopuksi katto nostetaan rungon päälle merkittyyn
+     kohtaan ja asentoon. Kuormaa käännetään **K/L**-näppäimillä, ja lähellä oikeaa kohtaa katto ohjautuu paikalleen.
+   - **Hakesiilo, Tupoksen koulu**: 9 m korkea, 4 t siilo nostetaan koulun lämpökeskuksen perustukselle.
+     Korkea kuorma heiluu enemmän (pidempi heiluri, vähemmän vaimennusta, tuuli).
+   - **Koulun laajennus, Tupoksen koulu**: kuorma-auton lavalta puretaan viisi ontelolaattaa (1,0–1,3 t,
+     1,2 × 8 m) perustukselle vierekkäisiin merkittyihin paikkoihin (0/5). Laatta napsahtaa paikalleen, kun
+     se on lähellä ja oikeassa asennossa. Lopuksi kuorma-auto lähtee.
+   - **Puomin taipuma**: puomi taipuu kuormamomentin ja teleskoopin pituuden mukaan, joten todellinen säde
+     kasvaa noin 1–3 % ja käyttöaste nousee kuorman irrotessa maasta. LICCON näyttää nimellisen ja todellisen
+     säteen sekä taipuman.
+   - **Ylikuorma**: varoitus 90 %:ssa (keltainen) ja 100 %:ssa (punainen, merkkiääni). Momentinrajoitin ei
+     pysäytä nostoa. Jos käyttöaste ylittää 100 %, nosturi kaatuu kuorman puolelle (pölyä, tärinää ja ääntä),
+     ruudulle tulee "Nosturi kaatui!" ja peli alkaa alusta: pisteet ja keikat nollataan.
+   - Kuorma ja koukkupää heiluvat köyden varassa (heilurimalli). Kääntö ja puomin liike saavat kuorman heilumaan.
+10. **Muu liikenne** voidaan valita valikosta: päällä (normaali), päällä (vähän) tai pois. Kun liikenne on pois,
+   autoja, pyöräilijöitä ja jalankulkijoita ei ole, mutta nopeusrajoitukset ja merkit näkyvät. Valinta tallentuu
+   selaimeen ja koskee kaikkia pelitapoja.
+
 Grafiikan voi valita valikosta: **kevyt** puhelimille tai **normaali**.
 
 ## Ohjaus
@@ -65,7 +87,7 @@ Grafiikan voi valita valikosta: **kevyt** puhelimille tai **normaali**.
 - M: minikartan mittakaava
 - N: Pizzalähetissä seuraava kohde
 - + ja −: zoomaus
-- Nosturi: T, Q/E, R/F, Z/X, V/B ja G (katso yllä)
+- Nosturi: T, Q/E, R/F, Z/X, V/B, G, K/L (kuorman kääntö) ja H (rakennuksen nopeutus), katso yllä
 
 Puhelimessa käytetään ruudun painikkeita. Nosturitilassa näkyy oma painikepaneeli.
 
@@ -82,5 +104,7 @@ Puhelimessa käytetään ruudun painikkeita. Nosturitilassa näkyy oma painikepa
   pizzeria on sijoitettu oletuksena Limingan keskustaan Kauppakadun ja Meijerintien kulmaan (OSM-rakennus 934650534).
   Sijainti on pelin oletus eikä välttämättä vastaa liikkeen todellista paikkaa.
 - **3D-kirjasto**: [three.js](https://threejs.org/) (MIT-lisenssi).
+- Tupoksen koulun lämpökeskukseksi on oletettu koulun lähin pieni piharakennus (40–250 m²). Tieto on pelin
+  oletus, ei OpenStreetMapista.
 - Ajoneuvomallit on tehty koodissa itse. Nosturin kuormitustaulukko on yksinkertaistettu pelimalli, ei
   valmistajan virallinen taulukko.
