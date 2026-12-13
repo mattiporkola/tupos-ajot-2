@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Tupos Ajot 2</title>
+<title>Tupos tutuksi vol 2</title>
 <style>
 html,body{margin:0;height:100%;background:#1b2a1b;overflow:hidden;font-family:Arial,Helvetica,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
 canvas{display:block}#c{position:absolute;left:0;top:0;pointer-events:none;z-index:2}#hud,#msg,#speedo,#spbar,#splbl,.btn,#top,#lim,#warn,#liccon,#cpad,.joy{z-index:3}#menu,#end{z-index:5}
@@ -70,10 +70,10 @@ canvas{display:block}#c{position:absolute;left:0;top:0;pointer-events:none;z-ind
 <div class="cb" id="ck">Kuorma ⟲</div><div class="cb" id="cl">Kuorma ⟳</div></div>
 <div class="joy" id="joyL"><div class="jtt">VASEN OHJAIN</div><div class="jlab ju"></div><div class="jlab jdn"></div><div class="jlab jlf"></div><div class="jlab jrt"></div><div class="knob"></div></div>
 <div class="joy" id="joyR"><div class="jtt">OIKEA OHJAIN</div><div class="jlab ju"></div><div class="jlab jdn"></div><div class="jlab jlf"></div><div class="jlab jrt"></div><div class="knob"></div></div>
-<div id="menu"><h1>Tupos Ajot 2</h1>
+<div id="menu"><h1>Tupos tutuksi vol 2</h1>
 <p>Aja Tupoksen oikeita katuja pitkin oikeassa maastossa (OpenStreetMap ja Copernicus-korkeusmalli). Mukana ovat liikenne, nopeusrajoitukset, vuorokaudenajat ja sää, tutut paikat, oikea nosturikeikka ja uutena 🍕 Pizzalähetti Limingan keskustasta Tupokseen.</p>
 <p style="font-size:13px;opacity:.85">Ohjaus: nuolet tai WASD, välilyönti on jarru ja Shift erikoiskyky. C vaihtaa kameraa, M kartan mittakaavaa ja +/− zoomaa. Pizzalähetissä N vaihtaa kohdetta. Puhelimessa käytä ruudun painikkeita.</p>
-<p style="font-size:13px;opacity:.85"><b>Nosturi (LTM) kuin Liebherrin ohjaimilla:</b> T laskee tukijalat. <b>Vasen ohjain = WASD</b>: A/D kääntö vasemmalle/oikealle, W teleskooppi ulos, S sisään. <b>Oikea ohjain = nuolet</b>: ↑ vinssi ylös (nosto), ↓ vinssi alas (lasku), ← puomi ylös, → puomi alas (asettelun voi vaihtaa alta). Nopeus kiihtyy pehmeästi, kun näppäintä pidetään pohjassa. G koukku kiinni/irti, K/L kuorman kääntö, H rakennuksen nopeutus. <b>J tai ⏭ Keikalle</b> siirtää nosturin suoraan keikan työmaalle (ajo jää väliin; tukijalat lasketaan itse T:llä, ja keikan aika ja mitaliraja lasketaan saapumisesta ilman ajo-osuutta). Vanhat näppäimet Q/E, R/F, Z/X ja V/B toimivat yhä. Kosketusnäytöllä on kaksi virtuaalista ohjainta.</p>
+<p style="font-size:13px;opacity:.85"><b>Nosturi (LTM) kuin Liebherrin ohjaimilla:</b> T laskee tukijalat. <b>Vasen ohjain = WASD</b>: A/D kääntö vasemmalle/oikealle, W teleskooppi ulos, S sisään. <b>Oikea ohjain = nuolet</b>: ↑ vinssi ylös (nosto), ↓ vinssi alas (lasku), ← puomi ylös, → puomi alas. Nopeus kiihtyy pehmeästi, kun näppäintä pidetään pohjassa. G koukku kiinni/irti, K/L kuorman kääntö, H rakennuksen nopeutus. <b>J tai ⏭ Keikalle</b> siirtää nosturin suoraan keikan työmaalle (ajo jää väliin; tukijalat lasketaan itse T:llä, ja keikan aika ja mitaliraja lasketaan saapumisesta ilman ajo-osuutta). Vanhat näppäimet Q/E, R/F, Z/X ja V/B toimivat yhä. Kosketusnäytöllä on kaksi virtuaalista ohjainta.</p>
 <h3>1. Valitse ajoneuvo</h3><div id="cards"></div>
 <h3>2. Valitse pelitapa</h3><div id="modes"></div>
 <h3>3. Aika, sää, liikenne ja grafiikka</h3>
@@ -81,7 +81,7 @@ canvas{display:block}#c{position:absolute;left:0;top:0;pointer-events:none;z-ind
 <h4>Sää</h4><div class="chips" id="wxC"></div>
 <h4>Muu liikenne (autot, pyöräilijät, jalankulkijat)</h4><div class="chips" id="trafC"></div>
 <h4>Grafiikka</h4><div class="chips" id="gfxC"></div>
-<h4>Oikean ohjaimen asettelu (nosturi)</h4><div style="font-size:12px;opacity:.8;margin-bottom:4px">Vasen ohjain (WASD): kääntö sivuille, teleskooppi eteen/taakse. Oletus: ↑ vinssi ylös · ↓ vinssi alas · ← puomi ylös · → puomi alas. Vaihtoehto: ↑ puomi alas · ↓ puomi ylös · ← vinssi ylös · → vinssi alas.</div><div class="chips" id="rlayC"></div>
+
 <h3>4. Ulkoasu ja ääni: <span id="custN"></span></h3>
 <h4>Väri</h4><div class="chips" id="colC"></div>
 <h4>Vanteet</h4><div class="chips" id="rimC"></div>
@@ -180,9 +180,9 @@ const PALETTE=[null,'#c62828','#1565c0','#2e7d32','#f9a825','#212121','#eeeeee',
 const RIMS=['#e8e8e8','#222222','#d4af37','#c62828','#1565c0','#ffffff'];
 const SOUNDS={ltm:['Vakio','Avoin pakoputki'],mopo:['Vakio','Viritysosat'],atv:['Vakio','Urheiluputki'],bike:['Hiljainen'],hevonen:['Hiljainen'],anglia:['Vakio','Urheilupakoputki'],traktori:['Vakio','Turbopilli'],lumiaura:['Vakio','Avoin pakoputki'],potkukelkka:['Hiljainen','Kulkuset']};
 const TODS={aamu:'Aamu',paiva:'Päivä',ilta:'Ilta',yo:'Yö'},WXS={selkea:'Selkeä',sade:'Sade',sumu:'Sumu',talvi:'Talvi'},GFXS={kevyt:'Kevyt',normaali:'Normaali'},TRAFS={normaali:'Päällä (normaali)',vahan:'Päällä (vähän)',pois:'Pois'};
-let CFG={vk:'ltm',mode:'kadut',tod:'paiva',wx:'selkea',traffic:'normaali',rjoy:'V',gfx:(/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)?'kevyt':'normaali'),cust:{}};
+let CFG={vk:'ltm',mode:'kadut',tod:'paiva',wx:'selkea',traffic:'normaali',gfx:(/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)?'kevyt':'normaali'),cust:{}};
 try{const s=JSON.parse(localStorage.getItem('tuposAjot2')||'null');if(s)CFG=Object.assign(CFG,s);}catch(e){}
-delete CFG.rlay; // old right-stick layout key (v1): dropped so everyone gets the new default layout 'V' once
+delete CFG.rlay;delete CFG.rjoy; // old right-stick layout settings removed: only one layout exists now
 for(const k of ['veh','mode','tod','wx','gfx','traffic']){const v=QS.get(k);if(v)CFG[k==='veh'?'vk':k]=v;}
 if(!VEH[CFG.vk])CFG.vk='ltm';if(!TRAFS[CFG.traffic])CFG.traffic='normaali';
 function saveCFG(){try{localStorage.setItem('tuposAjot2',JSON.stringify(CFG));}catch(e){}}
@@ -599,24 +599,19 @@ const CR={state:'drive',out:0,jack:0,slew:0,luff:0.02,tele:0,rope:4,hook:new THR
  util:0,radius:0,rnom:0,droop:0,cap:60,capN:60,dispT:0,defl:0,overT:0,tip:null,beepT:0,shake:0,maxU:0,ax:{slew:0,luff:0,tele:0,hoist:0}};
 // ---------- Liebherr-style master switches (joysticks) ----------
 // Left stick (WASD): X = slew (A left / D right), Y = telescope (W out / S in).
-// Right stick (arrows): layout V (default, as on the owner's real machine): Y = main winch (forward/↑ = hoist UP, back/↓ = lower),
+// Right stick (arrows), the only layout (as on the owner's real machine): Y = main winch (forward/↑ = hoist UP, back/↓ = lower),
 //                       X = luff (left/← = boom UP, right/→ = boom DOWN)
-//                       layout A (alternative): Y = luff (forward = boom DOWN, back = UP, aircraft style), X = winch (left = UP, right = DOWN)
-// The choice is stored as CFG.rjoy (new key, so every player gets the new default once; the old CFG.rlay is dropped).
 // Axis sign convention: slew + = left (CCW), luff + = up, tele + = out, hoist + = lift (rope shorter).
 const JOY={l:{x:0,y:0},r:{x:0,y:0}};
-const RLAYS={V:'Vinssi ylös/alas, puomi sivuille (oletus)',A:'Puomi ylös/alas, vinssi sivuille'};
-const rlay=()=>CFG.rjoy==='A'?'A':'V';
 const JLBL={L:{u:'Tele ulos',d:'Tele sisään',l:'Kääntö vas.',r:'Kääntö oik.'},
- V:{u:'Vinssi ylös',d:'Vinssi alas',l:'Puomi ylös',r:'Puomi alas'},A:{u:'Puomi alas',d:'Puomi ylös',l:'Vinssi ylös',r:'Vinssi alas'}};
-function hoistUpKey(){return rlay()==='A'?'←':'↑';}
+ V:{u:'Vinssi ylös',d:'Vinssi alas',l:'Puomi ylös',r:'Puomi alas'}};
+function hoistUpKey(){return '↑';}
 function craneInput(){const k=keys,t=touch,b=v=>v?1:0,cl=v=>Math.max(-1,Math.min(1,v));
  const shp=v=>v*(0.35+0.65*Math.abs(v)); // analog stick: fine control near centre
  const LX=cl(b(k.d)-b(k.a)+shp(JOY.l.x)),LY=cl(b(k.w)-b(k.s)+shp(JOY.l.y));
  const RX=cl(b(k.arrowright)-b(k.arrowleft)+shp(JOY.r.x)),RY=cl(b(k.arrowup)-b(k.arrowdown)+shp(JOY.r.y));
- const A=rlay()==='A';
  return {slew:cl(-LX+b(k.q||t.cQ)-b(k.e||t.cE)),tele:cl(LY+b(k.x||t.cX)-b(k.z||t.cZ)),
-  luff:cl((A?-RY:-RX)+b(k.r||t.cR)-b(k.f||t.cF)),hoist:cl((A?-RX:RY)+b(k.b||t.cB)-b(k.v||t.cV)),K:k.k||t.cK,L:k.l||t.cL};}
+  luff:cl(-RX+b(k.r||t.cR)-b(k.f||t.cF)),hoist:cl(RY+b(k.b||t.cB)-b(k.v||t.cV)),K:k.k||t.cK,L:k.l||t.cL};}
 // soft start / soft stop: command ramps towards the lever position
 function rampAx(dt,inp){const a=CR.ax;for(const n of ['slew','luff','tele','hoist']){const to=inp[n]||0,c=a[n],d=to-c;if(!d)continue;
   const away=c===0||Math.sign(d)===Math.sign(c);let nv=c+Math.sign(d)*Math.min(Math.abs(d),(away?1.25:3.2)*dt);
@@ -768,8 +763,8 @@ function drawLiccon(dt){const el=document.getElementById('liccon');const show=cr
 function joyDiagram(title,keysTxt,lb,px,py){const dot='<i style="left:'+(50+px*34).toFixed(0)+'%;top:'+(50-py*34).toFixed(0)+'%"></i>';
  return '<div class="jd"><div class="jt">'+title+' <span>'+keysTxt+'</span></div><div class="jc">'+dot+'</div>'+
   '<div class="jl">↑ '+lb.u+'<br>↓ '+lb.d+'<br>← '+lb.l+'<br>→ '+lb.r+'</div></div>';}
-function joyDiagrams(){const a=CR.ax,A=rlay()==='A';
- return '<div class="joyd">'+joyDiagram('VASEN','WASD',JLBL.L,-a.slew,a.tele)+joyDiagram('OIKEA','nuolet',JLBL[rlay()],A?-a.hoist:-a.luff,A?-a.luff:a.hoist)+'</div>';}
+function joyDiagrams(){const a=CR.ax;
+ return '<div class="joyd">'+joyDiagram('VASEN','WASD',JLBL.L,-a.slew,a.tele)+joyDiagram('OIKEA','nuolet',JLBL.V,-a.luff,a.hoist)+'</div>';}
 
 // ==== 65-jobs.js ====
 // ---------- Nosturikeikat: Kontti, Autokatos (Juhannussauna 12), Hakesiilo + Koulun laajennus (Tupoksen koulu) ----------
@@ -1084,7 +1079,7 @@ function joyBind(id,st){const el=document.getElementById(id),kn=el.querySelector
  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,end));}
 joyBind('joyL',JOY.l);joyBind('joyR',JOY.r);
 function joyLabels(){const s=(id,lb)=>{const el=document.getElementById(id);el.querySelector('.ju').textContent=lb.u;el.querySelector('.jdn').textContent=lb.d;el.querySelector('.jlf').textContent=lb.l;el.querySelector('.jrt').textContent=lb.r;};
- s('joyL',JLBL.L);s('joyR',JLBL[rlay()]);}
+ s('joyL',JLBL.L);s('joyR',JLBL.V);}
 joyLabels();
 function tap(id,fn){const el=document.getElementById(id);el.addEventListener('touchstart',e=>{e.preventDefault();fn();});el.addEventListener('mousedown',e=>{e.preventDefault();fn();});}
 tap('bt',craneToggle);tap('cg',craneHook);tap('ch',jobFast);tap('jbF',jobFast);tap('jbT',jobTeleport);tap('jbD',jobDecline);
@@ -1129,7 +1124,7 @@ function buildMenu(){const cards=document.getElementById('cards');cards.innerHTM
  for(const k in VEH){const v=VEH[k];const d=document.createElement('div');d.className='card'+(k===vk?' sel':'');d.innerHTML='<h3>'+v.name+'</h3><div>'+v.txt+'</div><div class="sp">'+v.sp+'</div><div style="margin-top:5px;opacity:.8">Huippu '+v.vmax+' km/h · pelto '+v.off+' km/h</div>';
   d.onclick=()=>{vk=k;CFG.vk=k;[...cards.children].forEach(c=>c.classList.remove('sel'));d.classList.add('sel');if(mode==='nosturi'&&k!=='ltm'){mode='kadut';CFG.mode=mode;buildModes();}buildCust();saveCFG();};cards.appendChild(d);}
  buildModes();
- chipRow('todC',TODS,CFG.tod,k=>{CFG.tod=k;saveCFG();});chipRow('wxC',WXS,CFG.wx,k=>{CFG.wx=k;saveCFG();});chipRow('gfxC',GFXS,CFG.gfx,k=>{CFG.gfx=k;saveCFG();});chipRow('trafC',TRAFS,CFG.traffic,k=>{CFG.traffic=k;saveCFG();});chipRow('rlayC',RLAYS,rlay(),k=>{CFG.rjoy=k;saveCFG();joyLabels();});buildCust();}
+ chipRow('todC',TODS,CFG.tod,k=>{CFG.tod=k;saveCFG();});chipRow('wxC',WXS,CFG.wx,k=>{CFG.wx=k;saveCFG();});chipRow('gfxC',GFXS,CFG.gfx,k=>{CFG.gfx=k;saveCFG();});chipRow('trafC',TRAFS,CFG.traffic,k=>{CFG.traffic=k;saveCFG();});buildCust();}
 function buildModes(){const md=document.getElementById('modes');md.innerHTML='';for(const k in MODES){const d=document.createElement('div');d.className='mode'+(k===mode?' sel':'');d.innerHTML='<b>'+MODES[k].n+'</b><br>'+MODES[k].d;
  d.onclick=()=>{mode=k;CFG.mode=k;[...md.children].forEach(c=>c.classList.remove('sel'));d.classList.add('sel');if(k==='nosturi'&&vk!=='ltm'){vk='ltm';CFG.vk='ltm';buildMenu();}if(k==='pizza'&&vk!=='mopo'){vk='mopo';CFG.vk='mopo';buildMenu();}saveCFG();};md.appendChild(d);}}
 buildMenu();
