@@ -38,6 +38,22 @@ käynnistys vaatii nettiyhteyden. Toimii tietokoneella ja puhelimessa (kosketuso
 7. **Omat valinnat**: ajoneuvon väri, vanteiden väri ja ääni (esim. Anglian urheilupakoputki tai mopon
    viritysosat). Valinnat tallentuvat selaimeen.
 
+8. **🍕 Pizzalähetti** (uusi pelitapa): kartta ulottuu nyt Limingan keskustaan asti, ja Tupoksentie,
+   Raahentie (vt 8) ja keskustan kadut ovat ajettavissa. Pelaaja aloittaa Limingan Pizza & Kebabin edestä
+   (nimikyltti, mainospylväs ja punainen noutoympyrä).
+   - Pysähdy noutoympyrään, niin saat 1–3 tilausta oikeisiin Tupoksen osoitteisiin. Tilaukset voi toimittaa
+     missä järjestyksessä tahansa: **N** tai 🍕-nappi vaihtaa kohdetta, ja nuoli ja majakka näyttävät valitun kohteen.
+   - Jokaisella pizzalla on lämpömittari, joka laskee ajan kuluessa. Talvella ja sateella lämpö laskee
+     nopeammin. Kolarit, äkkijarrutukset ja maastoajo heikentävät pizzan laatua.
+   - Juomaraha ja pisteet riippuvat toimitusajasta, lämmöstä ja laadusta. Kun kaikki tilaukset on viety,
+     palaa pizzeriaan hakemaan seuraavat. Aikarajat tiukkenevat joka kierroksella.
+   - Peli päättyy, jos pizza jäähtyy kylmäksi tai epäonnistumisia (myöhästymiset ja pilalle menneet pizzat)
+     kertyy kolme.
+   - Mopo on oletusajoneuvo, ja sen takatelineessä on pizzalaatikko. Anglian katolla on PIZZA-kyltti.
+     Myös muilla ajoneuvoilla voi ajaa.
+   - Minikartan mittakaavaa vaihdetaan **M**-näppäimellä tai Kartta-napista (lähikartta, Tupos tai koko kartta).
+     Pizzalähetissä minikartalla näkyy myös reitti kohteeseen.
+
 Grafiikan voi valita valikosta: **kevyt** puhelimille tai **normaali**.
 
 ## Ohjaus
@@ -46,6 +62,8 @@ Grafiikan voi valita valikosta: **kevyt** puhelimille tai **normaali**.
 - Välilyönti: jarru
 - Shift: ajoneuvon erikoiskyky
 - C: kameran vaihto (takaa, kaukaa, ohjaamo, ylhäältä)
+- M: minikartan mittakaava
+- N: Pizzalähetissä seuraava kohde
 - + ja −: zoomaus
 - Nosturi: T, Q/E, R/F, Z/X, V/B ja G (katso yllä)
 
@@ -58,7 +76,11 @@ Puhelimessa käytetään ruudun painikkeita. Nosturitilassa näkyy oma painikepa
 - **Korkeusmalli**: Copernicus DEM GLO-30. © DLR e.V. 2010–2014 ja © Airbus Defence and Space GmbH
   2014–2018, toimitettu COPERNICUS-ohjelman puitteissa Euroopan unionin ja ESA:n toimesta. Pintamallista on
   erotettu maanpinta suodattamalla. Korkeuksia on korostettu 1,8-kertaisiksi, koska Tupos on hyvin tasaista.
-  Malli kattaa noin ±1,6 km keskipisteestä, ja sen ulkopuolella käytetään reunan korkeuksia.
+  Malli kattaa noin ±1,6 km keskipisteestä. Sen ulkopuolella, esimerkiksi Limingan keskustan suunnalla,
+  maasto tasoittuu vähitellen reunan keskikorkeuteen.
+- **Limingan Pizza & Kebab** ei löytynyt OpenStreetMapista (Nominatim- ja Overpass-haku 13.12.2026). Pelissä
+  pizzeria on sijoitettu oletuksena Limingan keskustaan Kauppakadun ja Meijerintien kulmaan (OSM-rakennus 934650534).
+  Sijainti on pelin oletus eikä välttämättä vastaa liikkeen todellista paikkaa.
 - **3D-kirjasto**: [three.js](https://threejs.org/) (MIT-lisenssi).
 - Ajoneuvomallit on tehty koodissa itse. Nosturin kuormitustaulukko on yksinkertaistettu pelimalli, ei
   valmistajan virallinen taulukko.
