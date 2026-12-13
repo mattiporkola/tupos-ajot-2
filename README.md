@@ -24,8 +24,7 @@ käynnistys vaatii nettiyhteyden. Toimii tietokoneella ja puhelimessa (kosketuso
    asuinkaduilla ja 30 km/h koulun lähellä, jossa on myös lapsia-varoitusmerkki). Ruudulla näkyy voimassa
    oleva rajoitus. Ylinopeudesta tulee varoitus ja pieni pistemenetys.
 4. **Tutut paikat**: Sale Tupos, Tupoksen koulu, lähikirjasto, neuvola, hammashoitola, päiväkodit ja
-   palvelutalot erottuvat omilla väreillään, ja niillä on nimikyltit. Koti osoitteessa Juhannussauna 12 on
-   merkitty Koti-kyltillä.
+   palvelutalot erottuvat omilla väreillään, ja niillä on nimikyltit.
 5. **Nosturin käyttö (Liebherr LTM 1060-3.1)**: pysähdy ja paina **T**, niin tukijalat laskeutuvat.
    Ohjaimet kuin Liebherrin joystickeissä: **vasen ohjain = WASD** (A/D kääntö vasemmalle/oikealle, W teleskooppi
    ulos, S sisään) ja **oikea ohjain = nuolet** kuten oikeassa koneessa (vinssi eteen/taakse: ↑ vinssi ylös eli nosto,
@@ -33,7 +32,8 @@ käynnistys vaatii nettiyhteyden. Toimii tietokoneella ja puhelimessa (kosketuso
    Liike kiihtyy ja hidastuu pehmeästi. **G** kiinnitys tai irrotus. Vanhat näppäimet Q/E, R/F, Z/X ja V/B toimivat yhä.
    Kosketusnäytöllä nosturia ohjataan kahdella virtuaalisella ohjaimella (analoginen veto).
    LICCON-tyylinen näyttö kertoo säteen, puomin pituuden ja kulman, kuorman, sallitun kuorman ja
-   käyttöasteen. Ohjaamokamera näyttää nosturin hytistä. Katso myös kohta 9 (nosturikeikat ja fysiikka).
+   käyttöasteen. Nostotyön ajan LICCON-näyttö on minikartan paikalla oikeassa yläkulmassa ja minikartta
+   on piilossa; kun tuet nostetaan ylös, minikartta palaa. Ohjaamokamera näyttää nosturin hytistä. Katso myös kohta 9 (nosturikeikat ja fysiikka).
 6. **Uudet ajoneuvot**:
    - **Traktori ja peräkärry**: kärry kääntyy nivelestä. Erikoiskykynä on tasauspyörästön lukko.
    - **Lumiaura-auto**: talvella laskettu aura jättää tielle puhtaan ja pitävän uran, josta saa pisteitä.
@@ -60,7 +60,7 @@ käynnistys vaatii nettiyhteyden. Toimii tietokoneella ja puhelimessa (kosketuso
 9. **Nosturikeikat** (pelitapa Nosturikeikka, vain LTM): keikat vaihtuvat satunnaisesti, ja jokaisella on oma
    työmaa, kuormat, nostovälineet ja mitalirajat.
    - **Kontti 5 t**: kontti merkitylle paikalle satunnaisen kadun varrella.
-   - **Autokatos, Juhannussauna 12** (koti): valmis katto (2,5 t, 8 × 6 m) nostetaan perustukselta sivuun
+   - **Autokatos, Juhannussauna 12**: valmis katto (2,5 t, 8 × 6 m) nostetaan perustukselta sivuun
      keltaiseen ruutuun. Sitten kolme kirvesmiestä rakentaa rungon (pilarit, palkit ja vinotuet ilmestyvät
      vähitellen, noin 45 s, **H** tai ⏩ nopeuttaa ×6). Lopuksi katto nostetaan rungon päälle merkittyyn
      kohtaan ja asentoon. Kuormaa käännetään **K/L**-näppäimillä, ja lähellä oikeaa kohtaa katto ohjautuu paikalleen.
