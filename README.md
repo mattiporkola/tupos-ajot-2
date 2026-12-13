@@ -1,4 +1,4 @@
-# Tupos Ajot 2
+# Tupos tutuksi vol 2
 
 Selaimessa toimiva 3D-ajopeli Tupoksen (Liminka) oikeilla kaduilla. Tämä on uusi, erillinen versio
 alkuperäisestä [Tupos Ajot](https://github.com/mattiporkola/tupos-ajot) -pelistä.
@@ -28,10 +28,8 @@ käynnistys vaatii nettiyhteyden. Toimii tietokoneella ja puhelimessa (kosketuso
    merkitty Koti-kyltillä.
 5. **Nosturin käyttö (Liebherr LTM 1060-3.1)**: pysähdy ja paina **T**, niin tukijalat laskeutuvat.
    Ohjaimet kuin Liebherrin joystickeissä: **vasen ohjain = WASD** (A/D kääntö vasemmalle/oikealle, W teleskooppi
-   ulos, S sisään) ja **oikea ohjain = nuolet** kuten oikeassa koneessa (oletus: ↑ vinssi ylös eli nosto, ↓ vinssi
-   alas eli lasku, ← puomi ylös, → puomi alas). Valikon kohdasta **Oikean ohjaimen asettelu** voi valita vaihtoehdon
-   (↑ puomi alas, ↓ puomi ylös, ← vinssi ylös, → vinssi alas). Uusi oletus otetaan kerran käyttöön kaikille, myös
-   niille, jotka olivat aiemmin valinneet jonkin asettelun.
+   ulos, S sisään) ja **oikea ohjain = nuolet** kuten oikeassa koneessa (vinssi eteen/taakse: ↑ vinssi ylös eli nosto,
+   ↓ vinssi alas eli lasku; puomi sivuille: ← puomi ylös, → puomi alas).
    Liike kiihtyy ja hidastuu pehmeästi. **G** kiinnitys tai irrotus. Vanhat näppäimet Q/E, R/F, Z/X ja V/B toimivat yhä.
    Kosketusnäytöllä nosturia ohjataan kahdella virtuaalisella ohjaimella (analoginen veto).
    LICCON-tyylinen näyttö kertoo säteen, puomin pituuden ja kulman, kuorman, sallitun kuorman ja
