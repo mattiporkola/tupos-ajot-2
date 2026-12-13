@@ -51,19 +51,21 @@ canvas{display:block}#c{position:absolute;left:0;top:0;pointer-events:none;z-ind
 <div id="splbl"></div><div id="spbar"><i></i></div>
 <div id="road"></div><div id="speedo">0<small>km/h</small></div><div id="lim">40</div>
 <div id="liccon"></div>
-<div id="top"><div id="pzN" style="display:none">🍕 Seur.</div><div id="mapB">Kartta</div><div id="zin">＋</div><div id="zout">－</div><div id="cam">Kamera</div><div id="snd">Ääni</div><div id="menuB">Valikko</div></div>
+<div id="top"><div id="pzN" style="display:none">🍕 Seur.</div><div id="jbF" style="display:none">⏩ Nopeuta</div><div id="mapB">Kartta</div><div id="zin">＋</div><div id="zout">－</div><div id="cam">Kamera</div><div id="snd">Ääni</div><div id="menuB">Valikko</div></div>
 <div class="btn" id="bl">◀</div><div class="btn" id="br">▶</div><div class="btn" id="bf">▲</div><div class="btn" id="bb">▼</div><div class="btn" id="bs">ERIKOIS</div><div class="btn" id="bt">TUET</div>
 <div id="cpad"><div class="cb" id="cq">Kääntö ⟲</div><div class="cb" id="cg">Koukku<br>kiinni/irti</div><div class="cb" id="ce">Kääntö ⟳</div>
 <div class="cb" id="cr">Puomi ▲</div><div class="cb" id="cx">Tele +</div><div class="cb" id="cv">Koukku ▼</div>
-<div class="cb" id="cf">Puomi ▼</div><div class="cb" id="cz">Tele −</div><div class="cb" id="cbb">Koukku ▲</div></div>
+<div class="cb" id="cf">Puomi ▼</div><div class="cb" id="cz">Tele −</div><div class="cb" id="cbb">Koukku ▲</div>
+<div class="cb" id="ck">Kuorma ⟲</div><div class="cb" id="ch">Nopeuta ⏩</div><div class="cb" id="cl">Kuorma ⟳</div></div>
 <div id="menu"><h1>Tupos Ajot 2</h1>
 <p>Aja Tupoksen oikeita katuja pitkin oikeassa maastossa (OpenStreetMap ja Copernicus-korkeusmalli). Mukana ovat liikenne, nopeusrajoitukset, vuorokaudenajat ja sää, tutut paikat, oikea nosturikeikka ja uutena 🍕 Pizzalähetti Limingan keskustasta Tupokseen.</p>
-<p style="font-size:13px;opacity:.85">Ohjaus: nuolet tai WASD, välilyönti on jarru ja Shift erikoiskyky. C vaihtaa kameraa, M kartan mittakaavaa ja +/− zoomaa. Pizzalähetissä N vaihtaa kohdetta. Nosturi: T tukijalat, Q/E kääntö, R/F puomi, Z/X teleskooppi, V/B koukku ja G kiinnitys. Puhelimessa käytä ruudun painikkeita.</p>
+<p style="font-size:13px;opacity:.85">Ohjaus: nuolet tai WASD, välilyönti on jarru ja Shift erikoiskyky. C vaihtaa kameraa, M kartan mittakaavaa ja +/− zoomaa. Pizzalähetissä N vaihtaa kohdetta. Nosturi: T tukijalat, Q/E kääntö, R/F puomi, Z/X teleskooppi, V/B koukku, G kiinnitys, K/L kuorman kääntö ja H rakennuksen nopeutus. Puhelimessa käytä ruudun painikkeita.</p>
 <h3>1. Valitse ajoneuvo</h3><div id="cards"></div>
 <h3>2. Valitse pelitapa</h3><div id="modes"></div>
-<h3>3. Aika, sää ja grafiikka</h3>
+<h3>3. Aika, sää, liikenne ja grafiikka</h3>
 <h4>Vuorokaudenaika</h4><div class="chips" id="todC"></div>
 <h4>Sää</h4><div class="chips" id="wxC"></div>
+<h4>Muu liikenne (autot, pyöräilijät, jalankulkijat)</h4><div class="chips" id="trafC"></div>
 <h4>Grafiikka</h4><div class="chips" id="gfxC"></div>
 <h3>4. Ulkoasu ja ääni: <span id="custN"></span></h3>
 <h4>Väri</h4><div class="chips" id="colC"></div>
@@ -162,11 +164,11 @@ const RNG={ltm:[500,2200],mopo:[400,2000],atv:[400,2200],bike:[300,1400],anglia:
 const PALETTE=[null,'#c62828','#1565c0','#2e7d32','#f9a825','#212121','#eeeeee','#6a1b9a','#ef6c00','#00838f','#f48fb1'];
 const RIMS=['#e8e8e8','#222222','#d4af37','#c62828','#1565c0','#ffffff'];
 const SOUNDS={ltm:['Vakio','Avoin pakoputki'],mopo:['Vakio','Viritysosat'],atv:['Vakio','Urheiluputki'],bike:['Hiljainen'],hevonen:['Hiljainen'],anglia:['Vakio','Urheilupakoputki'],traktori:['Vakio','Turbopilli'],lumiaura:['Vakio','Avoin pakoputki'],potkukelkka:['Hiljainen','Kulkuset']};
-const TODS={aamu:'Aamu',paiva:'Päivä',ilta:'Ilta',yo:'Yö'},WXS={selkea:'Selkeä',sade:'Sade',sumu:'Sumu',talvi:'Talvi'},GFXS={kevyt:'Kevyt',normaali:'Normaali'};
-let CFG={vk:'ltm',mode:'kadut',tod:'paiva',wx:'selkea',gfx:(/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)?'kevyt':'normaali'),cust:{}};
+const TODS={aamu:'Aamu',paiva:'Päivä',ilta:'Ilta',yo:'Yö'},WXS={selkea:'Selkeä',sade:'Sade',sumu:'Sumu',talvi:'Talvi'},GFXS={kevyt:'Kevyt',normaali:'Normaali'},TRAFS={normaali:'Päällä (normaali)',vahan:'Päällä (vähän)',pois:'Pois'};
+let CFG={vk:'ltm',mode:'kadut',tod:'paiva',wx:'selkea',traffic:'normaali',gfx:(/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)?'kevyt':'normaali'),cust:{}};
 try{const s=JSON.parse(localStorage.getItem('tuposAjot2')||'null');if(s)CFG=Object.assign(CFG,s);}catch(e){}
-for(const k of ['veh','mode','tod','wx','gfx']){const v=QS.get(k);if(v)CFG[k==='veh'?'vk':k]=v;}
-if(!VEH[CFG.vk])CFG.vk='ltm';
+for(const k of ['veh','mode','tod','wx','gfx','traffic']){const v=QS.get(k);if(v)CFG[k==='veh'?'vk':k]=v;}
+if(!VEH[CFG.vk])CFG.vk='ltm';if(!TRAFS[CFG.traffic])CFG.traffic='normaali';
 function saveCFG(){try{localStorage.setItem('tuposAjot2',JSON.stringify(CFG));}catch(e){}}
 function cust(k){const c=CFG.cust[k]||(CFG.cust[k]={col:0,rim:0,snd:0});return c;}
 const LIGHTGFX=()=>CFG.gfx==='kevyt';
@@ -544,7 +546,7 @@ function aiModel(type,i){const g=new THREE.Group();const parts=[],lampP=[],tailP
 function nextEdge(type,u,v){const opts=adj[v].filter(e=>TT[type](e[2]));if(!opts.length)return null;let c=opts.filter(e=>e[0]!==u);if(!c.length)c=opts;return c[Math.floor(Math.random()*c.length)];}
 function placeAgent(a,near){const list=TNODES[a.type];if(!list.length)return false;const lo=near?30:160,hi=near?320:380;for(let tries=0;tries<60;tries++){const u=list[Math.floor(Math.random()*list.length)];const q=nodes[u];const d=Math.hypot(q[0]-car.x,q[1]-car.y);if(d<lo||d>hi)continue;const e=nextEdge(a.type,-1,u);if(!e)continue;
   a.u=u;a.v=e[0];a.len=e[1]||1;a.r=e[3];a.s=Math.random()*a.len;a.sp=0;a.stop=0;a.stuck=0;a.mesh.visible=true;a.hk=undefined;return true;}a.mesh.visible=false;a.u=-1;return false;}
-function initTraffic(){for(const a of TR.agents)scene.remove(a.mesh);TR.agents=[];const lt=LIGHTGFX();const cnt={car:lt?7:13,bike:lt?3:6,ped:lt?5:10};let i=0;
+function initTraffic(){for(const a of TR.agents)scene.remove(a.mesh);TR.agents=[];const lt=LIGHTGFX();const tm=CFG.traffic==='pois'?0:CFG.traffic==='vahan'?0.35:1;const cnt={car:lt?7:13,bike:lt?3:6,ped:lt?5:10};for(const k in cnt)cnt[k]=tm?Math.max(1,Math.round(cnt[k]*tm)):0;let i=0;
  for(const type in cnt)for(let k=0;k<cnt[type];k++){const a={type,mesh:aiModel(type,i++),f:0.8+Math.random()*0.25,side:Math.random()<0.5?-1:1,ph:Math.random()*6};placeAgent(a,true);TR.agents.push(a);}trafficEnv();}
 function agentPos(a){const p=nodes[a.u],q=nodes[a.v];const t=Math.min(1,a.s/a.len);const dx=(q[0]-p[0])/a.len,dy=(q[1]-p[1])/a.len;const off=a.type==='car'?Math.min(1.7,(a.r?a.r.w:5)/4):a.type==='bike'?0.55:0.6*a.side;
  return [p[0]+(q[0]-p[0])*t-dy*off,p[1]+(q[1]-p[1])*t+dx*off,Math.atan2(dy,dx)];}
@@ -570,100 +572,353 @@ function updateTraffic(dt){TR.cool=Math.max(0,TR.cool-dt);const agents=TR.agents
      car.v=0;car.slip=0;car.x-=ch*0.5*Math.sign(lx||1);car.y-=sh*0.5*Math.sign(lx||1);a.stop=3;a.sp=0;TR.cool=1.5;break;}}}}}
 
 // ==== 60-crane.js ====
-// ---------- crane operation (LTM only) + Nosturikeikka ----------
-const CR={state:'drive',out:0,jack:0,slew:0,luff:0.02,tele:0,rope:4,hook:new THREE.Vector3(),hv:new THREE.Vector3(),att:false,landed:true,util:0,radius:0,cap:60,lock:0,dispT:0};
-const LOADT=5.0,HOOKT=0.45,CONT={L:6.06,H:2.59,W:2.44},SLING=2.2;
+// ---------- crane operation (LTM only): load chart, boom deflection, rope pendulum, rollover ----------
+// Loads live in LOADS (see 65-jobs.js). The hook + load is simulated as a pendulum (position based dynamics):
+// the particle P is the centre of mass of hook block (+ load) hanging at distance L from the boom tip.
+const CR={state:'drive',out:0,jack:0,slew:0,luff:0.02,tele:0,rope:4,hook:new THREE.Vector3(),P:new THREE.Vector3(),V:new THREE.Vector3(),load:null,landed:true,
+ util:0,radius:0,rnom:0,droop:0,cap:60,capN:60,dispT:0,defl:0,overT:0,tip:null,beepT:0,shake:0,maxU:0};
+const HOOKT=0.45,SLING=2.2,BLOCK=1.05;
 const craneObj={};
 {const ropeG=new THREE.CylinderGeometry(0.035,0.035,1,6);ropeG.translate(0,-0.5,0);craneObj.rope=new THREE.Mesh(ropeG,new THREE.MeshStandardMaterial({color:0x222222,roughness:0.6,metalness:0.5}));
  const hk=new THREE.Group();const yb=stdM(0xf2c200);const bl=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.75,0.32),yb);bl.position.y=-0.38;hk.add(bl);
+ for(const z of [-0.17,0.17]){const sh=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.2,0.05,14),stdM(0x666666,{metalness:0.6}));sh.rotation.x=Math.PI/2;sh.position.set(0,-0.2,z);hk.add(sh);}
  const hook=new THREE.Mesh(new THREE.TorusGeometry(0.17,0.055,8,16,Math.PI*1.5),stdM(0x333333,{metalness:0.6}));hook.position.y=-0.95;hook.rotation.z=Math.PI*0.25;hk.add(hook);
  craneObj.hook=hk;hk.traverse(o=>{if(o.isMesh)o.castShadow=true;});
  const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(24),3));craneObj.slings=new THREE.LineSegments(sg,new THREE.LineBasicMaterial({color:0x111111}));craneObj.slings.frustumCulled=false;
- // container (5 t)
- const ct=new THREE.Group();const tex=texC(512,220,(c,w,h)=>{c.fillStyle='#1f5fa8';c.fillRect(0,0,w,h);for(let x=0;x<w;x+=16){c.fillStyle='rgba(0,0,0,.18)';c.fillRect(x,0,6,h);}c.fillStyle='#fff';c.font='bold 44px Arial';c.textAlign='center';c.fillText('TUPOS 5 t',w/2,h/2+15);c.strokeStyle='#123';c.lineWidth=8;c.strokeRect(4,4,w-8,h-8);});
- const cm=new THREE.MeshStandardMaterial({map:tex,roughness:0.6,metalness:0.2});const cb=new THREE.Mesh(new THREE.BoxGeometry(CONT.L,CONT.H,CONT.W),cm);cb.castShadow=true;cb.receiveShadow=true;ct.add(cb);craneObj.cont=ct;
- // drop marker
- const mk=new THREE.Group();const ym=new THREE.MeshBasicMaterial({color:0xffd400});const w=CONT.L+1.2,d=CONT.W+1.2;
- for(const [x,z,a,b] of [[0,d/2,w,0.3],[0,-d/2,w,0.3],[w/2,0,0.3,d],[-w/2,0,0.3,d]]){const m=new THREE.Mesh(new THREE.BoxGeometry(a,0.08,b),ym);m.position.set(x,0.05,z);mk.add(m);}
- for(const s of [-1,1]){const m=new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(w,d)*0.8,0.06,0.25),ym);m.rotation.y=s*Math.atan2(d,w);m.position.y=0.05;mk.add(m);}
- for(const [x,z] of [[w/2,d/2],[-w/2,d/2],[w/2,-d/2],[-w/2,-d/2]]){const p=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,1.6,6),new THREE.MeshBasicMaterial({color:0xff5a00}));p.position.set(x,0.8,z);mk.add(p);}
- const lt=boardTex('Laske kontti tähän',null,'#f2c200','#111');const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:lt.t,depthWrite:false}));spr.scale.set(1.6*lt.aspect,1.6,1);spr.position.y=4.5;mk.add(spr);
- craneObj.marker=mk;
- scene.add(craneObj.rope,hk,craneObj.slings,ct,mk);craneObj.rope.visible=hk.visible=craneObj.slings.visible=ct.visible=mk.visible=false;}
-const JOB={active:false,phase:'',n:0,ok:0,fails:0};
+ scene.add(craneObj.rope,hk,craneObj.slings);craneObj.rope.visible=hk.visible=craneObj.slings.visible=false;}
 function boomLen(){return 10.4+CR.tele*37.6;}
+// simplified load chart (t) by radius r and boom length L (full counterweight, outriggers 6.6 x 9.3 m)
 function capAt(r,L){return Math.max(0.6,Math.min(60,205/(Math.max(2.5,r)+0.4))*(1-0.42*(L-10.4)/37.6));}
 function craneActive(){return vk==='ltm'&&CR.state!=='drive';}
-function craneReset(){Object.assign(CR,{state:'drive',out:0,jack:0,slew:0,luff:0.02,tele:0,rope:4,att:false,landed:true,util:0,lock:0});craneObj.rope.visible=craneObj.hook.visible=craneObj.slings.visible=false;}
-function craneToggle(){if(vk!=='ltm'||!running)return;
+function craneReset(){if(CR.load)CR.load.att=false;Object.assign(CR,{state:'drive',out:0,jack:0,slew:0,luff:0.02,tele:0,rope:4,load:null,landed:true,util:0,defl:0,overT:0,tip:null,shake:0,maxU:0});craneObj.rope.visible=craneObj.hook.visible=craneObj.slings.visible=false;}
+function craneToggle(){if(vk!=='ltm'||!running||CR.tip)return;
  if(CR.state==='drive'){if(Math.abs(car.v)>0.4){say('Pysäytä nosturi ennen tukijalkoja',1.5);return;}CR.state='deploying';car.v=0;say('Tukijalat ulos…',1.5);}
- else if(CR.state==='ready'){if(CR.att){say('Laske kuorma maahan ja irrota koukku ensin',2);return;}CR.state='stowing';say('Nosturi kuljetusasentoon…',1.8);}}
+ else if(CR.state==='ready'){if(CR.load){say('Laske kuorma maahan ja irrota koukku ensin',2);return;}CR.state='stowing';say('Nosturi kuljetusasentoon…',1.8);}}
+const ldTop=l=>l.mesh.position.y+l.h/2;
 function craneHook(){if(!craneActive()||CR.state!=='ready')return;
- if(!JOB.active){say('Ei kuormaa. Valitse pelitapa Nosturikeikka.',2);return;}
- const c=craneObj.cont.position;
- if(!CR.att){const top=c.y+CONT.H/2;const dh=Math.hypot(CR.hook.x-c.x,CR.hook.z-c.z);if(dh<2.0&&CR.hook.y>top-0.2&&CR.hook.y-top<3.2){CR.att=true;CR.landed=true;say('Koukku kiinni – nosta varovasti (B)',1.8);}else say('Vie koukku kontin päälle (etäisyys '+dh.toFixed(1)+' m)',1.8);}
- else{if(!CR.landed){say('Laske kuorma maahan ennen irrotusta',1.8);return;}CR.att=false;const d=Math.hypot(c.x-JOB.drop.x,c.z-JOB.drop.y);
-  if(d<1.6&&JOB.phase==='lift'){const el=(performance.now()-JOB.t0)/1000;let medal,pts;if(el<=JOB.T*0.8){medal='KULTA';pts=400;gold++;}else if(el<=JOB.T){medal='HOPEA';pts=300;silver++;}else if(el<=JOB.T*1.3){medal='PRONSSI';pts=200;bronze++;}else{medal='Valmis';pts=100;}
-   score+=pts;JOB.ok++;JOB.phase='done';say(medal+'! Kontti paikallaan ('+d.toFixed(1)+' m)\n'+el.toFixed(0)+' s · +'+pts+'\nNosta tukijalat (T) ja aja seuraavalle keikalle',4.5);target=null;}
-  else say('Kontti laskettu, mutta ei merkityllä paikalla ('+d.toFixed(1)+' m)',2.2);}}
-function newJob(){if(!running)return;const allowed=t=>!!MOTOR[t]&&t!=='track';const src=nodeNear(car.x,car.y,allowed);if(src<0){setTimeout(newJob,2000);return;}const dist=dijkstra(src,allowed);
+ if(!JOB.active||!LOADS.length){say('Ei kuormaa. Valitse pelitapa Nosturikeikka.',2);return;}
+ if(!CR.load){let best=null,bt=-1e9,near=1e9,why='';
+  for(const l of LOADS){if(!l.mesh.visible||l.fall)continue;const dh=Math.hypot(CR.hook.x-l.mesh.position.x,CR.hook.z-l.mesh.position.z);const top=ldTop(l);near=Math.min(near,dh);
+   if(dh<(l.grab||2.0)&&CR.hook.y>top-0.3&&CR.hook.y-top<3.6){const w=jobCanHook(l);if(w!==true){why=w;continue;}if(top>bt){bt=top;best=l;}}}
+  if(best){best.att=true;CR.load=best;CR.landed=true;CR.P.copy(best.mesh.position);CR.V.set(0,0,0);say('Koukku kiinni: '+best.name+' ('+best.mass.toFixed(2).replace('.',',')+' t)\nNosta varovasti (B)'+(best.sym!==0?' · K/L kääntää kuormaa':''),2.2);}
+  else say(why||('Vie koukku kuorman päälle (etäisyys '+(near<1e8?near.toFixed(1):'?')+' m)'),1.8);}
+ else{if(!CR.landed){say('Laske kuorma alas ennen irrotusta',1.8);return;}const l=CR.load;l.att=false;CR.load=null;CR.P.copy(CR.hook);CR.P.y-=0.5;CR.V.set(0,0,0);jobRelease(l);}}
+const _v1=new THREE.Vector3(),_v2=new THREE.Vector3(),_v3=new THREE.Vector3(),_v4=new THREE.Vector3(),_tn=new THREE.Vector3(),_q1=new THREE.Quaternion();
+const wrapA=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a;};
+// yaw error modulo the load's symmetry period (0 = round, any yaw ok)
+const yawErr=(a,b,sym)=>{if(!sym)return 0;let d=((a-b)%sym+sym)%sym;return Math.min(d,sym-d);};
+function crPose(ud){ud.slew.rotation.y=CR.slew;ud.luff.rotation.z=CR.luff;const n=ud.secs.length;ud.secs.forEach(s=>{s.position.x=CR.tele*9.4;s.rotation.z=-CR.defl/n;});
+ const ax=0.9,ay=0.25,c=Math.cos(CR.luff),s=Math.sin(CR.luff);const bx=-1.1+3.4*c+0.45*s,by=1.45+3.4*s-0.45*c;const dx=bx-ax,dy=by-ay,l=Math.hypot(dx,dy);ud.lcyl.position.set((ax+bx)/2,(ay+by)/2,0);ud.lcyl.scale.set(1,l,1);ud.lcyl.rotation.z=Math.atan2(dy,dx)-Math.PI/2;}
+function craneUpdate(dt,inp){jobUpdate(dt);if(vk!=='ltm'||!model||!model.userData.slew)return;const ud=model.userData;
+ const mv=(cur,to,rate)=>cur+Math.max(-rate*dt,Math.min(rate*dt,to-cur));
+ fallUpdate(dt);
+ if(CR.state==='deploying'){if(CR.out<1)CR.out=Math.min(1,CR.out+dt/2.2);else CR.jack=Math.min(1,CR.jack+dt/1.5);if(CR.jack>=1){CR.state='ready';say('Tukijalat alhaalla – nosturi käyttövalmis\nQ/E kääntö · R/F puomi · Z/X tele · V/B koukku · G kiinnitys · K/L kuorman kääntö\nMomentinrajoitin EI pysäytä – älä ylitä 100 %!',4);ud.tip.getWorldPosition(_v1);CR.P.set(_v1.x,_v1.y-CR.rope-0.5,_v1.z);CR.V.set(0,0,0);}}
+ else if(CR.state==='stowing'){let s=wrapA(CR.slew%(Math.PI*2));CR.slew=mv(s,0,0.45);CR.luff=mv(CR.luff,0.02,0.2);CR.tele=mv(CR.tele,0,0.15);CR.rope=mv(CR.rope,3,3);
+  if(Math.abs(CR.slew)<0.001&&Math.abs(CR.luff-0.02)<0.001&&CR.tele<0.001){if(CR.jack>0)CR.jack=Math.max(0,CR.jack-dt/1.5);else CR.out=Math.max(0,CR.out-dt/2.2);if(CR.out<=0){CR.state='drive';say('Valmis ajoon',1.2);if(JOB.active&&JOB.phase==='done'){endJob();setTimeout(newJob,800);}}}}
+ else if(CR.state==='ready'){
+  if(inp.Q)CR.slew+=0.28*dt;if(inp.E)CR.slew-=0.28*dt;if(inp.R)CR.luff=Math.min(1.36,CR.luff+0.13*dt);if(inp.F)CR.luff=Math.max(0.02,CR.luff-0.13*dt);
+  if(inp.X)CR.tele=Math.min(1,CR.tele+0.08*dt);if(inp.Z)CR.tele=Math.max(0,CR.tele-0.08*dt);if(inp.V)CR.rope+=2.2*dt;if(inp.B)CR.rope=Math.max(1.2,CR.rope-2.2*dt);
+  CR.luff=Math.max(0.02,Math.min(1.36,CR.luff));CR.tele=Math.max(0,Math.min(1,CR.tele));
+  if(CR.load&&!CR.landed&&CR.load.sym){if(inp.K)CR.load.yaw+=0.35*dt;if(inp.L)CR.load.yaw-=0.35*dt;}}
+ else if(CR.state==='tipping')tipUpdate(dt);
+ // pose (nominal first, then with boom deflection)
+ const defl=CR.defl;CR.defl=0;crPose(ud);ud.tip.getWorldPosition(_tn);CR.defl=defl;crPose(ud);
+ if(!CR.tip)for(const o of ud.outs){const zc=o.s*(VEH.ltm.wid/2-1.15+CR.out*2.0);o.bm.position.z=zc;const zj=o.s*(VEH.ltm.wid/2-0.1+CR.out*2.0);
+  _v1.set(o.xo,0,zj);model.localToWorld(_v1);const gl=groundH(_v1.x,_v1.z)-model.position.y-0.95;const bot=-0.45+(Math.min(-0.45,gl)+0.45)*CR.jack;
+  o.jack.position.set(0,bot/2,zj);o.jack.scale.set(1,Math.max(0.05,-bot),1);o.pad.position.set(0,bot,zj);o.jack.visible=o.pad.visible=CR.out>0.05;}
+ const act=CR.state!=='drive';craneObj.rope.visible=craneObj.hook.visible=act&&CR.jack>0.99||CR.state==='stowing'||!!CR.tip;
+ if(!craneObj.hook.visible){CR.util=0;CR.defl=0;craneObj.slings.visible=false;return;}
+ ud.tip.getWorldPosition(_v1);ud.slew.getWorldPosition(_v2);
+ if(!CR.tip){CR.rnom=Math.hypot(_tn.x-_v2.x,_tn.z-_v2.z);CR.radius=Math.hypot(_v1.x-_v2.x,_v1.z-_v2.z);CR.droop=_tn.y-_v1.y;}
+ // ---- rope pendulum ----
+ CR.rope=Math.max(1.2,CR.rope);const ld=CR.load;const L=ld?CR.rope+BLOCK+SLING+ld.h/2:CR.rope+0.5,bot=ld?ld.h/2:0.5;
+ if(CR.P.distanceTo(_v1)>L+40){CR.P.set(_v1.x,_v1.y-L,_v1.z);CR.V.set(0,0,0);}
+ if(ld&&CR.landed){CR.P.copy(ld.mesh.position);const d=CR.P.distanceTo(_v1);
+  if(d>L+0.03&&!CR.tip||CR.P.y-ld.h/2>supportAt(CR.P.x,CR.P.z,ld)+0.05){CR.landed=false;}else CR.rope=Math.max(1.2,Math.min(CR.rope,d-(L-CR.rope)+0.3));}
+ if(!(ld&&CR.landed)){const prev=_v3.copy(CR.P);const damp=ld?ld.damp:0.6;
+  CR.V.y-=9.81*dt;if(ld&&ld.wind){const t=performance.now()/1000;CR.V.x+=ld.wind*(Math.sin(t*0.31)+0.6*Math.sin(t*1.13+1))*dt;CR.V.z+=ld.wind*(Math.cos(t*0.23)+0.5*Math.sin(t*0.9))*dt;}
+  CR.V.multiplyScalar(Math.max(0,1-damp*dt));CR.P.addScaledVector(CR.V,dt);
+  _v4.subVectors(CR.P,_v1);const len=_v4.length();if(len>L)CR.P.copy(_v1).addScaledVector(_v4,L/len);
+  // guide close to a marked slot ("snap when close and aligned")
+  const sl=ld?jobSlotFor(ld):null;let guided=false;
+  if(sl){const dh=Math.hypot(sl.x-CR.P.x,sl.z-CR.P.z),ye=yawErr(ld.yaw,sl.yaw,ld.sym),above=CR.P.y-bot-sl.top;
+   if(dh<1.3&&ye<0.4&&above<2.5&&above>-0.3){guided=true;const k=Math.min(1,dt*1.6);CR.P.x+=(sl.x-CR.P.x)*k;CR.P.z+=(sl.z-CR.P.z)*k;if(ld.sym){let e=wrapA(sl.yaw-ld.yaw);while(e>ld.sym/2)e-=ld.sym;while(e<-ld.sym/2)e+=ld.sym;ld.yaw+=e*k;}}}
+  const sup=supportAt(CR.P.x,CR.P.z,ld);
+  if(CR.P.y-bot<sup){CR.P.y=sup+bot;if(ld){CR.landed=true;if(sl&&guided&&Math.hypot(sl.x-CR.P.x,sl.z-CR.P.z)<0.7&&yawErr(ld.yaw,sl.yaw,ld.sym)<0.2&&Math.abs(sup-sl.top)<0.25){CR.P.x=sl.x;CR.P.z=sl.z;if(ld.sym)ld.yaw=sl.yaw;}}
+   else{CR.V.x*=0.8;CR.V.z*=0.8;_v4.subVectors(CR.P,_v1);const l2=_v4.length();if(l2<L-0.3)CR.rope=Math.max(1.2,l2-0.5+0.3);}}
+  if(CR.landed&&ld)CR.V.set(0,0,0);else CR.V.subVectors(CR.P,prev).divideScalar(dt);}
+ if(ld){ld.mesh.position.copy(CR.P);ld.mesh.rotation.y=-ld.yaw;}
+ _v4.subVectors(CR.P,_v1);const pl=_v4.length()||1;CR.hook.copy(_v1).addScaledVector(_v4,Math.min(CR.rope,pl)/pl);
+ craneObj.hook.position.copy(CR.hook);craneObj.hook.rotation.y=-(ld?ld.yaw:0);const rd=_v3.copy(CR.hook).sub(_v1);const rl=rd.length();craneObj.rope.position.copy(_v1);craneObj.rope.scale.set(1,Math.max(0.01,rl),1);if(rl>0.01)craneObj.rope.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),rd.normalize());
+ const sg=craneObj.slings;sg.visible=!!ld;if(ld){const a=sg.geometry.attributes.position.array;const hx=CR.hook.x,hy=CR.hook.y-BLOCK,hz=CR.hook.z;const c=Math.cos(ld.yaw),s=Math.sin(ld.yaw),p=ld.mesh.position,ty=ldTop(ld);let k=0;
+  for(let i=0;i<4;i++){const q=ld.sl[i%ld.sl.length];const wx=p.x+q[0]*c-q[1]*s,wz=p.z+q[0]*s+q[1]*c;a.set([hx,hy,hz,wx,ty+(q[2]||0),wz],k);k+=6;}sg.geometry.attributes.position.needsUpdate=true;}
+ // ---- load moment: utilisation at the ACTUAL (deflected) radius ----
+ if(CR.tip)return;
+ CR.capN=capAt(CR.rnom,boomLen());CR.cap=capAt(CR.radius,boomLen());const load=(ld&&!CR.landed?ld.mass+(ld.rig||0.1):0)+HOOKT;CR.util=load/CR.cap*100;
+ // boom deflection: tip droops with load moment / allowed moment, more with a long telescope (radius +~1 % … +3 % at 100 %)
+ const u=Math.min(1.6,CR.util/100),Lb=boomLen();const want=CR.tip?CR.defl:Math.min(u*(0.008+0.014*CR.tele),u*(0.010+0.024*CR.tele)*CR.rnom/(Lb*Math.sin(Math.max(0.05,CR.luff))*0.62+1.2));
+ CR.defl+=(want-CR.defl)*Math.min(1,dt*2.5);
+ if(CR.state==='ready'&&!CR.tip){if(ld&&!CR.landed)CR.maxU=Math.max(CR.maxU,CR.util);
+  if(CR.util>100){CR.overT+=dt;if(CR.overT>0.35)startTip();}else CR.overT=Math.max(0,CR.overT-dt);
+  if(CR.util>=90){CR.beepT-=dt;if(CR.beepT<=0){sfxTone(CR.util>=100?1500:950,CR.util>=100?1500:950,0.08,0.05,'square');CR.beepT=CR.util>=100?0.16:0.55;}}}}
+// ---------- rollover ----------
+function startTip(){const ud=model.userData;ud.tip.getWorldPosition(_v1);ud.slew.getWorldPosition(_v2);let dx=_v1.x-_v2.x,dz=_v1.z-_v2.z;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;
+ const Lb=boomLen();const mx=Math.min(1.45,Math.max(0.35,CR.luff+Math.asin(Math.min(1,3.3/Lb))));
+ CR.tip={t:0,ang:0,av:0.04,axis:new THREE.Vector3(dz,0,-dx).normalize(),pivot:new THREE.Vector3(_v2.x+dx*4.2,groundH(_v2.x+dx*4.2,_v2.z+dz*4.2),_v2.z+dz*4.2),max:mx,hit:false,endT:0,shown:false,u:CR.util,r:CR.radius,ld:CR.load?CR.load.name:'',lm:(CR.load?CR.load.mass+(CR.load.rig||0.1):0)+HOOKT};
+ CR.state='tipping';if(CR.load){const l=CR.load;l.att=false;l.fall=true;l.vy=0;CR.load=null;CR.landed=true;}
+ say('NOSTURI KAATUU!',3);sfxTone(150,55,2.0,0.08,'sawtooth');sfxNoise(1.2,180,0.25);
+ for(const s of [-1,1])dustBurst(CR.tip.pivot.x+CR.tip.axis.x*3.4*s,CR.tip.pivot.y,CR.tip.pivot.z+CR.tip.axis.z*3.4*s,8,1.5);}
+function tipUpdate(dt){const T=CR.tip;T.t+=dt;
+ if(!T.hit){T.av+=(0.25+3.0*Math.sin(T.ang+0.06))*dt;T.ang+=T.av*dt;
+  if(T.ang>=T.max){T.ang=T.max;T.hit=true;T.av=0;model.updateMatrixWorld(true);model.userData.tip.getWorldPosition(_v1);
+   const g=groundH(_v1.x,_v1.z);dustBurst(_v1.x,g,_v1.z,26,5);dustBurst(car.x,groundH(car.x,car.y),car.y,22,4);
+   const n=8;for(let i=1;i<n;i++){const t=i/n;dustBurst(car.x+(_v1.x-car.x)*t,g,car.y+(_v1.z-car.y)*t,3,2.5);}
+   T.hitAt=performance.now();CR.shake=1.6;sfxNoise(1.8,240,0.9);sfxTone(95,28,1.3,0.3,'sawtooth');sfxTone(420,160,0.7,0.09,'triangle');}}
+ else{T.endT+=dt;if(performance.now()-T.hitAt>2600&&!T.shown){T.shown=true;showTipOver();}}}
+function craneTipPose(){if(!CR.tip||!model)return;const T=CR.tip;const a=T.ang-(T.hit?0.04*Math.sin(T.endT*11)*Math.exp(-T.endT*3.2):0);
+ _q1.setFromAxisAngle(T.axis,a);model.quaternion.premultiply(_q1);model.position.sub(T.pivot).applyQuaternion(_q1).add(T.pivot);}
+function showTipOver(){const T=CR.tip;running=false;const e=document.getElementById('end');
+ e.innerHTML='<h2 style="color:#ff5a4a;margin:4px 0">💥 Nosturi kaatui!</h2><p>Käyttöaste nousi <b>'+Math.round(T.u)+' %</b>:iin todellisella säteellä <b>'+T.r.toFixed(1).replace('.',',')+' m</b>'+(T.ld?' (kuorma: '+T.ld+')':'')+'.<br>Momentinrajoitin ei pysäyttänyt nostoa – kuljettaja vastaa kuormitustaulukosta.</p><p>Pisteet <b>'+score+'</b> · keikkoja valmiina <b>'+JOB.ok+'</b><br>Peli alkaa alusta: pisteet ja keikat nollataan.</p>'+
+  '<div style="display:flex;gap:10px;justify-content:center"><div id="tipAgain" style="background:#ffd400;color:#000;font-weight:bold;padding:10px 18px;border-radius:7px;cursor:pointer">Aloita alusta</div><div id="tipMenu" style="border:2px solid #ffd400;padding:8px 16px;border-radius:7px;cursor:pointer">Päävalikko</div></div>';
+ e.style.display='block';document.getElementById('tipAgain').onclick=()=>{e.style.display='none';startGame();};document.getElementById('tipMenu').onclick=()=>{e.style.display='none';craneReset();endJob();document.getElementById('menu').style.display='block';buildMenu();};}
+// ---------- dust + sfx ----------
+const DUST={list:[],tex:null};
+function dustBurst(x,y,z,n,spread){if(!DUST.tex)DUST.tex=texC(64,64,(c,w,h)=>{const g=c.createRadialGradient(32,32,2,32,32,31);g.addColorStop(0,'rgba(190,170,140,0.95)');g.addColorStop(0.5,'rgba(170,150,120,0.5)');g.addColorStop(1,'rgba(160,140,110,0)');c.fillStyle=g;c.fillRect(0,0,w,h);});
+ for(let i=0;i<n;i++){if(DUST.list.length>160)break;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:DUST.tex,transparent:true,depthWrite:false,opacity:0.85}));const a=Math.random()*Math.PI*2,r=Math.random()*spread;
+  s.position.set(x+Math.cos(a)*r,y+0.5+Math.random(),z+Math.sin(a)*r);const sc=1.5+Math.random()*2;s.scale.set(sc,sc,1);scene.add(s);
+  DUST.list.push({s,sc,age:0,vx:Math.cos(a)*(1+Math.random()*3),vy:0.6+Math.random()*1.8,vz:Math.sin(a)*(1+Math.random()*3),life:3+Math.random()*2.5,max:5.5,g:0.6+Math.random()*0.5});}}
+function craneFx(dt){for(let i=DUST.list.length-1;i>=0;i--){const d=DUST.list[i];d.life-=dt;if(d.life<=0){scene.remove(d.s);d.s.material.dispose();DUST.list.splice(i,1);continue;}
+  d.s.position.x+=d.vx*dt;d.s.position.y+=d.vy*dt;d.s.position.z+=d.vz*dt;d.vx*=0.97;d.vz*=0.97;d.vy*=0.97;d.age+=dt;const k=d.sc*Math.min(4,1+d.g*d.age);d.s.scale.set(k,k,1);d.s.material.opacity=Math.min(0.85,d.life/d.max*1.3);}
+ if(CR.shake>0)CR.shake=Math.max(0,CR.shake-dt*0.75);}
+function sfxTone(f0,f1,dur,gain,type){if(!SND.ac||!SND.on)return;try{const ac=SND.ac,t=ac.currentTime;const o=ac.createOscillator();o.type=type||'sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);
+ const g=ac.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(gain,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(SND.master);o.start(t);o.stop(t+dur+0.05);}catch(e){}}
+function sfxNoise(dur,freq,gain){if(!SND.ac||!SND.on||!SND.noiseBuf)return;try{const ac=SND.ac,t=ac.currentTime;const s=ac.createBufferSource();s.buffer=SND.noiseBuf;s.loop=true;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=freq;
+ const g=ac.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(gain,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);s.connect(f);f.connect(g);g.connect(SND.master);s.start(t);s.stop(t+dur+0.05);}catch(e){}}
+// debug/test helper: aim the boom tip above world point (x,z) with a given telescope (0..1)
+function craneAim(x,z,tele){if(!model||!model.userData.slew)return null;const ud=model.userData;if(tele!==undefined)CR.tele=tele;
+ for(let it=0;it<25;it++){crPose(ud);ud.tip.getWorldPosition(_v1);ud.slew.getWorldPosition(_v2);const e=wrapA(Math.atan2(z-_v2.z,x-_v2.x)-Math.atan2(_v1.z-_v2.z,_v1.x-_v2.x));CR.slew-=e;if(Math.abs(e)<1e-4)break;}
+ const want=Math.hypot(x-_v2.x,z-_v2.z);let lo=0.02,hi=1.36;for(let it=0;it<40;it++){CR.luff=(lo+hi)/2;crPose(ud);ud.tip.getWorldPosition(_v1);const r=Math.hypot(_v1.x-_v2.x,_v1.z-_v2.z);if(r>want)lo=CR.luff;else hi=CR.luff;}
+ crPose(ud);ud.tip.getWorldPosition(_v1);return {r:Math.hypot(_v1.x-_v2.x,_v1.z-_v2.z),want,tipY:_v1.y,luffDeg:CR.luff*180/Math.PI};}
+function drawLiccon(dt){const el=document.getElementById('liccon');const show=craneActive()&&(running||!!CR.tip);el.style.display=show?'block':'none';if(!show)return;CR.dispT-=dt;if(CR.dispT>0)return;CR.dispT=0.1;
+ const u=CR.util,col=u>=100?'#ff3b30':u>=90?'#ffcc00':'#38d36b';const ld=CR.load;const load=CR.tip?CR.tip.lm:(ld&&!CR.landed?ld.mass+(ld.rig||0.1):0)+HOOKT;const f1=v=>v.toFixed(1).replace('.',',');
+ const st=CR.tip?'NOSTURI KAATUU!':CR.state!=='ready'?(CR.state==='deploying'?'TUKIJALAT ULOS…':'KULJETUSASENTO…'):u>=100?'YLIKUORMA! KAATUMISVAARA':u>=90?'VAROITUS ≥ 90 %':'OK · LMB-pysäytys POIS';
+ el.innerHTML='<div class="h"><span>LICCON</span><span>LTM 1060-3.1</span></div>'+
+ '<div class="r"><span>Säde nim.</span><span class="v">'+f1(CR.rnom)+' m</span></div>'+
+ '<div class="r"><span>Säde tod.</span><span class="v">'+f1(CR.radius)+' m (+'+(CR.rnom>0.5?Math.max(0,(CR.radius/CR.rnom-1)*100).toFixed(1).replace('.',','):'0,0')+' %)</span></div>'+
+ '<div class="r"><span>Taipuma</span><span class="v">'+Math.round(CR.droop*100)+' cm</span></div>'+
+ '<div class="r"><span>Puomi</span><span class="v">'+f1(boomLen())+' m / '+(CR.luff*180/Math.PI).toFixed(0)+'°</span></div>'+
+ '<div class="r"><span>Kuorma</span><span class="v">'+load.toFixed(2).replace('.',',')+' t</span></div>'+
+ '<div class="r"><span>Sallittu</span><span class="v">'+f1(CR.cap)+' t</span></div>'+
+ '<div class="bar"><i style="width:'+Math.min(100,u).toFixed(0)+'%;background:'+col+'"></i><b style="position:absolute;left:90%;top:-2px;bottom:-2px;width:2px;background:#ffcc00"></b></div><div class="r"><span>Käyttöaste</span><span class="v" style="color:'+col+'">'+u.toFixed(0)+' %</span></div>'+
+ '<div class="r"><span>Tukijalat</span><span class="v">'+(CR.jack>=1?'6,6 × 9,3 m':Math.round(CR.out*100)+' %')+'</span></div>'+
+ '<div class="r"><span>Koukku</span><span class="v">'+(ld?(CR.landed?'kiinni, alhaalla':'KUORMA ILMASSA'):'vapaa')+' · '+f1(CR.rope)+' m</span></div>'+
+ '<div class="st" style="color:'+col+'">'+st+'</div>';}
+
+// ==== 65-jobs.js ====
+// ---------- Nosturikeikat: Kontti, Autokatos (Juhannussauna 12), Hakesiilo + Koulun laajennus (Tupoksen koulu) ----------
+const LOADS=[],SUPS=[];
+const JOB={active:false,kind:'',phase:'',n:0,ok:0,fails:0,objs:[],last:'',t0:0,T:0,place:'',cnt:0,bp:0,fast:false};
+const JOBKINDS=['kontti','katos','siilo','laajennus'];
+const JOBN={kontti:'Kontti 5 t',katos:'Autokatos',siilo:'Hakesiilo',laajennus:'Koulun laajennus'};
+const JOBBASE={kontti:150,katos:250,siilo:170,laajennus:400},JOBMUL={kontti:1,katos:1.5,siilo:1.2,laajennus:1.8};
+const BUILD_T=45,CONT={L:6.06,H:2.59,W:2.44};
+const motorRoad=r=>!!MOTOR[r.t]&&r.t!=='track';
+function jobAdd(o){scene.add(o);JOB.objs.push(o);return o;}
+function addLoad(o){const l=Object.assign({att:false,fall:false,yaw:0,sym:Math.PI,damp:0.2,wind:0,grab:2.0,rig:0.1},o);l.mesh.position.set(o.x,o.y,o.z);l.mesh.rotation.y=-l.yaw;
+ l.mesh.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}});jobAdd(l.mesh);LOADS.push(l);return l;}
+function inRect(r,x,z){const c=Math.cos(r.yaw),s=Math.sin(r.yaw),dx=x-r.x,dz=z-r.z;return Math.abs(dx*c+dz*s)<=r.hx&&Math.abs(-dx*s+dz*c)<=r.hz;}
+function supportAt(x,z,ex){let y=groundH(x,z);for(const s of SUPS)if(inRect(s,x,z))y=Math.max(y,s.top);
+ for(const l of LOADS){if(l===ex||l.att||l.fall||!l.mesh.visible)continue;const p=l.mesh.position;if(inRect({x:p.x,z:p.z,yaw:l.yaw,hx:l.hx,hz:l.hz},x,z))y=Math.max(y,ldTop(l));}return y;}
+function fallUpdate(dt){for(const l of LOADS){if(!l.fall)continue;l.vy-=9.81*dt;const p=l.mesh.position;p.y+=l.vy*dt;const s=supportAt(p.x,p.z,l);if(p.y-l.h/2<=s){p.y=s+l.h/2;l.fall=false;l.vy=0;dustBurst(p.x,s,p.z,6,1.5);}}}
+function endJob(){JOB.active=false;if(CR.load){CR.load.att=false;CR.load=null;}for(const o of JOB.objs)scene.remove(o);JOB.objs=[];LOADS.length=0;SUPS.length=0;
+ JOB.workers=null;JOB.frame=null;JOB.truck=null;JOB.slots=null;JOB.fast=false;restoreTrees();const b=document.getElementById('jbF');if(b)b.style.display='none';}
+// trees inside a job site are hidden while the job is active
+function clearTrees(x,z,r){if(!treeM.meshes)return;JOB.treeBak=JOB.treeBak||[];const m4=new THREE.Matrix4(),p=new THREE.Vector3(),zero=new THREE.Matrix4().makeScale(0,0,0);
+ treeM.meshes.forEach((m,mi)=>{let ch=false;for(let i=0;i<treeM.full[mi];i++){m.getMatrixAt(i,m4);p.setFromMatrixPosition(m4);if(Math.hypot(p.x-x,p.z-z)<r){JOB.treeBak.push([m,i,m4.clone()]);m.setMatrixAt(i,zero);ch=true;}}if(ch)m.instanceMatrix.needsUpdate=true;});}
+function restoreTrees(){if(!JOB.treeBak)return;for(const [m,i,mx] of JOB.treeBak){m.setMatrixAt(i,mx);m.instanceMatrix.needsUpdate=true;}JOB.treeBak=null;}
+// ---------- markers ----------
+const MKY=new THREE.MeshBasicMaterial({color:0xffd400}),MKO=new THREE.MeshBasicMaterial({color:0xff5a00});
+function labelSpr(text,h,y,bg,fg){const lt=boardTex(text,null,bg||'#f2c200',fg||'#111');const s=new THREE.Sprite(new THREE.SpriteMaterial({map:lt.t,depthWrite:false}));s.scale.set(h*lt.aspect,h,1);s.position.y=y;return s;}
+function rectMarker(w,d,label,opt){opt=opt||{};const g=new THREE.Group();const t=opt.t||0.25;
+ for(const [x,z,a,b] of [[0,d/2,w,t],[0,-d/2,w,t],[w/2,0,t,d],[-w/2,0,t,d]]){const m=new THREE.Mesh(new THREE.BoxGeometry(a,0.06,b),MKY);m.position.set(x,0.04,z);g.add(m);}
+ if(opt.cross!==false)for(const s of [-1,1]){const m=new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(w,d)*0.8,0.05,0.2),MKY);m.rotation.y=s*Math.atan2(d,w);m.position.y=0.04;g.add(m);}
+ if(opt.posts!==false)for(const [x,z] of [[w/2,d/2],[-w/2,d/2],[w/2,-d/2],[-w/2,-d/2]]){const p=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,1.6,6),MKO);p.position.set(x,0.8,z);g.add(p);}
+ if(label)g.add(labelSpr(label,1.5,opt.ly||4.5));return g;}
+function ringMarker(r,label,ly){const g=new THREE.Group();const m=new THREE.Mesh(new THREE.RingGeometry(r-0.15,r+0.1,40),new THREE.MeshBasicMaterial({color:0xffd400,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;m.position.y=0.03;g.add(m);
+ for(const s of [-1,1]){const b=new THREE.Mesh(new THREE.BoxGeometry(2*r,0.04,0.12),MKY);b.rotation.y=s*Math.PI/4;b.position.y=0.03;g.add(b);}if(label)g.add(labelSpr(label,1.5,ly||5));return g;}
+function placeMk(mk,x,z,yaw,y){mk.position.set(x,y===undefined?groundH(x,z)+0.03:y,z);mk.rotation.y=-yaw;return jobAdd(mk);}
+// ---------- models ----------
+function mkBox(g,w,h,d,x,y,z,mat){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;g.add(m);return m;}
+let _contTex=null,_slabEnd=null,_siloTex=null;
+function makeContainer(){if(!_contTex)_contTex=texC(512,220,(c,w,h)=>{c.fillStyle='#1f5fa8';c.fillRect(0,0,w,h);for(let x=0;x<w;x+=16){c.fillStyle='rgba(0,0,0,.18)';c.fillRect(x,0,6,h);}c.fillStyle='#fff';c.font='bold 44px Arial';c.textAlign='center';c.fillText('TUPOS 5 t',w/2,h/2+15);c.strokeStyle='#123';c.lineWidth=8;c.strokeRect(4,4,w-8,h-8);});
+ const g=new THREE.Group();mkBox(g,CONT.L,CONT.H,CONT.W,0,0,0,new THREE.MeshStandardMaterial({map:_contTex,roughness:0.6,metalness:0.2}));return g;}
+function makeRoof(){const g=new THREE.Group();const felt=stdM(0x3a3f45,{roughness:0.95}),wood=stdM(0xc89b62,{roughness:0.8}),white=stdM(0xf2f2ee),ply=stdM(0xd9b98a,{roughness:0.85});
+ for(const x of [-3.7,-2.47,-1.23,0,1.23,2.47,3.7])mkBox(g,0.08,0.2,5.9,x,-0.15,0,wood);
+ mkBox(g,8.0,0.12,6.0,0,0.01,0,ply);mkBox(g,8.04,0.06,6.04,0,0.1,0,felt);
+ for(const s of [-1,1]){mkBox(g,8.12,0.3,0.04,0,0.02,s*3.04,white);mkBox(g,0.04,0.3,6.12,s*4.04,0.02,0,white);}
+ for(const [x,z] of [[3.4,2.4],[-3.4,2.4],[3.4,-2.4],[-3.4,-2.4]]){const e=new THREE.Mesh(new THREE.TorusGeometry(0.09,0.025,6,10),stdM(0x333333,{metalness:0.7}));e.position.set(x,0.2,z);g.add(e);}
+ return g;}
+function makeSilo(){if(!_siloTex)_siloTex=texC(512,256,(c,w,h)=>{c.fillStyle='#b9c2c9';c.fillRect(0,0,w,h);for(let x=0;x<w;x+=8){c.fillStyle='rgba(0,0,0,.10)';c.fillRect(x,0,3,h);}c.fillStyle='#2e7d32';c.fillRect(0,h*0.12,w,h*0.16);c.fillStyle='#fff';c.font='bold 30px Arial';c.textAlign='center';c.fillText('HAKE · TUPOKSEN KOULU',w/4,h*0.24);c.fillText('HAKE · TUPOKSEN KOULU',w*3/4,h*0.24);});
+ const g=new THREE.Group();const steel=stdM(0x9aa4ad,{metalness:0.6,roughness:0.4}),body=new THREE.MeshStandardMaterial({map:_siloTex,metalness:0.5,roughness:0.45});
+ for(const [x,z] of [[0.85,0.85],[-0.85,0.85],[0.85,-0.85],[-0.85,-0.85]])mkBox(g,0.16,2.0,0.16,x,-3.5,z,steel);
+ for(const s of [-1,1]){mkBox(g,1.7,0.08,0.08,0,-3.9,s*0.85,steel);mkBox(g,0.08,0.08,1.7,s*0.85,-3.9,0,steel);}
+ const cone=new THREE.Mesh(new THREE.ConeGeometry(1.4,1.3,24),steel);cone.rotation.x=Math.PI;cone.position.y=-1.85;g.add(cone);
+ const cyl=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.4,5.0,28),body);cyl.position.y=1.3;g.add(cyl);
+ const rf=new THREE.Mesh(new THREE.ConeGeometry(1.5,0.7,28),steel);rf.position.y=4.15;g.add(rf);
+ mkBox(g,0.5,0.3,0.5,0,-2.6,0,steel);
+ for(let y=-2.4;y<3.8;y+=0.4)mkBox(g,0.05,0.04,0.45,1.48,y,0,steel);for(const s of [-1,1])mkBox(g,0.05,6.2,0.04,1.48,0.7,s*0.22,steel);
+ for(const [x,z] of [[1.0,0],[-1.0,0],[0,1.0],[0,-1.0]])mkBox(g,0.12,0.25,0.12,x,3.95,z,stdM(0xff6f00));
+ return g;}
+function makeSlab(){if(!_slabEnd)_slabEnd=texC(236,54,(c,w,h)=>{c.fillStyle='#b5b2aa';c.fillRect(0,0,w,h);c.fillStyle='#55524c';for(let i=0;i<6;i++){c.beginPath();c.ellipse(20+i*39,27,15,16,0,0,7);c.fill();}});
+ const plain=stdM(0xb8b5ad,{roughness:0.9}),end=new THREE.MeshStandardMaterial({map:_slabEnd,roughness:0.9});
+ const m=new THREE.Mesh(new THREE.BoxGeometry(8.0,0.265,1.18),[end,end,plain,plain,plain,plain]);const g=new THREE.Group();g.add(m);
+ for(const [x,z] of [[3.3,0.35],[3.3,-0.35],[-3.3,0.35],[-3.3,-0.35]])mkBox(g,0.1,0.06,0.1,x,0.15,z,stdM(0xff6f00));return g;}
+function makeTruck(){const g=new THREE.Group();const white=stdM(0xeeeeee),blk=stdM(0x222222),org=stdM(0xe65100),glass=stdM(0x1c2a36,{metalness:0.3,roughness:0.2});
+ mkBox(g,11.2,0.35,1.0,-0.2,0.75,0,blk);mkBox(g,2.3,2.4,2.5,4.4,2.05,0,white);mkBox(g,0.05,1.0,2.2,5.56,2.5,0,glass);for(const s of [-1,1])mkBox(g,1.2,0.8,0.05,4.7,2.6,s*1.26,glass);
+ mkBox(g,0.2,0.5,2.5,5.55,1.05,0,blk);mkBox(g,8.4,0.2,2.5,-1.2,1.25,0,org);mkBox(g,0.15,1.3,2.5,3.05,2.0,0,org);
+ for(const x of [4.4,-2.4,-3.8])for(const z of [-1.05,1.05]){const w=new THREE.Mesh(new THREE.CylinderGeometry(0.52,0.52,0.4,16),blk);w.rotation.x=Math.PI/2;w.position.set(x,0.52,z);g.add(w);}
+ const lt=boardTex('ELEMENTTI-KULJETUS',null,'#e65100','#fff');for(const s of [-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(4.6,4.6/lt.aspect),new THREE.MeshBasicMaterial({map:lt.t}));p.position.set(-1.2,0.95,s*1.27);if(s<0)p.rotation.y=Math.PI;g.add(p);}
+ g.traverse(m=>{if(m.isMesh){m.castShadow=true;}});return g;}
+function makeWorker(i){const g=new THREE.Group();const vest=stdM([0xff7a00,0xf5e000,0xff7a00][i%3]),dark=stdM(0x2d3a4a),skin=stdM(0xf0c9a0),helm=stdM([0xffffff,0xffd400,0x1e88e5][i%3]);
+ const legs=[];for(const z of [-0.11,0.11]){const lg=new THREE.Group();lg.position.set(0,0.85,z);mkBox(lg,0.15,0.85,0.15,0,-0.425,0,dark);g.add(lg);legs.push(lg);}
+ mkBox(g,0.3,0.62,0.44,0,1.16,0,vest);const hd=new THREE.Mesh(new THREE.SphereGeometry(0.13,10,8),skin);hd.position.y=1.62;g.add(hd);
+ const hl=new THREE.Mesh(new THREE.SphereGeometry(0.155,10,6,0,Math.PI*2,0,Math.PI/2),helm);hl.position.y=1.66;g.add(hl);
+ const arm=new THREE.Group();arm.position.set(0,1.42,0.28);mkBox(arm,0.11,0.6,0.11,0,-0.3,0,vest);mkBox(arm,0.38,0.04,0.04,0.15,-0.6,0,stdM(0x8d6e63));mkBox(arm,0.07,0.07,0.16,0.33,-0.6,0,stdM(0x37474f));g.add(arm);
+ const arm2=new THREE.Group();arm2.position.set(0,1.42,-0.28);mkBox(arm2,0.11,0.6,0.11,0,-0.3,0,vest);g.add(arm2);
+ g.userData={legs,arm,arm2};return g;}
+// ---------- site search ----------
+function rectFree(x,z,yaw,hx,hz,m){const c=Math.cos(yaw),s=Math.sin(yaw);let g0=1e9,g1=-1e9;
+ for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const lx=i/2*(hx+m),lz=j/2*(hz+m);const px=x+lx*c-lz*s,pz=z+lx*s+lz*c;if(hitBuilding(px,pz)||inWater(px,pz)||nearestRoad(px,pz).d<0.2)return false;const g=groundH(px,pz);g0=Math.min(g0,g);g1=Math.max(g1,g);}return g1-g0<0.9;}
+function findSpot(px,pz,S,hx,hz,yaws,rmin,rmax,avoid){for(let rr=0;rr<=42;rr+=1.5){const n=rr?Math.max(8,Math.round(rr*1.2)):1;
+ for(let k=0;k<n;k++){const a=k/n*Math.PI*2;const x=px+Math.cos(a)*rr,z=pz+Math.sin(a)*rr;const dS=Math.hypot(x-S.x,z-S.y);if(dS<rmin||dS>rmax)continue;
+  if(avoid&&avoid.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+Math.max(hx,hz)))continue;for(const yaw of yaws)if(rectFree(x,z,yaw,hx,hz,0.6))return {x,z,yaw};}}return null;}
+let _school=null;
+function schoolInfo(){if(_school)return _school;const p=(MAP.pois||[]).find(q=>q[0]==='Tupoksen koulu'&&q[4]>=0)||(MAP.pois||[]).find(q=>q[1]==='school'&&q[4]>=0);if(!p)return null;
+ const sb=bInfo[p[4]];if(!sb)return null;const area=q=>{let a=0;for(let i=0,j=q.length-1;i<q.length;j=i++)a+=(q[j][0]+q[i][0])*(q[j][1]-q[i][1]);return Math.abs(a/2);};
+ // heating plant ("lämpökeskus"): assumed to be the nearest small outbuilding (40-250 m²) within 80 m of the school building
+ let hb=-1,hd=1e9;blds.forEach((b,i)=>{if(i===p[4]||!bInfo[i])return;const d=Math.hypot(bInfo[i].cx-sb.cx,bInfo[i].cz-sb.cz);const a=area(b.p);if(d<80&&a>=40&&a<=250&&d<hd){hd=d;hb=i;}});
+ _school={bi:p[4],sb,hb,hc:hb>=0?bInfo[hb]:sb};return _school;}
+// ---------- job setup ----------
+function jobTail(k,site,place,desc){const allowed=t=>!!MOTOR[t]&&t!=='track';const src=nodeNear(car.x,car.y,allowed);let d=Math.hypot(site.x-car.x,site.y-car.y)*1.3;
+ if(src>=0){const dist=dijkstra(src,allowed);const sn=nodeNear(site.x,site.y,allowed);if(sn>=0&&isFinite(dist[sn]))d=dist[sn];}
+ Object.assign(JOB,{active:true,kind:k,phase:'drive',site,place,route:d,T:Math.round(d/V.avg+JOBBASE[k]),t0:performance.now(),cnt:0,bp:0,fast:false,road:place});JOB.n++;JOB.last=k;
+ target={name:'Nosturikeikka: '+place,x:site.x,y:site.y,kind:'nosturi',job:true};
+ say('Uusi nosturikeikka: '+JOBN[k]+' – '+place+'\n'+desc+'\nReitti '+Math.round(d)+' m · tavoite '+JOB.T+' s',4);}
+function setupKontti(){const allowed=t=>!!MOTOR[t]&&t!=='track';const src=nodeNear(car.x,car.y,allowed);if(src<0)return false;const dist=dijkstra(src,allowed);
  const list=TNODES.car;const free=(x,y,r)=>!hitBuilding(x,y)&&!inWater(x,y)&&!hitBuilding(x+r,y)&&!hitBuilding(x-r,y)&&!hitBuilding(x,y+r)&&!hitBuilding(x,y-r)&&nearestRoad(x,y).d>1.5;
  for(let tries=0;tries<400;tries++){const u=list[Math.floor(Math.random()*list.length)];const d=dist[u];if(!(d>=(JOB.n?350:250)&&d<=1300))continue;const e=adj[u].find(e=>allowed(e[2]));if(!e||!e[3]||e[3].w<5)continue;
   const p=nodes[u],q=nodes[e[0]];let dx=q[0]-p[0],dy=q[1]-p[1];const l=Math.hypot(dx,dy);if(l<12)continue;dx/=l;dy/=l;const rx=-dy,ry=dx,w=e[3].w/2;
   const s=[p[0]+dx*6,p[1]+dy*6];const pk=[s[0]+rx*(w+5.5)+dx*3,s[1]+ry*(w+5.5)+dy*3];const dr=[s[0]-rx*(w+7)-dx*4,s[1]-ry*(w+7)-dy*4];
-  if(!free(pk[0],pk[1],3.6)||!free(dr[0],dr[1],3.6))continue;
-  const rn=e[3].n||'työmaa';JOB.active=true;JOB.phase='drive';JOB.site={x:s[0],y:s[1]};JOB.pick={x:pk[0],y:pk[1],h:Math.atan2(dy,dx)};JOB.drop={x:dr[0],y:dr[1],h:Math.atan2(dy,dx)};JOB.route=d;JOB.T=Math.round(d/V.avg+150);JOB.t0=performance.now();JOB.n++;JOB.road=rn;
-  placeContainer();const mk=craneObj.marker;mk.position.set(dr[0],groundH(dr[0],dr[1])+0.06,dr[1]);mk.rotation.y=-JOB.drop.h;mk.visible=true;
-  target={name:'Nosturikeikka: '+rn,x:s[0],y:s[1],kind:'nosturi',job:true};say('Uusi nosturikeikka: '+rn+'\nNosta 5 t kontti merkitylle paikalle\nReitti '+Math.round(d)+' m · tavoite '+JOB.T+' s',3.2);return;}
- say('Keikkaa ei löytynyt – aja toiseen paikkaan',2);setTimeout(newJob,4000);}
-function placeContainer(){const ct=craneObj.cont;ct.position.set(JOB.pick.x,groundH(JOB.pick.x,JOB.pick.y)+CONT.H/2,JOB.pick.y);ct.rotation.y=-JOB.pick.h;ct.visible=true;CR.att=false;CR.landed=true;}
-function endJob(){JOB.active=false;craneObj.cont.visible=false;craneObj.marker.visible=false;}
-const _v1=new THREE.Vector3(),_v2=new THREE.Vector3();
-function craneUpdate(dt,inp){if(vk!=='ltm'||!model||!model.userData.slew)return;const ud=model.userData;
- const mv=(cur,to,rate)=>cur+Math.max(-rate*dt,Math.min(rate*dt,to-cur));
- if(CR.state==='deploying'){if(CR.out<1)CR.out=Math.min(1,CR.out+dt/2.2);else CR.jack=Math.min(1,CR.jack+dt/1.5);if(CR.jack>=1){CR.state='ready';say('Tukijalat alhaalla – nosturi käyttövalmis\nQ/E kääntö · R/F puomi · Z/X tele · V/B koukku · G kiinnitys',3.5);ud.tip.getWorldPosition(_v1);CR.hook.set(_v1.x,_v1.y-CR.rope,_v1.z);CR.hv.set(0,0,0);}}
- else if(CR.state==='stowing'){let s=CR.slew%(Math.PI*2);if(s>Math.PI)s-=2*Math.PI;if(s<-Math.PI)s+=2*Math.PI;CR.slew=mv(s,0,0.45);CR.luff=mv(CR.luff,0.02,0.2);CR.tele=mv(CR.tele,0,0.15);CR.rope=mv(CR.rope,3,3);
-  if(Math.abs(CR.slew)<0.001&&Math.abs(CR.luff-0.02)<0.001&&CR.tele<0.001){if(CR.jack>0)CR.jack=Math.max(0,CR.jack-dt/1.5);else CR.out=Math.max(0,CR.out-dt/2.2);if(CR.out<=0){CR.state='drive';say('Valmis ajoon',1.2);if(JOB.active&&JOB.phase==='done'){endJob();setTimeout(newJob,800);}}}}
- else if(CR.state==='ready'){CR.lock=Math.max(0,CR.lock-dt);if(!CR.lock){
-  if(inp.Q)CR.slew+=0.28*dt;if(inp.E)CR.slew-=0.28*dt;if(inp.R)CR.luff=Math.min(1.36,CR.luff+0.13*dt);if(inp.F)CR.luff=Math.max(0.02,CR.luff-0.13*dt);
-  if(inp.X)CR.tele=Math.min(1,CR.tele+0.08*dt);if(inp.Z)CR.tele=Math.max(0,CR.tele-0.08*dt);if(inp.V)CR.rope+=2.2*dt;if(inp.B)CR.rope=Math.max(1.2,CR.rope-2.2*dt);}}
- // pose
- ud.slew.rotation.y=CR.slew;ud.luff.rotation.z=CR.luff;ud.secs.forEach(s=>s.position.x=CR.tele*9.4);
- {const ax=0.9,ay=0.25,c=Math.cos(CR.luff),s=Math.sin(CR.luff);const bx=-1.1+3.4*c+0.45*s,by=1.45+3.4*s-0.45*c;const dx=bx-ax,dy=by-ay,l=Math.hypot(dx,dy);ud.lcyl.position.set((ax+bx)/2,(ay+by)/2,0);ud.lcyl.scale.set(1,l,1);ud.lcyl.rotation.z=Math.atan2(dy,dx)-Math.PI/2;}
- for(const o of ud.outs){const zc=o.s*(VEH.ltm.wid/2-1.15+CR.out*2.0);o.bm.position.z=zc;const zj=o.s*(VEH.ltm.wid/2-0.1+CR.out*2.0);
-  _v1.set(o.xo,0,zj);model.localToWorld(_v1);const gl=groundH(_v1.x,_v1.z)-model.position.y-0.95;const bot=-0.45+(Math.min(-0.45,gl)+0.45)*CR.jack;
-  o.jack.position.set(0,bot/2,zj);o.jack.scale.set(1,Math.max(0.05,-bot),1);o.pad.position.set(0,bot,zj);o.jack.visible=o.pad.visible=CR.out>0.05;}
- const act=CR.state!=='drive';craneObj.rope.visible=craneObj.hook.visible=act&&CR.jack>0.99||CR.state==='stowing';
- if(!craneObj.hook.visible){CR.util=0;return;}
- ud.tip.getWorldPosition(_v1);
- if(CR.hook.distanceTo(_v1)>CR.rope+40){CR.hook.set(_v1.x,_v1.y-CR.rope,_v1.z);CR.hv.set(0,0,0);}
- // hook pendulum (spring-damper) + ground clamp
- const tgt=_v2.set(_v1.x,_v1.y-CR.rope,_v1.z);CR.hv.addScaledVector(tgt.sub(CR.hook),3.4*dt).multiplyScalar(Math.max(0,1-1.1*dt));CR.hook.addScaledVector(CR.hv,dt);
- const ct=craneObj.cont;let minY=groundH(CR.hook.x,CR.hook.z)+1.1;
- if(!CR.att&&ct.visible){const c=Math.cos(ct.rotation.y),s=Math.sin(ct.rotation.y),dx=CR.hook.x-ct.position.x,dz=CR.hook.z-ct.position.z;const lx=dx*c-dz*s,lz=dx*s+dz*c;if(Math.abs(lx)<CONT.L/2+0.2&&Math.abs(lz)<CONT.W/2+0.2)minY=Math.max(minY,ct.position.y+CONT.H/2+1.0);}
- if(CR.att){if(!CR.landed){ct.position.set(CR.hook.x,CR.hook.y-1.0-SLING-CONT.H/2,CR.hook.z);}const gy=groundH(ct.position.x,ct.position.z)+CONT.H/2;
-  if(ct.position.y<=gy+0.02){ct.position.y=gy;CR.landed=true;minY=Math.max(minY,gy+CONT.H/2+0.7);}else CR.landed=false;
-  if(CR.landed&&CR.hook.y-1.0-SLING-CONT.H/2>gy+0.05){CR.landed=false;ct.position.x+= (CR.hook.x-ct.position.x)*0.5;ct.position.z+=(CR.hook.z-ct.position.z)*0.5;}}
- if(CR.hook.y<minY){CR.hook.y=minY;if(CR.hv.y<0)CR.hv.y=0;}
- if(_v1.y-CR.rope<minY-0.3)CR.rope=Math.max(1.2,_v1.y-minY+0.3);
- if(CR.hook.y>_v1.y-1.0){CR.hook.y=_v1.y-1.0;}
- craneObj.hook.position.copy(CR.hook);const rd=_v2.copy(CR.hook).sub(_v1);const rl=rd.length();craneObj.rope.position.copy(_v1);craneObj.rope.scale.set(1,rl,1);craneObj.rope.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),rd.normalize());
- const sl=craneObj.slings;sl.visible=CR.att;if(CR.att){const a=sl.geometry.attributes.position.array;const hx=CR.hook.x,hy=CR.hook.y-1.05,hz=CR.hook.z;const c=Math.cos(ct.rotation.y),s=Math.sin(ct.rotation.y);let k=0;for(const [lx,lz] of [[CONT.L/2-0.2,CONT.W/2-0.1],[-CONT.L/2+0.2,CONT.W/2-0.1],[CONT.L/2-0.2,-CONT.W/2+0.1],[-CONT.L/2+0.2,-CONT.W/2+0.1]]){const wx=ct.position.x+lx*c+lz*s,wz=ct.position.z-lx*s+lz*c;a.set([hx,hy,hz,wx,ct.position.y+CONT.H/2,wz],k);k+=6;}sl.geometry.attributes.position.needsUpdate=true;}
- // load moment limiter
- ud.slew.getWorldPosition(_v2);CR.radius=Math.hypot(_v1.x-_v2.x,_v1.z-_v2.z);CR.cap=capAt(CR.radius,boomLen());const load=(CR.att&&!CR.landed?LOADT:0)+HOOKT;CR.util=load/CR.cap*100;
- if(CR.util>100&&CR.state==='ready'){score=Math.max(0,score-100);JOB.fails++;misses++;say('YLIKUORMA! Momentinrajoitin pysäytti noston.\nKeikka epäonnistui −100. Kontti palautettu alkuun.',4);CR.att=false;CR.lock=2;if(JOB.active){placeContainer();JOB.t0=performance.now();}}}
-function drawLiccon(dt){const el=document.getElementById('liccon');const show=craneActive()&&running;el.style.display=show?'block':'none';if(!show)return;CR.dispT-=dt;if(CR.dispT>0)return;CR.dispT=0.1;
- const u=CR.util,col=u>=100?'#ff3b30':u>=90?'#ffcc00':'#38d36b';const load=(CR.att&&!CR.landed?LOADT:0)+HOOKT;
- const st=CR.state!=='ready'?(CR.state==='deploying'?'TUKIJALAT ULOS…':'KULJETUSASENTO…'):u>=100?'YLIKUORMA – STOP':u>=90?'VAROITUS: LÄHELLÄ RAJAA':'LMB OK';
- el.innerHTML='<div class="h"><span>LICCON</span><span>LTM 1060-3.1</span></div>'+
- '<div class="r"><span>Säde</span><span class="v">'+CR.radius.toFixed(1)+' m</span></div>'+
- '<div class="r"><span>Puomi</span><span class="v">'+boomLen().toFixed(1)+' m / '+(CR.luff*180/Math.PI).toFixed(0)+'°</span></div>'+
- '<div class="r"><span>Kuorma</span><span class="v">'+load.toFixed(2)+' t</span></div>'+
- '<div class="r"><span>Sallittu</span><span class="v">'+CR.cap.toFixed(1)+' t</span></div>'+
- '<div class="bar"><i style="width:'+Math.min(100,u).toFixed(0)+'%;background:'+col+'"></i></div><div class="r"><span>Käyttöaste</span><span class="v" style="color:'+col+'">'+u.toFixed(0)+' %</span></div>'+
- '<div class="r"><span>Tukijalat</span><span class="v">'+(CR.jack>=1?'6,6 × 9,3 m':Math.round(CR.out*100)+' %')+'</span></div>'+
- '<div class="r"><span>Koukku</span><span class="v">'+(CR.att?(CR.landed?'kiinni, maassa':'KUORMA ILMASSA'):'vapaa')+' · '+CR.rope.toFixed(1)+' m</span></div>'+
- '<div class="st" style="color:'+col+'">'+st+'</div>';}
+  if(!free(pk[0],pk[1],3.6)||!free(dr[0],dr[1],3.6))continue;const h=Math.atan2(dy,dx);
+  JOB.drop={x:dr[0],z:dr[1],yaw:h};addLoad({name:'Kontti',mass:5.0,mesh:makeContainer(),h:CONT.H,hx:CONT.L/2,hz:CONT.W/2,x:pk[0],y:groundH(pk[0],pk[1])+CONT.H/2,z:pk[1],yaw:h,damp:0.15,sl:[[CONT.L/2-0.2,CONT.W/2-0.1],[-CONT.L/2+0.2,CONT.W/2-0.1],[CONT.L/2-0.2,-CONT.W/2+0.1],[-CONT.L/2+0.2,-CONT.W/2+0.1]]});
+  placeMk(rectMarker(CONT.L+1.2,CONT.W+1.2,'Laske kontti tähän'),dr[0],dr[1],h);clearTrees(dr[0],dr[1],6);clearTrees(pk[0],pk[1],5);
+  jobTail('kontti',{x:s[0],y:s[1]},e[3].n||'työmaa','Nosta 5 t kontti merkitylle paikalle');return true;}
+ return false;}
+function setupKatos(){const hb=bInfo[HOMEB];if(!hb)return false;const rp=closestRoadPoint(hb.cx,hb.cz,motorRoad);if(!rp)return false;const S={x:rp.x,y:rp.y};
+ const F=findSpot(hb.cx,hb.cz,S,4.2,3.2,[rp.h,rp.h+Math.PI/2],7,19,[]);if(!F)return false;
+ const A=findSpot(S.x,S.y,S,4.6,3.6,[F.yaw+Math.PI/2,F.yaw],8,20,[{x:F.x,z:F.z,r:5.5}]);if(!A)return false;
+ const g0=groundH(F.x,F.z),slabTop=g0+0.2,frameTop=slabTop+2.7;const conc=stdM(0xa9a59c,{roughness:0.95});
+ const slab=new THREE.Group();mkBox(slab,7.8,0.6,5.8,0,-0.1,0,conc);slab.position.set(F.x,g0,F.z);slab.rotation.y=-F.yaw;jobAdd(slab);
+ JOB.slabSup={x:F.x,z:F.z,yaw:F.yaw,hx:3.9,hz:2.9,top:slabTop};SUPS.push(JOB.slabSup);
+ // frame parts appear progressively while the carpenters work
+ const fg=new THREE.Group();fg.position.set(F.x,slabTop,F.z);fg.rotation.y=-F.yaw;jobAdd(fg);const wood=stdM(0xd2a36c,{roughness:0.8}),parts=[];
+ const part=(geo,x,y,z,ax,rz)=>{const m=new THREE.Mesh(geo,wood);m.position.set(x,y,z);if(rz)m.rotation.z=rz;m.castShadow=true;m.visible=false;fg.add(m);parts.push({m,ax,x,z});};
+ const pg=new THREE.BoxGeometry(0.15,2.4,0.15);pg.translate(0,1.2,0);for(const z of [-2.5,2.5])for(const x of [-3.5,0,3.5])part(pg,x,0,z,'y');
+ for(const z of [-2.5,2.5])part(new THREE.BoxGeometry(7.7,0.3,0.15),0,2.55,z,'x');for(const x of [-3.5,3.5])part(new THREE.BoxGeometry(0.15,0.3,5.15),x,2.55,0,'z');
+ for(const z of [-2.5,2.5])for(const s of [-1,1])part(new THREE.BoxGeometry(1.1,0.1,0.1),s*3.1,2.05,z,'a',s*Math.PI/4);
+ JOB.frame={g:fg,parts,top:frameTop};
+ const roof=addLoad({name:'Autokatoksen katto',mass:2.5,mesh:makeRoof(),h:0.5,hx:4.0,hz:3.0,x:F.x,y:slabTop+0.25,z:F.z,yaw:F.yaw,damp:0.35,grab:2.2,sl:[[3.4,2.4],[-3.4,2.4],[3.4,-2.4],[-3.4,-2.4]]});
+ JOB.F=F;JOB.A=A;JOB.roof=roof;
+ JOB.mkA=placeMk(rectMarker(9.0,7.0,'Katto sivuun tähän'),A.x,A.z,A.yaw);
+ JOB.mkF=placeMk(rectMarker(8.0,6.0,'Katto rungon päälle',{posts:false,ly:3}),F.x,F.z,F.yaw,frameTop+0.02);JOB.mkF.visible=false;
+ JOB.workers=[0,1,2].map(i=>{const g=jobAdd(makeWorker(i));const x=A.x+(i-1)*1.2,z=A.z+5.5;return {g,x,z,tx:x,tz:z,h:0,ph:i*2,work:false};});
+ clearTrees(F.x,F.z,7);clearTrees(A.x,A.z,7);
+ jobTail('katos',S,'Juhannussauna 12 (koti)','Nosta valmis autokatoksen katto (2,5 t) sivuun, odota että kirvesmiehet rakentavat rungon, ja nosta katto takaisin rungon päälle');return true;}
+function setupSiilo(){const si=schoolInfo();if(!si)return false;const hc=si.hc;const rp=closestRoadPoint(hc.cx,hc.cz,motorRoad);if(!rp)return false;const S={x:rp.x,y:rp.y};
+ const B=findSpot(hc.cx,hc.cz,S,2.4,2.4,[0],7,24,[]);if(!B)return false;const Pk=findSpot(S.x,S.y,S,2.0,2.0,[0],7,15,[{x:B.x,z:B.z,r:4}]);if(!Pk)return false;
+ const g0=groundH(B.x,B.z),top=g0+0.9;const pl=new THREE.Group();const conc=stdM(0xa9a59c,{roughness:0.95});const c=new THREE.Mesh(new THREE.CylinderGeometry(1.9,2.0,1.5,28),conc);c.position.y=0.15;c.castShadow=c.receiveShadow=true;pl.add(c);
+ for(const [x,z] of [[0.85,0.85],[-0.85,0.85],[0.85,-0.85],[-0.85,-0.85]]){const b=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.04,0.25,6),stdM(0x777777,{metalness:0.7}));b.position.set(x,1.0,z);pl.add(b);}
+ pl.position.set(B.x,g0,B.z);jobAdd(pl);SUPS.push({x:B.x,z:B.z,yaw:0,hx:1.9,hz:1.9,top});JOB.B={x:B.x,z:B.z,top};
+ placeMk(ringMarker(1.45,'Siilon perustus',6),B.x,B.z,0,top+0.02);
+ if(si.hb>=0){const b=bInfo[si.hb];const s=labelSpr('Lämpökeskus',1.3,0,'#7a3b12','#fff');s.position.set(b.cx,b.top+2.2,b.cz);jobAdd(s);}
+ addLoad({name:'Hakesiilo',mass:4.0,mesh:makeSilo(),h:9.0,hx:1.4,hz:1.4,x:Pk.x,y:groundH(Pk.x,Pk.z)+4.5,z:Pk.z,yaw:0,sym:0,damp:0.07,wind:0.55,grab:2.2,rig:0.12,sl:[[1.0,0,-0.65],[-1.0,0,-0.65],[0,1.0,-0.65],[0,-1.0,-0.65]]});
+ clearTrees(B.x,B.z,6);clearTrees(Pk.x,Pk.z,5);
+ jobTail('siilo',S,'Tupoksen koulu, lämpökeskus','Nosta 4 t hakesiilo koulun lämpökeskuksen perustukselle. Korkea kuorma heiluu – nosta rauhallisesti!');return true;}
+function setupLaajennus(){const si=schoolInfo();if(!si)return false;const sb=si.sb;const rp=closestRoadPoint(sb.cx,sb.cz,motorRoad);if(!rp)return false;const S={x:rp.x,y:rp.y};
+ const dx=sb.cx-S.x,dz=sb.cz-S.y,dl=Math.hypot(dx,dz)||1;const F=findSpot(S.x+dx/dl*12,S.y+dz/dl*12,S,4.4,3.5,[rp.h,rp.h+Math.PI/2],8,19,[]);if(!F)return false;
+ let T=null;for(const sg of [1,-1]){for(const dd of [13,16,10]){const tx=S.x+Math.cos(rp.h)*sg*dd,tz=S.y+Math.sin(rp.h)*sg*dd;if(nearestRoad(tx,tz,motorRoad).d<0.5&&Math.hypot(tx-F.x,tz-F.z)>7){T={x:tx,z:tz,yaw:rp.h+(sg<0?Math.PI:0)};break;}}if(T)break;}
+ if(!T)return false;
+ {const nx=-Math.sin(T.yaw),nz=Math.cos(T.yaw);const side=Math.sign((F.x-T.x)*nx+(F.z-T.z)*nz)||1;const w=(rp.r&&rp.r.w)||6;const off=Math.max(0,w/2-1.4);T.x-=nx*side*off;T.z-=nz*side*off;}
+ const g0=groundH(F.x,F.z),top=g0+0.7;const fd=new THREE.Group();const conc=stdM(0xa9a59c,{roughness:0.95}),grav=stdM(0x8d7f6a,{roughness:1});
+ for(const s of [-1,1]){mkBox(fd,0.4,1.4,6.4,s*3.85,0,0,conc);mkBox(fd,7.3,1.4,0.3,0,0,s*3.05,conc);}mkBox(fd,7.3,0.6,5.8,0,-0.4,0,grav);
+ fd.position.set(F.x,g0,F.z);fd.rotation.y=-F.yaw;jobAdd(fd);SUPS.push({x:F.x,z:F.z,yaw:F.yaw,hx:4.05,hz:3.2,top});
+ const c=Math.cos(F.yaw),s=Math.sin(F.yaw);JOB.slots=[];for(let i=0;i<5;i++){const lz=(i-2)*1.2;const sl={x:F.x-lz*s,z:F.z+lz*c,yaw:F.yaw,top,used:false,i};
+  sl.mk=placeMk(rectMarker(8.0,1.12,null,{cross:false,posts:false,t:0.12}),sl.x,sl.z,F.yaw,top+0.015);JOB.slots.push(sl);}
+ {const lab=labelSpr('Ontelolaatat 1–5',1.4,0);lab.position.set(F.x,top+4,F.z);jobAdd(lab);}
+ const tg=makeTruck();const tgy=groundH(T.x,T.z);tg.position.set(T.x,tgy,T.z);tg.rotation.y=-T.yaw;jobAdd(tg);JOB.truck={g:tg,x:T.x,z:T.z,yaw:T.yaw,v:0,go:false,t:0};
+ const bx=T.x+Math.cos(T.yaw)*-1.2,bz=T.z+Math.sin(T.yaw)*-1.2,bedTop=tgy+1.35;JOB.bedSup={x:bx,z:bz,yaw:T.yaw,hx:4.2,hz:1.25,top:bedTop};SUPS.push(JOB.bedSup);
+ for(let i=0;i<5;i++)addLoad({name:'Ontelolaatta '+(i+1),mass:Math.round((1.02+Math.random()*0.26)*100)/100,mesh:makeSlab(),h:0.265,hx:4.0,hz:0.59,x:bx,y:bedTop+0.1325+i*0.265,z:bz,yaw:T.yaw,damp:0.25,grab:1.6,rig:0.08,sl:[[3.3,0.35],[3.3,-0.35],[-3.3,0.35],[-3.3,-0.35]]});
+ clearTrees(F.x,F.z,7);clearTrees(T.x,T.z,8);
+ jobTail('laajennus',S,'Tupoksen koulu','Pura 5 ontelolaattaa (1,0–1,3 t, 1,2 × 8 m) kuorma-autosta laajennuksen perustukselle');return true;}
+const JOBSETUP={kontti:setupKontti,katos:setupKatos,siilo:setupSiilo,laajennus:setupLaajennus};
+function newJob(force){if(!running)return;let order=JOBKINDS.filter(k=>k!==JOB.last).sort(()=>Math.random()-0.5);if(JOB.n===0)order=order.filter(k=>k!=='katos').concat(['katos']);
+ const q=QS.get('job');if(typeof force==='string'&&JOBSETUP[force])order=[force];else if(q&&JOBSETUP[q]&&!JOB.qsUsed){JOB.qsUsed=true;order=[q].concat(order.filter(k=>k!==q));}
+ for(const k of order){endJob();try{if(JOBSETUP[k]())return k;}catch(e){console.warn('job setup',k,e);endJob();}}
+ say('Keikkaa ei löytynyt – aja toiseen paikkaan',2);setTimeout(newJob,4000);return null;}
+const TASK={kontti:{lift:'Nosta kontti (5 t) keltaiseen ruutuun · G kiinnittää/irrottaa'},katos:{off:'Nosta katto (2,5 t) pois perustukselta keltaiseen ruutuun',on:'Nosta katto rungon päälle merkittyyn kohtaan · K/L kääntää kuormaa'},
+ siilo:{lift:'Nosta hakesiilo (4 t) lämpökeskuksen perustukselle – korkea kuorma heiluu!'},laajennus:{lift:'Pura ontelolaatat autosta perustukselle · K/L kääntää kuormaa'}};
+function jobArrive(){JOB.phase=JOB.kind==='katos'?'off':'lift';say('Työmaalla! Paina T, niin tukijalat laskeutuvat.\n'+TASK[JOB.kind][JOB.phase],3.5);}
+function jobCanHook(l){if(JOB.phase==='done')return 'Keikka on valmis – nosta tukijalat (T)';if(JOB.kind==='katos'&&JOB.phase==='build')return 'Odota – kirvesmiehet rakentavat runkoa ('+Math.round(JOB.bp*100)+' %)';
+ if(l.fixed)return l.name+' on jo paikallaan';return true;}
+function jobSlotFor(l){const k=JOB.kind,ph=JOB.phase;
+ if(k==='kontti'&&ph==='lift')return {x:JOB.drop.x,z:JOB.drop.z,yaw:JOB.drop.yaw,top:groundH(JOB.drop.x,JOB.drop.z)};
+ if(k==='katos'&&l===JOB.roof){if(ph==='off')return {x:JOB.A.x,z:JOB.A.z,yaw:JOB.A.yaw,top:groundH(JOB.A.x,JOB.A.z)};if(ph==='on')return {x:JOB.F.x,z:JOB.F.z,yaw:JOB.F.yaw,top:JOB.frame.top};}
+ if(k==='siilo'&&ph==='lift')return {x:JOB.B.x,z:JOB.B.z,yaw:0,top:JOB.B.top};
+ if(k==='laajennus'&&ph==='lift'&&JOB.slots&&!l.fixed){let b=null,bd=1e9;for(const s of JOB.slots){if(s.used)continue;const d=Math.hypot(s.x-l.mesh.position.x,s.z-l.mesh.position.z);if(d<bd){bd=d;b=s;}}return b;}
+ return null;}
+function finishJob(msg){const el=(performance.now()-JOB.t0)/1000;const m=JOBMUL[JOB.kind]||1;let medal,pts;
+ if(el<=JOB.T*0.8){medal='KULTA';pts=400;gold++;}else if(el<=JOB.T){medal='HOPEA';pts=300;silver++;}else if(el<=JOB.T*1.3){medal='PRONSSI';pts=200;bronze++;}else{medal='Valmis';pts=100;}
+ pts=Math.round(pts*m);score+=pts;JOB.ok++;JOB.phase='done';target=null;say(medal+'! '+msg+'\n'+el.toFixed(0)+' s · +'+pts+'\nNosta tukijalat (T) ja aja seuraavalle keikalle',5);}
+const f1=v=>v.toFixed(1).replace('.',',');
+function jobRelease(l){const p=l.mesh.position,bot=p.y-l.h/2,k=JOB.kind,ph=JOB.phase;const sl=jobSlotFor(l);
+ if(!sl){say(l.name+' laskettu',1.5);return;}
+ const d=Math.hypot(p.x-sl.x,p.z-sl.z),ye=yawErr(l.yaw,sl.yaw,l.sym),dh=Math.abs(bot-sl.top);const deg=Math.round(ye*180/Math.PI);
+ const snap=()=>{p.x=sl.x;p.z=sl.z;p.y=sl.top+l.h/2;if(l.sym)l.yaw=sl.yaw;l.mesh.rotation.y=-l.yaw;};
+ if(k==='kontti'){if(d<1.6&&dh<0.35)finishJob('Kontti paikallaan ('+f1(d)+' m)');else say('Kontti laskettu, mutta ei merkityllä paikalla ('+f1(d)+' m)',2.2);return;}
+ if(k==='katos'&&ph==='off'){if(d<2.0&&dh<0.35){snap();JOB.phase='build';JOB.bp=0;score+=50;for(const w of JOB.workers)w.work=true;say('Katto sivussa (+50)! Kirvesmiehet rakentavat nyt autokatoksen rungon.\nOdota tai nopeuta: H / ⏩',4);}
+  else if(Math.hypot(p.x-JOB.F.x,p.z-JOB.F.z)<2)say('Katto on yhä perustuksella – nosta se keltaiseen ruutuun sivuun',2.5);else say('Katto laskettu, mutta ei keltaiseen ruutuun ('+f1(d)+' m)',2.2);return;}
+ if(k==='katos'&&ph==='on'){if(d<0.35&&ye<0.07&&dh<0.12){snap();JOB.mkF.visible=false;finishJob('Autokatos valmis – katto rungon päällä!');for(const w of JOB.workers){w.work=false;}}
+  else say('Katto ei ole kohdallaan ('+f1(d)+' m, '+deg+'°) – nosta ja kohdista uudelleen',2.8);return;}
+ if(k==='siilo'){if(d<0.4&&dh<0.12){snap();finishJob('Hakesiilo perustuksella ('+Math.round(d*100)+' cm)');}else say('Siilo ei ole perustuksella ('+f1(d)+' m) – nosta uudelleen',2.4);return;}
+ if(k==='laajennus'){if(d<0.35&&ye<0.07&&dh<0.12){snap();sl.used=true;sl.mk.visible=false;l.fixed=true;JOB.cnt++;score+=40;
+   if(JOB.cnt>=5){finishJob('Kaikki 5 ontelolaattaa paikallaan!');JOB.truck.go=true;}else say('Ontelolaatta '+JOB.cnt+'/5 paikallaan (+40)',2);}
+  else say('Laatta ei ole merkityllä paikalla ('+f1(d)+' m, '+deg+'°) – nosta ja kohdista',2.6);return;}}
+function jobFast(){if(!JOB.active||JOB.phase!=='build')return;JOB.fast=!JOB.fast;say(JOB.fast?'Rakennus nopeutettu ×6 ⏩':'Normaali rakennusnopeus',1.4);}
+const _wv=new THREE.Vector3();
+function jobUpdate(dt){if(!JOB.active)return;
+ if(JOB.kind==='katos'&&JOB.frame){const fr=JOB.frame,N=fr.parts.length;
+  if(JOB.phase==='build'){JOB.bp=Math.min(1,JOB.bp+dt/BUILD_T*(JOB.fast?6:1));
+   if(JOB.bp>=1){JOB.phase='on';JOB.fast=false;const i=SUPS.indexOf(JOB.slabSup);if(i>=0)SUPS.splice(i,1);SUPS.push({x:JOB.F.x,z:JOB.F.z,yaw:JOB.F.yaw,hx:3.85,hz:2.65,top:fr.top});JOB.mkF.visible=true;JOB.mkA.visible=false;
+    const c=Math.cos(JOB.F.yaw),s=Math.sin(JOB.F.yaw);JOB.workers.forEach((w,i)=>{w.work=false;const lx=-5.2,lz=(i-1)*1.4;w.tx=JOB.F.x+lx*c-lz*s;w.tz=JOB.F.z+lx*s+lz*c;});
+    say('Runko valmis! Nosta katto rungon päälle merkittyyn kohtaan.\nK/L kääntää kuormaa – katto ohjautuu paikalleen, kun se on lähellä.',4.5);}}
+  const q=JOB.phase==='build'?JOB.bp*N:(JOB.phase==='off'?0:N);
+  fr.parts.forEach((p,i)=>{const t=Math.max(0,Math.min(1,q-i));p.m.visible=t>0;const v=Math.max(0.02,t);if(p.ax==='y')p.m.scale.set(1,v,1);else if(p.ax==='x')p.m.scale.set(v,1,1);else if(p.ax==='z')p.m.scale.set(1,1,v);else p.m.scale.setScalar(v);});
+  if(JOB.phase==='build'){const cur=fr.parts[Math.min(N-1,Math.floor(q))];JOB.workers.forEach((w,i)=>{_wv.set(cur.x+(i-1)*0.7,0,cur.z+(i===1?0.6:-0.6));fr.g.localToWorld(_wv);w.tx=_wv.x;w.tz=_wv.z;});}}
+ if(JOB.workers){const sup=JOB.slabSup;for(const w of JOB.workers){const ud=w.g.userData;const dx=w.tx-w.x,dz=w.tz-w.z,d=Math.hypot(dx,dz);
+  if(d>0.25){const st=Math.min(d,1.5*dt);w.x+=dx/d*st;w.z+=dz/d*st;w.h=Math.atan2(dz,dx);w.ph+=dt*7;ud.legs[0].rotation.z=Math.sin(w.ph)*0.5;ud.legs[1].rotation.z=-Math.sin(w.ph)*0.5;ud.arm.rotation.z=Math.sin(w.ph)*0.35;ud.arm2.rotation.z=-Math.sin(w.ph)*0.35;}
+  else{ud.legs[0].rotation.z=ud.legs[1].rotation.z=0;ud.arm2.rotation.z=0.2;
+   if(w.work){const prev=Math.sin(w.ph);w.ph+=dt*(JOB.fast?16:8);const sn=Math.sin(w.ph);ud.arm.rotation.z=1.3+0.75*sn;if(prev>0&&sn<=0&&Math.hypot(w.x-car.x,w.z-car.y)<70)sfxTone(1900,700,0.05,0.035,'square');
+    const fx=JOB.F.x-w.x,fz=JOB.F.z-w.z;w.h=Math.atan2(fz,fx);}else{ud.arm.rotation.z=JOB.phase==='done'?2.6+0.4*Math.sin(performance.now()/180):0.1;}}
+  const y=sup&&inRect(sup,w.x,w.z)?sup.top:groundH(w.x,w.z);w.g.position.set(w.x,y,w.z);w.g.rotation.y=-w.h;}}
+ if(JOB.truck&&JOB.truck.go){const t=JOB.truck;t.t+=dt;t.v=Math.min(9,t.v+1.4*dt);t.x+=Math.cos(t.yaw)*t.v*dt;t.z+=Math.sin(t.yaw)*t.v*dt;t.g.position.set(t.x,groundH(t.x,t.z),t.z);
+  const i=SUPS.indexOf(JOB.bedSup);if(i>=0)SUPS.splice(i,1);if(t.t>14){t.g.visible=false;t.go=false;}}}
+function jobHud(crane){const el=(performance.now()-JOB.t0)/1000;const k=JOB.kind;let ph='';
+ if(JOB.phase==='drive')ph='Aja työmaalle ('+Math.round(Math.hypot(JOB.site.x-car.x,JOB.site.y-car.y))+' m)';
+ else if(JOB.phase==='done')ph=k==='laajennus'?'Valmis! Kuorma-auto lähtee. Nosta tukijalat (T)':'Valmis! Nosta tukijalat (T)';
+ else if(JOB.phase==='build'){const p=Math.min(100,JOB.bp*100);ph='Kirvesmiehet rakentavat runkoa <b>'+p.toFixed(0)+' %</b> <span style="display:inline-block;width:110px;height:9px;border:1px solid #ffd400;vertical-align:middle"><i style="display:block;height:100%;width:'+p.toFixed(0)+'%;background:#ffd400"></i></span>'+(JOB.fast?' ⏩ ×6':' · H = nopeuta');}
+ else if(!crane)ph='Pysähdy ja paina T (tukijalat)';else ph=TASK[k][JOB.phase]||'';
+ if(k==='laajennus')ph+=' · laatat <b>'+JOB.cnt+'/5</b>';
+ return 'Nosturikeikka: <b>'+JOBN[k]+'</b> – '+JOB.place+'<br>'+ph+'<br>Aika <b>'+el.toFixed(0)+' s</b> · tavoite '+JOB.T+' s<br>';}
 
 // ==== 70-game.js ====
 // ---------- state ----------
@@ -675,7 +930,7 @@ function allowedFor(k){return (k==='bike'||k==='hevonen'||k==='potkukelkka')?(t=
 let tStart=0;
 const SERV=['shop','supermarket','convenience','clinic','dentist','library','school','kindergarten','social_facility','pharmacy','post_office','townhall','restaurant','cafe','fuel'];
 const OUT=['playground','dog_park','swimming_area','shelter','pitch','park','track','sports_centre','nature_reserve','picnic_site','fitness_station'];
-const MODES={kadut:{n:'Kadut',d:'Satunnaiset kadunnimet koko Tupoksesta. Klassinen tienetsintä.'},palvelut:{n:'Palvelut',d:'Sale, neuvola, kirjasto, koulu, päiväkodit, hammashoitola… Käy kaikki läpi.'},ulkoilu:{n:'Ulkoilupaikat',d:'Kierrä leikkipuistot, koirapuistot, uimaranta, laavu ja kentät.'},vapaa:{n:'Vapaa ajo',d:'Ei kohteita eikä kelloa. Ajele ympäriinsä ja katsele Tuposta.'},nosturi:{n:'Nosturikeikka',d:'Vain LTM-nosturille. Aja työmaalle, laske tukijalat ja nosta 5 tonnin kontti merkitylle paikalle. Älä ylikuormita!'},pizza:{n:'🍕 Pizzalähetti',d:'Hae tilaukset Limingan Pizza & Kebabista Limingan keskustasta ja vie ne kuumina Tupokseen. Kolarit ja äkkijarrutukset pilaavat pizzat. Paras kulkupeli: mopo tai Anglia.'}};
+const MODES={kadut:{n:'Kadut',d:'Satunnaiset kadunnimet koko Tupoksesta. Klassinen tienetsintä.'},palvelut:{n:'Palvelut',d:'Sale, neuvola, kirjasto, koulu, päiväkodit, hammashoitola… Käy kaikki läpi.'},ulkoilu:{n:'Ulkoilupaikat',d:'Kierrä leikkipuistot, koirapuistot, uimaranta, laavu ja kentät.'},vapaa:{n:'Vapaa ajo',d:'Ei kohteita eikä kelloa. Ajele ympäriinsä ja katsele Tuposta.'},nosturi:{n:'Nosturikeikka',d:'Vain LTM-nosturille. Vaihtuvat keikat: kontti, autokatos kotona, hakesiilo ja ontelolaatat Tupoksen koululle. Älä ylikuormita – nosturi voi kaatua!'},pizza:{n:'🍕 Pizzalähetti',d:'Hae tilaukset Limingan Pizza & Kebabista Limingan keskustasta ja vie ne kuumina Tupokseen. Kolarit ja äkkijarrutukset pilaavat pizzat. Paras kulkupeli: mopo tai Anglia.'}};
 let mode=MODES[CFG.mode]?CFG.mode:'kadut',visited=new Set(),tourT0=0;
 function modeTargets(){return mode==='kadut'?targets.filter(t=>t.kind==='katu'):mode==='palvelut'?targets.filter(t=>SERV.includes(t.kind)):mode==='ulkoilu'?targets.filter(t=>OUT.includes(t.kind)):[];}
 function newTarget(){if(mode==='pizza')return;if(mode==='vapaa'||mode==='nosturi'){if(mode==='vapaa')target=null;return;}
@@ -695,13 +950,13 @@ function newTarget(){if(mode==='pizza')return;if(mode==='vapaa'||mode==='nosturi
 const keys={};
 function cycleCam(){camMode=(camMode+1)%4;say('Kamera: '+CAMN[camMode],1);}
 const CAMN=['Takaa','Kaukaa','Ohjaamo','Ylhäältä'];
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!keys[k]){if(k==='c')cycleCam();if(k==='m')cycleMini();if(k==='n'&&running&&mode==='pizza')pizzaNext();if(k==='t')craneToggle();if(k==='g')craneHook();}keys[k]=1;if(e.key==='+')zoom=Math.min(10,zoom*1.2);if(e.key==='-')zoom=Math.max(0.8,zoom/1.2);if(e.key.startsWith('Arrow')||e.key===' ')e.preventDefault();});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!keys[k]){if(k==='c')cycleCam();if(k==='m')cycleMini();if(k==='n'&&running&&mode==='pizza')pizzaNext();if(k==='t')craneToggle();if(k==='g')craneHook();if(k==='h')jobFast();}keys[k]=1;if(e.key==='+')zoom=Math.min(10,zoom*1.2);if(e.key==='-')zoom=Math.max(0.8,zoom/1.2);if(e.key.startsWith('Arrow')||e.key===' ')e.preventDefault();});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0;});
 const touch={};function bind(id,k){const el=document.getElementById(id);const on=e=>{e.preventDefault();touch[k]=1;initSnd();},off=e=>{e.preventDefault();touch[k]=0;};['touchstart','mousedown'].forEach(ev=>el.addEventListener(ev,on));['touchend','touchcancel','mouseup','mouseleave'].forEach(ev=>el.addEventListener(ev,off));}
 bind('bl','l');bind('br','r');bind('bf','f');bind('bb','b');bind('bs','s');
-[['cq','Q'],['ce','E'],['cr','R'],['cf','F'],['cz','Z'],['cx','X'],['cv','V'],['cbb','B']].forEach(([id,k])=>bind(id,'c'+k));
+[['cq','Q'],['ce','E'],['cr','R'],['cf','F'],['cz','Z'],['cx','X'],['cv','V'],['cbb','B'],['ck','K'],['cl','L']].forEach(([id,k])=>bind(id,'c'+k));
 function tap(id,fn){const el=document.getElementById(id);el.addEventListener('touchstart',e=>{e.preventDefault();fn();});el.addEventListener('mousedown',e=>{e.preventDefault();fn();});}
-tap('bt',craneToggle);tap('cg',craneHook);
+tap('bt',craneToggle);tap('cg',craneHook);tap('ch',jobFast);tap('jbF',jobFast);
 document.getElementById('zin').onclick=()=>zoom=Math.min(10,zoom*1.25);document.getElementById('zout').onclick=()=>zoom=Math.max(0.8,zoom/1.25);document.getElementById('cam').onclick=cycleCam;document.getElementById('mapB').onclick=()=>cycleMini();document.getElementById('pzN').onclick=()=>pizzaNext();
 // ---------- sound ----------
 const SND={ac:null,on:true};
@@ -743,7 +998,7 @@ function buildMenu(){const cards=document.getElementById('cards');cards.innerHTM
  for(const k in VEH){const v=VEH[k];const d=document.createElement('div');d.className='card'+(k===vk?' sel':'');d.innerHTML='<h3>'+v.name+'</h3><div>'+v.txt+'</div><div class="sp">'+v.sp+'</div><div style="margin-top:5px;opacity:.8">Huippu '+v.vmax+' km/h · pelto '+v.off+' km/h</div>';
   d.onclick=()=>{vk=k;CFG.vk=k;[...cards.children].forEach(c=>c.classList.remove('sel'));d.classList.add('sel');if(mode==='nosturi'&&k!=='ltm'){mode='kadut';CFG.mode=mode;buildModes();}buildCust();saveCFG();};cards.appendChild(d);}
  buildModes();
- chipRow('todC',TODS,CFG.tod,k=>{CFG.tod=k;saveCFG();});chipRow('wxC',WXS,CFG.wx,k=>{CFG.wx=k;saveCFG();});chipRow('gfxC',GFXS,CFG.gfx,k=>{CFG.gfx=k;saveCFG();});buildCust();}
+ chipRow('todC',TODS,CFG.tod,k=>{CFG.tod=k;saveCFG();});chipRow('wxC',WXS,CFG.wx,k=>{CFG.wx=k;saveCFG();});chipRow('gfxC',GFXS,CFG.gfx,k=>{CFG.gfx=k;saveCFG();});chipRow('trafC',TRAFS,CFG.traffic,k=>{CFG.traffic=k;saveCFG();});buildCust();}
 function buildModes(){const md=document.getElementById('modes');md.innerHTML='';for(const k in MODES){const d=document.createElement('div');d.className='mode'+(k===mode?' sel':'');d.innerHTML='<b>'+MODES[k].n+'</b><br>'+MODES[k].d;
  d.onclick=()=>{mode=k;CFG.mode=k;[...md.children].forEach(c=>c.classList.remove('sel'));d.classList.add('sel');if(k==='nosturi'&&vk!=='ltm'){vk='ltm';CFG.vk='ltm';buildMenu();}if(k==='pizza'&&vk!=='mopo'){vk='mopo';CFG.vk='mopo';buildMenu();}saveCFG();};md.appendChild(d);}}
 buildMenu();
@@ -752,7 +1007,7 @@ function startGame(){document.getElementById('menu').style.display='none';initSn
  applyGfx();applyTreeDensity();if(lastGfx!==CFG.gfx){buildPrecip();lastGfx=CFG.gfx;}applyEnv();
  const nr=nodeNear(home[0],home[1],allowedFor(vk));const q=nr>=0?nodes[nr]:home;let h=0;if(nr>=0&&adj[nr].length){const o=nodes[adj[nr][0][0]];h=Math.atan2(o[1]-q[1],o[0]-q[0]);}
  car={x:q[0],y:q[1],h,v:0,steer:0,slip:0,th:h};spec={t:0,cd:0,stam:1,fly:0,plow:false,overT:0,prevS:0};score=0;gold=silver=bronze=misses=crashes=0;TR.hits=0;recent=[];target=null;visited=new Set();tourT0=performance.now();
- document.getElementById('splbl').textContent=SPNAME[vk];craneReset();endJob();JOB.n=0;JOB.ok=0;JOB.fails=0;PLOW.m=0;
+ document.getElementById('splbl').textContent=SPNAME[vk];craneReset();endJob();JOB.n=0;JOB.ok=0;JOB.fails=0;JOB.last='';document.getElementById('end').style.display='none';PLOW.m=0;
  modelKey='';zoom=Z0[vk]*(innerWidth<innerHeight?0.62:1);running=true;initTraffic();
  pizzaReset();if(mode==='pizza'){pizzaStart();return;}
  if(mode==='vapaa')say('Vapaa ajo – nauti maisemista!',2.5);if(mode==='nosturi'){if(vk!=='ltm'){mode='kadut';}else{newJob();return;}}newTarget();}
@@ -866,7 +1121,7 @@ function plowTrail(onRoad){const fx=Math.cos(car.h),fy=Math.sin(car.h);const x=c
 function step(dt){
  const crane=craneActive();
  const L=!crane&&(keys['arrowleft']||keys['a']||touch.l),R=!crane&&(keys['arrowright']||keys['d']||touch.r),F=!crane&&(keys['arrowup']||keys['w']||touch.f),B=!crane&&(keys['arrowdown']||keys['s']||touch.b),BR=keys[' '],S=!crane&&(keys['shift']||keys['e']||touch.s);
- if(vk==='ltm')craneUpdate(dt,{Q:keys.q||touch.cQ,E:keys.e||touch.cE,R:keys.r||touch.cR,F:keys.f||touch.cF,Z:keys.z||touch.cZ,X:keys.x||touch.cX,V:keys.v||touch.cV,B:keys.b||touch.cB});
+ if(vk==='ltm')craneUpdate(dt,{Q:keys.q||touch.cQ,E:keys.e||touch.cE,R:keys.r||touch.cR,F:keys.f||touch.cF,Z:keys.z||touch.cZ,X:keys.x||touch.cX,V:keys.v||touch.cV,B:keys.b||touch.cB,K:keys.k||touch.cK,L:keys.l||touch.cL});
  const flying=spec.fly>0;
  const nr=nearestRoad(car.x,car.y);const onRoad=nr.d<=1.2;const rt=nr.r?nr.r.t:'';
  const water=!flying&&inWater(car.x,car.y)&&!onRoad;
@@ -936,7 +1191,7 @@ function step(dt){
   if(d<14&&!flying){let medal,pts;if(el<=target.gold){medal='KULTA';pts=300;gold++;}else if(el<=target.T){medal='HOPEA';pts=200;silver++;}else if(el<=target.bronze){medal='PRONSSI';pts=100;bronze++;}else{medal='Perillä';pts=30;}
    score+=pts;say(medal+'! '+target.name+'\n'+el.toFixed(1)+' s (tavoite '+target.T+' s) +'+pts,2.4);target=null;setTimeout(()=>{if(running)newTarget();},1600);}
   else if(el>target.fail){misses++;say('Liian hidas – uusi kohde',1.8);target=null;setTimeout(()=>{if(running)newTarget();},1500);}}
- if(JOB.active&&JOB.phase==='drive'&&Math.hypot(JOB.site.x-car.x,JOB.site.y-car.y)<24&&Math.abs(car.v)<0.5){JOB.phase='lift';say('Työmaalla! Paina T, niin tukijalat laskeutuvat.\nNosta kontti keltaiseen ruutuun.',3);}
+ if(JOB.active&&JOB.phase==='drive'&&Math.hypot(JOB.site.x-car.x,JOB.site.y-car.y)<24&&Math.abs(car.v)<0.5)jobArrive();
  updateSound(dt,F);
  let frac=1;if(vk==='bike'||vk==='potkukelkka')frac=spec.stam;else if(vk==='ltm')frac=S?1:0.999;else if(vk==='anglia')frac=spec.fly>0?spec.fly/4:1-spec.cd/25;else if(vk==='mopo')frac=spec.t>0?spec.t/4:1-spec.cd/16;else if(vk==='atv')frac=spec.t>0?spec.t/3:1-spec.cd/10;else if(vk==='hevonen')frac=spec.stam;else if(vk==='traktori')frac=S?1:0.3;else if(vk==='lumiaura')frac=spec.plow?1:0.15;
  document.querySelector('#spbar i').style.width=Math.max(0,Math.min(1,frac))*100+'%';
@@ -963,6 +1218,7 @@ function frame(now){const rdt=(now-last)/1000;const dt=Math.min(0.05,rdt);last=n
  model.position.set(car.x,gy+fl,car.y);
  if(crane||spec.fly>0)model.rotation.set(0,-car.h,spec.fly>0?0:0);else model.rotation.set(-Math.atan2(hR-hLf,V.wid)*0.9,-car.h,Math.atan2(hF-hB,hl*2));
  if(spec.fly>0)model.rotation.x=Math.sin(now/300)*0.05;
+ craneTipPose();
  for(const w of model.userData.fw)w.rotation.y=-car.steer;
  if(model.userData.legs){const sp=Math.abs(car.v);gaitPh+=dt*(2.5+sp*1.1);const amp=Math.min(0.75,sp*0.09)*(spec.t>0?0.2:1);for(const l of model.userData.legs)l.hip.rotation.z=Math.sin(gaitPh+l.ph+(sp>6?l.hip.position.x*1.3:0))*amp+(spec.t>0?(l.hip.position.x>0?-0.9:0.7):0);model.userData.tail.rotation.z=0.35+Math.sin(gaitPh*0.5)*0.15+sp*0.04;model.position.y+=Math.abs(Math.sin(gaitPh))*Math.min(0.12,sp*0.012);}
  if(model.userData.kick){const sp=Math.abs(car.v);const kicking=(keys['arrowup']||keys['w']||touch.f)&&running;gaitPh+=dt*(kicking?5:0);model.userData.kick.rotation.z=kicking?Math.sin(gaitPh)*0.6:model.userData.kick.rotation.z*0.9;}
@@ -976,7 +1232,7 @@ function frame(now){const rdt=(now-last)/1000;const dt=Math.min(0.05,rdt);last=n
  if(ORBIT){const a=now/2500,d=CD[vk]*0.55;camPos.set(car.x+Math.cos(a)*d,gy+d*0.35+1,car.y+Math.sin(a)*d);cam.position.copy(camPos);cam.lookAt(car.x,gy+1.8,car.y);}
  else if(cockpit&&crane&&model.userData.ccab){model.updateMatrixWorld(true);_w.set(0.55,0.15,0.2);model.userData.ccab.localToWorld(_w);model.userData.tip.getWorldPosition(_w2);const lk=_w2.clone().lerp(CR.hook,0.85);cam.position.copy(_w);cam.lookAt(lk);}
  else if(cockpit){const e=EYE[vk];camPos.set(car.x+fx*e[0]-fz*e[2],gy+fl+e[1],car.y+fz*e[0]+fx*e[2]);cam.position.copy(camPos);camLook.set(car.x+fx*30,gy+fl+e[1]-0.4,car.y+fz*30);cam.lookAt(camLook);}
- else{let back,high;const cx=crane?(car.x+CR.hook.x)/2:car.x,cz=crane?(car.y+CR.hook.z)/2:car.y;const ext=crane?1+CR.radius/25:1;
+ else{let back,high;const cx=crane?(CR.tip?CR.tip.pivot.x:(car.x+CR.hook.x)/2):car.x,cz=crane?(CR.tip?CR.tip.pivot.z:(car.y+CR.hook.z)/2):car.y;const ext=crane?1+CR.radius/25:1;
   if(camMode===3){back=3;high=CD[vk]*mul*4*ext;}else{back=BK[vk]*mul*(camMode===1?1.9:1)*ext;high=HI[vk]*mul*(camMode===1?2.1:1)*(crane?2:1)*ext;}
   camPos.set(cx-fx*back,gy+fl+high,cz-fz*back);if(!camInit){cam.position.copy(camPos);camInit=true;}else cam.position.lerp(camPos,1-Math.exp(-dt*5));
   if(camMode===3)camLook.set(cx,gy+fl,cz);else if(crane)camLook.set(cx,gy+Math.max(4,(CR.hook.y-gy)*0.6),cz);else camLook.set(car.x+fx*3,gy+fl+1.1*(vk==='ltm'||vk==='lumiaura'?2:1),car.y+fz*3);cam.lookAt(camLook);}
@@ -986,17 +1242,19 @@ function frame(now){const rdt=(now-last)/1000;const dt=Math.min(0.05,rdt);last=n
  updateLabels();updateLamps(dt);updatePrecip(dt,cam.position.x,cam.position.y,cam.position.z);
  {const rn=info.street||'';const re=$('road');if(rn){re.style.display='block';re.textContent=rn;}else re.style.display='none';}
  const lm=$('lim');if(running&&info.lim&&!crane){lm.style.display='flex';lm.textContent=info.lim;}else lm.style.display='none';
- const wn=$('warn');if(running&&spec.over){wn.style.display='block';wn.textContent='Ylinopeus! Rajoitus '+info.lim+' km/h';}else if(running&&crane&&CR.util>=90){wn.style.display='block';wn.textContent='Nosturin käyttöaste '+CR.util.toFixed(0)+' %!';}else wn.style.display='none';
+ const wn=$('warn');if(running&&spec.over){wn.style.display='block';wn.textContent='Ylinopeus! Rajoitus '+info.lim+' km/h';}else if(crane&&(CR.util>=90||CR.tip)&&(running||CR.tip)){wn.style.display='block';const red=CR.util>=100||CR.tip;wn.style.background=red?'rgba(200,20,20,.9)':'rgba(240,190,0,.92)';wn.style.color=red?'#fff':'#111';wn.textContent=CR.tip?'NOSTURI KAATUU!':red?'YLIKUORMA '+CR.util.toFixed(0)+' % – nosturi kaatuu!':'Varoitus: käyttöaste '+CR.util.toFixed(0)+' %';}else wn.style.display='none';
+ if(wn.style.display==='block'&&spec.over&&running){wn.style.background='';wn.style.color='';}
  drawLiccon(dt);
- const showDrive=running&&!crane;['bl','br','bf','bb','bs'].forEach(id=>$(id).style.display=showDrive?'flex':'none');$('bt').style.display=running&&vk==='ltm'?'flex':'none';$('pzN').style.display=running&&mode==='pizza'?'':'none';$('bt').textContent=crane?'TUET YLÖS':'TUET';$('bt').style.bottom=crane?'18px':'100px';$('cpad').style.display=running&&crane&&CR.state==='ready'?'grid':'none';$('cpad').style.bottom=crane?'12px':'110px';['speedo','spbar','splbl'].forEach(id=>$(id).style.display=crane?'none':'');if(crane)$('liccon').style.top=($('hud').offsetHeight+16)+'px';
+ const showDrive=running&&!crane;['bl','br','bf','bb','bs'].forEach(id=>$(id).style.display=showDrive?'flex':'none');$('bt').style.display=running&&vk==='ltm'?'flex':'none';$('pzN').style.display=running&&mode==='pizza'?'':'none';$('jbF').style.display=running&&JOB.active&&JOB.phase==='build'?'':'none';$('ch').style.display=JOB.active&&JOB.kind==='katos'?'':'none';$('bt').textContent=crane?'TUET YLÖS':'TUET';$('bt').style.bottom=crane?'18px':'100px';$('cpad').style.display=running&&crane&&CR.state==='ready'?'grid':'none';$('cpad').style.bottom=crane?'12px':'110px';['speedo','spbar','splbl'].forEach(id=>$(id).style.display=crane?'none':'');if(crane)$('liccon').style.top=($('hud').offsetHeight+16)+'px';
  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);drawMini();
  const kmh=Math.round(Math.abs(car.v)*3.6);$('speedo').innerHTML=kmh+'<small>km/h'+(spec.fly>0?' · ilmassa':info.water?' · vesi':info.onRoad?'':' · maasto')+(running&&ENV.winter&&info.mu<0.7?' · liukas':running&&ENV.rain?' · märkä':'')+'</small>';
  let h='';if(target&&!target.job){const el=(performance.now()-tStart)/1000;const dist=Math.round(Math.hypot(target.x-car.x,target.y-car.y));h+='Kohde: <b>'+target.name+'</b>'+(target.kind!=='katu'?' ('+(KIND[target.kind]||target.kind)+')':'')+' · '+dist+' m<br>Aika <b>'+el.toFixed(0)+' s</b> · kulta '+target.gold+' / hopea '+target.T+' / pronssi '+Math.round(target.bronze)+' s<br>';}
- if(JOB.active){const el=(performance.now()-JOB.t0)/1000;const ph=JOB.phase==='drive'?'Aja työmaalle ('+Math.round(Math.hypot(JOB.site.x-car.x,JOB.site.y-car.y))+' m)':JOB.phase==='lift'?(crane?'Nosta kontti keltaiseen ruutuun · G kiinnittää/irrottaa':'Pysähdy ja paina T (tukijalat)'):'Valmis! Nosta tukijalat (T)';h+='Nosturikeikka: <b>'+JOB.road+'</b><br>'+ph+'<br>Aika <b>'+el.toFixed(0)+' s</b> · tavoite '+JOB.T+' s<br>';}
+ if(JOB.active)h+=jobHud(crane);
  if(mode==='pizza'&&PZ.active)h+=pizzaHud();
  h+='Pisteet <b>'+score+'</b> · 🥇'+gold+' 🥈'+silver+' 🥉'+bronze+(crashes?' · kolarit '+crashes:'')+(vk==='lumiaura'&&PLOW.m?' · aurattu '+PLOW.m+' m':'');$('hud').innerHTML=h;
  if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').textContent='';}
  sun.position.set(car.x+SUNDIR.x,SUNDIR.y,car.y+SUNDIR.z);sun.target.position.set(car.x,gy,car.y);sun.target.updateMatrixWorld();
+ craneFx(dt);if(CR.shake>0){const k=CR.shake;cam.position.x+=(Math.random()-0.5)*k;cam.position.y+=(Math.random()-0.5)*k*0.6;cam.position.z+=(Math.random()-0.5)*k;}
  renderer.render(scene,cam);requestAnimationFrame(frame);}
 let mini=null,miniSc=1,miniLvl=1,miniView=null,miniKey='',miniVX=0,miniVY=0;
 const MINIV=[1200,4400,0],MININ=['Lähikartta','Tupos','Koko kartta'];
@@ -1031,7 +1289,7 @@ function drawMini(){if(!mini)buildMini();const S=Math.min(160,innerWidth*0.32)*D
  const c=mp(car.x,car.y);ctx.translate(c[0],c[1]);ctx.rotate(car.h);ctx.fillStyle='#f33';ctx.beginPath();ctx.moveTo(6*DPR,0);ctx.lineTo(-4*DPR,-4*DPR);ctx.lineTo(-4*DPR,4*DPR);ctx.fill();ctx.restore();
  ctx.strokeStyle='#ffd400';ctx.lineWidth=1.5;ctx.strokeRect(x0,y0,S,S);ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(x0,y0+S-13*DPR,S,13*DPR);ctx.fillStyle='#fff';ctx.font=(10*DPR)+'px Arial';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(MININ[miniLvl]+' (M)',x0+4*DPR,y0+S-6.5*DPR);}
 // ---------- debug / test hooks ----------
-window.TA={get car(){return car;},CR,JOB,TR,ENV,CFG,PLOW,startGame,craneToggle,craneHook,newJob,applyEnv,keys,touch,set cam(v){camMode=v;},get score(){return score;},groundH,
+window.TA={get car(){return car;},CR,JOB,TR,LOADS,SUPS,craneAim,jobFast,schoolInfo,get mode(){return mode;},ENV,CFG,PLOW,startGame,craneToggle,craneHook,newJob,applyEnv,keys,touch,set cam(v){camMode=v;},get score(){return score;},groundH,
  get fps(){return fpsE;},get model(){return model;},pois:MAP.pois,set zoom(v){zoom=v;},sim(sec){const n=Math.round(sec/0.033);for(let i=0;i<n;i++){if(model){const lift=craneActive()?0.25*CR.jack:0;model.position.set(car.x,groundH(car.x,car.y)+lift,car.y);model.rotation.set(0,-car.h,0);model.updateMatrixWorld(true);}const inf=step(0.033);if(mode==='pizza'&&running)pizzaUpdate(0.033,inf);updateTraffic(0.033);}return {x:car.x,y:car.y,v:car.v};},
  setPos(x,y,h){car.x=x;car.y=y;if(h!==undefined){car.h=h;car.th=h;}car.v=0;camInit=false;},
  get rinfo(){return Object.assign({},renderer.info.render,{tex:renderer.info.memory.textures,geo:renderer.info.memory.geometries,terrain:terrain.mesh.geometry.attributes.position.count,trees:treeM.full,lamps:lamps.length,labels:nameLabels.length});},PZ,PZADDR,get PZPICK(){return PZPICK;},pizzaNext,set miniLvl(v){miniLvl=v;},
