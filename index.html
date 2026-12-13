@@ -4,7 +4,7 @@
 <title>Tupos Ajot 2</title>
 <style>
 html,body{margin:0;height:100%;background:#1b2a1b;overflow:hidden;font-family:Arial,Helvetica,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
-canvas{display:block}#c{position:absolute;left:0;top:0;pointer-events:none;z-index:2}#hud,#msg,#speedo,#spbar,#splbl,.btn,#top,#lim,#warn,#liccon,#cpad{z-index:3}#menu,#end{z-index:5}
+canvas{display:block}#c{position:absolute;left:0;top:0;pointer-events:none;z-index:2}#hud,#msg,#speedo,#spbar,#splbl,.btn,#top,#lim,#warn,#liccon,#cpad,.joy{z-index:3}#menu,#end{z-index:5}
 #road{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:none;background:#1d4f9c;color:#fff;border:3px solid #fff;border-radius:6px;padding:5px 16px;font:bold 22px Arial;box-shadow:0 2px 8px rgba(0,0,0,.5);z-index:3;pointer-events:none;white-space:nowrap}
 #hud{position:absolute;left:10px;top:10px;color:#fff;font-size:15px;text-shadow:0 1px 3px #000;line-height:1.45;pointer-events:none;max-width:62vw}
 #hud b{color:#ffd400}
@@ -26,10 +26,22 @@ canvas{display:block}#c{position:absolute;left:0;top:0;pointer-events:none;z-ind
 #liccon .r{display:flex;justify-content:space-between}#liccon .v{color:#7dff8a;font-weight:bold}
 #liccon .bar{height:12px;background:#22313f;border:1px solid #6b7785;margin:4px 0 2px;position:relative}#liccon .bar i{display:block;height:100%}
 #liccon .st{text-align:center;font-weight:bold;margin-top:3px}
+#liccon .joyd{display:flex;gap:6px;margin-top:6px;border-top:1px solid #6b7785;padding-top:5px}#liccon .jd{flex:1;min-width:0}
+#liccon .jt{font-weight:bold;color:#f2c200;font-size:11px;text-align:center}#liccon .jt span{color:#9fb3c8;font-weight:normal}
+#liccon .jc{position:relative;width:34px;height:34px;border:2px solid #6b7785;border-radius:50%;margin:3px auto;background:#22313f;background-image:linear-gradient(#6b7785,#6b7785),linear-gradient(#6b7785,#6b7785);background-size:1px 100%,100% 1px;background-position:center;background-repeat:no-repeat}
+#liccon .jc i{position:absolute;width:10px;height:10px;border-radius:50%;background:#7dff8a;transform:translate(-50%,-50%);box-shadow:0 0 4px #7dff8a}
+#liccon .jl{font-size:11px;line-height:1.3;white-space:nowrap}
+.joy{position:absolute;bottom:18px;width:150px;height:150px;border-radius:50%;background:rgba(0,0,0,.3);border:2px solid rgba(255,212,0,.85);display:none;touch-action:none;cursor:grab;box-sizing:border-box}
+#joyL{left:16px}#joyR{right:16px}.joy.on{background:rgba(0,0,0,.42)}
+.joy .knob{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff3a0,#f2c200 55%,#9c7c00);border:2px solid #fff;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.6)}
+.joy .jlab{position:absolute;color:#fff;font:bold 10px Arial;text-shadow:0 1px 2px #000;pointer-events:none;line-height:1.05}
+.joy .ju{top:7px;left:0;right:0;text-align:center}.joy .jdn{bottom:7px;left:0;right:0;text-align:center}
+.joy .jlf{left:6px;top:50%;transform:translateY(-50%);width:40px;text-align:left}.joy .jrt{right:6px;top:50%;transform:translateY(-50%);width:40px;text-align:right}
+.joy .jtt{position:absolute;top:-17px;left:0;right:0;text-align:center;color:#ffd400;font:bold 11px Arial;text-shadow:0 1px 2px #000;pointer-events:none}
 @media (max-width:1150px){#hud{top:50px}}
 @media (max-width:600px){#hud{top:50px;font-size:13px;max-width:calc(100vw - 190px)}#road{bottom:98px;font-size:16px;padding:4px 10px}#lim{right:14px;bottom:auto;top:200px;width:44px;height:44px;font-size:17px;border-width:6px}#liccon{font-size:11px;width:180px}}
-@media (max-height:520px){#liccon{font-size:11px;width:196px;padding:4px 6px}.cb{height:40px;font-size:11px}#cpad{grid-template-columns:repeat(3,58px);gap:5px}#hud{font-size:13px}}
-#cpad{position:absolute;right:10px;bottom:110px;display:none;grid-template-columns:repeat(3,62px);gap:6px}
+@media (max-height:520px){#liccon{font-size:11px;width:196px;padding:4px 6px}.cb{height:40px;font-size:11px}#cpad{grid-template-columns:repeat(2,64px);gap:5px;bottom:150px!important}#hud{font-size:13px}.joy{width:124px;height:124px;bottom:12px}.joy .knob{width:44px;height:44px}body.touch #liccon .joyd{display:none}body.touch #joyL{left:214px}}
+#cpad{position:absolute;right:12px;bottom:186px;display:none;grid-template-columns:repeat(2,72px);gap:6px}
 .cb{height:46px;border-radius:9px;background:rgba(255,212,0,.22);border:2px solid rgba(255,212,0,.8);color:#fff;font:bold 12px Arial;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1}
 #menu{position:absolute;inset:0;background:rgba(10,20,10,.94);color:#fff;overflow:auto;text-align:center;padding:18px 12px 40px;box-sizing:border-box}
 #menu h1{color:#ffd400;margin:4px 0;font-size:30px}#menu p{margin:6px auto;max-width:680px;line-height:1.45}
@@ -53,13 +65,14 @@ canvas{display:block}#c{position:absolute;left:0;top:0;pointer-events:none;z-ind
 <div id="liccon"></div>
 <div id="top"><div id="pzN" style="display:none">🍕 Seur.</div><div id="jbF" style="display:none">⏩ Nopeuta</div><div id="mapB">Kartta</div><div id="zin">＋</div><div id="zout">－</div><div id="cam">Kamera</div><div id="snd">Ääni</div><div id="menuB">Valikko</div></div>
 <div class="btn" id="bl">◀</div><div class="btn" id="br">▶</div><div class="btn" id="bf">▲</div><div class="btn" id="bb">▼</div><div class="btn" id="bs">ERIKOIS</div><div class="btn" id="bt">TUET</div>
-<div id="cpad"><div class="cb" id="cq">Kääntö ⟲</div><div class="cb" id="cg">Koukku<br>kiinni/irti</div><div class="cb" id="ce">Kääntö ⟳</div>
-<div class="cb" id="cr">Puomi ▲</div><div class="cb" id="cx">Tele +</div><div class="cb" id="cv">Koukku ▼</div>
-<div class="cb" id="cf">Puomi ▼</div><div class="cb" id="cz">Tele −</div><div class="cb" id="cbb">Koukku ▲</div>
-<div class="cb" id="ck">Kuorma ⟲</div><div class="cb" id="ch">Nopeuta ⏩</div><div class="cb" id="cl">Kuorma ⟳</div></div>
+<div id="cpad"><div class="cb" id="cg">Koukku<br>kiinni/irti</div><div class="cb" id="ch">Nopeuta ⏩</div>
+<div class="cb" id="ck">Kuorma ⟲</div><div class="cb" id="cl">Kuorma ⟳</div></div>
+<div class="joy" id="joyL"><div class="jtt">VASEN OHJAIN</div><div class="jlab ju"></div><div class="jlab jdn"></div><div class="jlab jlf"></div><div class="jlab jrt"></div><div class="knob"></div></div>
+<div class="joy" id="joyR"><div class="jtt">OIKEA OHJAIN</div><div class="jlab ju"></div><div class="jlab jdn"></div><div class="jlab jlf"></div><div class="jlab jrt"></div><div class="knob"></div></div>
 <div id="menu"><h1>Tupos Ajot 2</h1>
 <p>Aja Tupoksen oikeita katuja pitkin oikeassa maastossa (OpenStreetMap ja Copernicus-korkeusmalli). Mukana ovat liikenne, nopeusrajoitukset, vuorokaudenajat ja sää, tutut paikat, oikea nosturikeikka ja uutena 🍕 Pizzalähetti Limingan keskustasta Tupokseen.</p>
-<p style="font-size:13px;opacity:.85">Ohjaus: nuolet tai WASD, välilyönti on jarru ja Shift erikoiskyky. C vaihtaa kameraa, M kartan mittakaavaa ja +/− zoomaa. Pizzalähetissä N vaihtaa kohdetta. Nosturi: T tukijalat, Q/E kääntö, R/F puomi, Z/X teleskooppi, V/B koukku, G kiinnitys, K/L kuorman kääntö ja H rakennuksen nopeutus. Puhelimessa käytä ruudun painikkeita.</p>
+<p style="font-size:13px;opacity:.85">Ohjaus: nuolet tai WASD, välilyönti on jarru ja Shift erikoiskyky. C vaihtaa kameraa, M kartan mittakaavaa ja +/− zoomaa. Pizzalähetissä N vaihtaa kohdetta. Puhelimessa käytä ruudun painikkeita.</p>
+<p style="font-size:13px;opacity:.85"><b>Nosturi (LTM) kuin Liebherrin ohjaimilla:</b> T laskee tukijalat. <b>Vasen ohjain = WASD</b>: A/D kääntö vasemmalle/oikealle, W teleskooppi ulos, S sisään. <b>Oikea ohjain = nuolet</b>: ↑ puomi alas, ↓ puomi ylös (kuin lentokoneessa), ← vintturi ylös, → vintturi alas (asettelun voi vaihtaa alta). Nopeus kiihtyy pehmeästi, kun näppäintä pidetään pohjassa. G koukku kiinni/irti, K/L kuorman kääntö, H rakennuksen nopeutus. Vanhat näppäimet Q/E, R/F, Z/X ja V/B toimivat yhä. Kosketusnäytöllä on kaksi virtuaalista ohjainta.</p>
 <h3>1. Valitse ajoneuvo</h3><div id="cards"></div>
 <h3>2. Valitse pelitapa</h3><div id="modes"></div>
 <h3>3. Aika, sää, liikenne ja grafiikka</h3>
@@ -67,6 +80,7 @@ canvas{display:block}#c{position:absolute;left:0;top:0;pointer-events:none;z-ind
 <h4>Sää</h4><div class="chips" id="wxC"></div>
 <h4>Muu liikenne (autot, pyöräilijät, jalankulkijat)</h4><div class="chips" id="trafC"></div>
 <h4>Grafiikka</h4><div class="chips" id="gfxC"></div>
+<h4>Oikean ohjaimen asettelu (nosturi)</h4><div style="font-size:12px;opacity:.8;margin-bottom:4px">Vasen ohjain (WASD): kääntö sivuille, teleskooppi eteen/taakse. A: ↑ puomi alas · ↓ puomi ylös · ← vintturi ylös · → vintturi alas. B: ↑ vintturi alas · ↓ vintturi ylös · ← puomi ylös · → puomi alas.</div><div class="chips" id="rlayC"></div>
 <h3>4. Ulkoasu ja ääni: <span id="custN"></span></h3>
 <h4>Väri</h4><div class="chips" id="colC"></div>
 <h4>Vanteet</h4><div class="chips" id="rimC"></div>
@@ -165,7 +179,7 @@ const PALETTE=[null,'#c62828','#1565c0','#2e7d32','#f9a825','#212121','#eeeeee',
 const RIMS=['#e8e8e8','#222222','#d4af37','#c62828','#1565c0','#ffffff'];
 const SOUNDS={ltm:['Vakio','Avoin pakoputki'],mopo:['Vakio','Viritysosat'],atv:['Vakio','Urheiluputki'],bike:['Hiljainen'],hevonen:['Hiljainen'],anglia:['Vakio','Urheilupakoputki'],traktori:['Vakio','Turbopilli'],lumiaura:['Vakio','Avoin pakoputki'],potkukelkka:['Hiljainen','Kulkuset']};
 const TODS={aamu:'Aamu',paiva:'Päivä',ilta:'Ilta',yo:'Yö'},WXS={selkea:'Selkeä',sade:'Sade',sumu:'Sumu',talvi:'Talvi'},GFXS={kevyt:'Kevyt',normaali:'Normaali'},TRAFS={normaali:'Päällä (normaali)',vahan:'Päällä (vähän)',pois:'Pois'};
-let CFG={vk:'ltm',mode:'kadut',tod:'paiva',wx:'selkea',traffic:'normaali',gfx:(/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)?'kevyt':'normaali'),cust:{}};
+let CFG={vk:'ltm',mode:'kadut',tod:'paiva',wx:'selkea',traffic:'normaali',rlay:'A',gfx:(/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)?'kevyt':'normaali'),cust:{}};
 try{const s=JSON.parse(localStorage.getItem('tuposAjot2')||'null');if(s)CFG=Object.assign(CFG,s);}catch(e){}
 for(const k of ['veh','mode','tod','wx','gfx','traffic']){const v=QS.get(k);if(v)CFG[k==='veh'?'vk':k]=v;}
 if(!VEH[CFG.vk])CFG.vk='ltm';if(!TRAFS[CFG.traffic])CFG.traffic='normaali';
@@ -576,7 +590,29 @@ function updateTraffic(dt){TR.cool=Math.max(0,TR.cool-dt);const agents=TR.agents
 // Loads live in LOADS (see 65-jobs.js). The hook + load is simulated as a pendulum (position based dynamics):
 // the particle P is the centre of mass of hook block (+ load) hanging at distance L from the boom tip.
 const CR={state:'drive',out:0,jack:0,slew:0,luff:0.02,tele:0,rope:4,hook:new THREE.Vector3(),P:new THREE.Vector3(),V:new THREE.Vector3(),load:null,landed:true,
- util:0,radius:0,rnom:0,droop:0,cap:60,capN:60,dispT:0,defl:0,overT:0,tip:null,beepT:0,shake:0,maxU:0};
+ util:0,radius:0,rnom:0,droop:0,cap:60,capN:60,dispT:0,defl:0,overT:0,tip:null,beepT:0,shake:0,maxU:0,ax:{slew:0,luff:0,tele:0,hoist:0}};
+// ---------- Liebherr-style master switches (joysticks) ----------
+// Left stick (WASD): X = slew (A left / D right), Y = telescope (W out / S in).
+// Right stick (arrows): layout A (default): Y = luff (forward = boom DOWN, back = UP, aircraft style), X = hoist (left = UP, right = DOWN)
+//                       layout B: Y = hoist (forward = lower, back = lift), X = luff (left = UP, right = DOWN)
+// Axis sign convention: slew + = left (CCW), luff + = up, tele + = out, hoist + = lift (rope shorter).
+const JOY={l:{x:0,y:0},r:{x:0,y:0}};
+const RLAYS={A:'A: Puomi eteen/taakse, vintturi sivuille (oletus)',B:'B: Vintturi eteen/taakse, puomi sivuille'};
+const rlay=()=>CFG.rlay==='B'?'B':'A';
+const JLBL={L:{u:'Tele ulos',d:'Tele sisään',l:'Kääntö vas.',r:'Kääntö oik.'},
+ A:{u:'Puomi alas',d:'Puomi ylös',l:'Vintturi ylös',r:'Vintturi alas'},B:{u:'Vintturi alas',d:'Vintturi ylös',l:'Puomi ylös',r:'Puomi alas'}};
+function hoistUpKey(){return rlay()==='A'?'←':'↓';}
+function craneInput(){const k=keys,t=touch,b=v=>v?1:0,cl=v=>Math.max(-1,Math.min(1,v));
+ const shp=v=>v*(0.35+0.65*Math.abs(v)); // analog stick: fine control near centre
+ const LX=cl(b(k.d)-b(k.a)+shp(JOY.l.x)),LY=cl(b(k.w)-b(k.s)+shp(JOY.l.y));
+ const RX=cl(b(k.arrowright)-b(k.arrowleft)+shp(JOY.r.x)),RY=cl(b(k.arrowup)-b(k.arrowdown)+shp(JOY.r.y));
+ const A=rlay()==='A';
+ return {slew:cl(-LX+b(k.q||t.cQ)-b(k.e||t.cE)),tele:cl(LY+b(k.x||t.cX)-b(k.z||t.cZ)),
+  luff:cl((A?-RY:-RX)+b(k.r||t.cR)-b(k.f||t.cF)),hoist:cl((A?-RX:-RY)+b(k.b||t.cB)-b(k.v||t.cV)),K:k.k||t.cK,L:k.l||t.cL};}
+// soft start / soft stop: command ramps towards the lever position
+function rampAx(dt,inp){const a=CR.ax;for(const n of ['slew','luff','tele','hoist']){const to=inp[n]||0,c=a[n],d=to-c;if(!d)continue;
+  const away=c===0||Math.sign(d)===Math.sign(c);let nv=c+Math.sign(d)*Math.min(Math.abs(d),(away?1.25:3.2)*dt);
+  if(!away&&Math.sign(nv)!==Math.sign(c))nv=0;a[n]=Math.abs(nv)<1e-4?0:nv;}}
 const HOOKT=0.45,SLING=2.2,BLOCK=1.05;
 const craneObj={};
 {const ropeG=new THREE.CylinderGeometry(0.035,0.035,1,6);ropeG.translate(0,-0.5,0);craneObj.rope=new THREE.Mesh(ropeG,new THREE.MeshStandardMaterial({color:0x222222,roughness:0.6,metalness:0.5}));
@@ -590,7 +626,7 @@ function boomLen(){return 10.4+CR.tele*37.6;}
 // simplified load chart (t) by radius r and boom length L (full counterweight, outriggers 6.6 x 9.3 m)
 function capAt(r,L){return Math.max(0.6,Math.min(60,205/(Math.max(2.5,r)+0.4))*(1-0.42*(L-10.4)/37.6));}
 function craneActive(){return vk==='ltm'&&CR.state!=='drive';}
-function craneReset(){if(CR.load)CR.load.att=false;Object.assign(CR,{state:'drive',out:0,jack:0,slew:0,luff:0.02,tele:0,rope:4,load:null,landed:true,util:0,defl:0,overT:0,tip:null,shake:0,maxU:0});craneObj.rope.visible=craneObj.hook.visible=craneObj.slings.visible=false;}
+function craneReset(){if(CR.load)CR.load.att=false;Object.assign(CR,{state:'drive',out:0,jack:0,slew:0,luff:0.02,tele:0,rope:4,load:null,landed:true,util:0,defl:0,overT:0,tip:null,shake:0,maxU:0,ax:{slew:0,luff:0,tele:0,hoist:0}});JOY.l.x=JOY.l.y=JOY.r.x=JOY.r.y=0;craneObj.rope.visible=craneObj.hook.visible=craneObj.slings.visible=false;}
 function craneToggle(){if(vk!=='ltm'||!running||CR.tip)return;
  if(CR.state==='drive'){if(Math.abs(car.v)>0.4){say('Pysäytä nosturi ennen tukijalkoja',1.5);return;}CR.state='deploying';car.v=0;say('Tukijalat ulos…',1.5);}
  else if(CR.state==='ready'){if(CR.load){say('Laske kuorma maahan ja irrota koukku ensin',2);return;}CR.state='stowing';say('Nosturi kuljetusasentoon…',1.8);}}
@@ -600,7 +636,7 @@ function craneHook(){if(!craneActive()||CR.state!=='ready')return;
  if(!CR.load){let best=null,bt=-1e9,near=1e9,why='';
   for(const l of LOADS){if(!l.mesh.visible||l.fall)continue;const dh=Math.hypot(CR.hook.x-l.mesh.position.x,CR.hook.z-l.mesh.position.z);const top=ldTop(l);near=Math.min(near,dh);
    if(dh<(l.grab||2.0)&&CR.hook.y>top-0.3&&CR.hook.y-top<3.6){const w=jobCanHook(l);if(w!==true){why=w;continue;}if(top>bt){bt=top;best=l;}}}
-  if(best){best.att=true;CR.load=best;CR.landed=true;CR.P.copy(best.mesh.position);CR.V.set(0,0,0);say('Koukku kiinni: '+best.name+' ('+best.mass.toFixed(2).replace('.',',')+' t)\nNosta varovasti (B)'+(best.sym!==0?' · K/L kääntää kuormaa':''),2.2);}
+  if(best){best.att=true;CR.load=best;CR.landed=true;CR.P.copy(best.mesh.position);CR.V.set(0,0,0);say('Koukku kiinni: '+best.name+' ('+best.mass.toFixed(2).replace('.',',')+' t)\nNosta varovasti: oikea ohjain '+hoistUpKey()+' = vintturi ylös'+(best.sym!==0?' · K/L kääntää kuormaa':''),2.2);}
   else say(why||('Vie koukku kuorman päälle (etäisyys '+(near<1e8?near.toFixed(1):'?')+' m)'),1.8);}
  else{if(!CR.landed){say('Laske kuorma alas ennen irrotusta',1.8);return;}const l=CR.load;l.att=false;CR.load=null;CR.P.copy(CR.hook);CR.P.y-=0.5;CR.V.set(0,0,0);jobRelease(l);}}
 const _v1=new THREE.Vector3(),_v2=new THREE.Vector3(),_v3=new THREE.Vector3(),_v4=new THREE.Vector3(),_tn=new THREE.Vector3(),_q1=new THREE.Quaternion();
@@ -612,15 +648,19 @@ function crPose(ud){ud.slew.rotation.y=CR.slew;ud.luff.rotation.z=CR.luff;const 
 function craneUpdate(dt,inp){jobUpdate(dt);if(vk!=='ltm'||!model||!model.userData.slew)return;const ud=model.userData;
  const mv=(cur,to,rate)=>cur+Math.max(-rate*dt,Math.min(rate*dt,to-cur));
  fallUpdate(dt);
- if(CR.state==='deploying'){if(CR.out<1)CR.out=Math.min(1,CR.out+dt/2.2);else CR.jack=Math.min(1,CR.jack+dt/1.5);if(CR.jack>=1){CR.state='ready';say('Tukijalat alhaalla – nosturi käyttövalmis\nQ/E kääntö · R/F puomi · Z/X tele · V/B koukku · G kiinnitys · K/L kuorman kääntö\nMomentinrajoitin EI pysäytä – älä ylitä 100 %!',4);ud.tip.getWorldPosition(_v1);CR.P.set(_v1.x,_v1.y-CR.rope-0.5,_v1.z);CR.V.set(0,0,0);}}
+ if(CR.state==='deploying'){if(CR.out<1)CR.out=Math.min(1,CR.out+dt/2.2);else CR.jack=Math.min(1,CR.jack+dt/1.5);if(CR.jack>=1){CR.state='ready';say('Tukijalat alhaalla – nosturi käyttövalmis\n'+(SHOW_JOY?'Vasen ja oikea ohjain ruudun alareunassa':'Vasen ohjain WASD · oikea ohjain nuolet (ks. LICCON)')+'\nMomentinrajoitin EI pysäytä – älä ylitä 100 %!',4);ud.tip.getWorldPosition(_v1);CR.P.set(_v1.x,_v1.y-CR.rope-0.5,_v1.z);CR.V.set(0,0,0);}}
  else if(CR.state==='stowing'){let s=wrapA(CR.slew%(Math.PI*2));CR.slew=mv(s,0,0.45);CR.luff=mv(CR.luff,0.02,0.2);CR.tele=mv(CR.tele,0,0.15);CR.rope=mv(CR.rope,3,3);
   if(Math.abs(CR.slew)<0.001&&Math.abs(CR.luff-0.02)<0.001&&CR.tele<0.001){if(CR.jack>0)CR.jack=Math.max(0,CR.jack-dt/1.5);else CR.out=Math.max(0,CR.out-dt/2.2);if(CR.out<=0){CR.state='drive';say('Valmis ajoon',1.2);if(JOB.active&&JOB.phase==='done'){endJob();setTimeout(newJob,800);}}}}
  else if(CR.state==='ready'){
-  if(inp.Q)CR.slew+=0.28*dt;if(inp.E)CR.slew-=0.28*dt;if(inp.R)CR.luff=Math.min(1.36,CR.luff+0.13*dt);if(inp.F)CR.luff=Math.max(0.02,CR.luff-0.13*dt);
-  if(inp.X)CR.tele=Math.min(1,CR.tele+0.08*dt);if(inp.Z)CR.tele=Math.max(0,CR.tele-0.08*dt);if(inp.V)CR.rope+=2.2*dt;if(inp.B)CR.rope=Math.max(1.2,CR.rope-2.2*dt);
-  CR.luff=Math.max(0.02,Math.min(1.36,CR.luff));CR.tele=Math.max(0,Math.min(1,CR.tele));
+  rampAx(dt,inp);const a=CR.ax;
+  CR.slew+=a.slew*0.28*dt;CR.luff+=a.luff*0.13*dt;CR.tele+=a.tele*0.08*dt;CR.rope-=a.hoist*2.2*dt;
+  // end stops: clamp and kill the commanded speed into the stop
+  if(CR.luff>1.36||CR.luff<0.02){CR.luff=Math.max(0.02,Math.min(1.36,CR.luff));a.luff=0;}
+  if(CR.tele>1||CR.tele<0){CR.tele=Math.max(0,Math.min(1,CR.tele));a.tele=0;}
+  if(CR.rope<1.2){CR.rope=1.2;if(a.hoist>0)a.hoist=0;}
   if(CR.load&&!CR.landed&&CR.load.sym){if(inp.K)CR.load.yaw+=0.35*dt;if(inp.L)CR.load.yaw-=0.35*dt;}}
  else if(CR.state==='tipping')tipUpdate(dt);
+ if(CR.state!=='ready')CR.ax.slew=CR.ax.luff=CR.ax.tele=CR.ax.hoist=0;
  // pose (nominal first, then with boom deflection)
  const defl=CR.defl;CR.defl=0;crPose(ud);ud.tip.getWorldPosition(_tn);CR.defl=defl;crPose(ud);
  if(!CR.tip)for(const o of ud.outs){const zc=o.s*(VEH.ltm.wid/2-1.15+CR.out*2.0);o.bm.position.z=zc;const zj=o.s*(VEH.ltm.wid/2-0.1+CR.out*2.0);
@@ -712,7 +752,13 @@ function drawLiccon(dt){const el=document.getElementById('liccon');const show=cr
  '<div class="bar"><i style="width:'+Math.min(100,u).toFixed(0)+'%;background:'+col+'"></i><b style="position:absolute;left:90%;top:-2px;bottom:-2px;width:2px;background:#ffcc00"></b></div><div class="r"><span>Käyttöaste</span><span class="v" style="color:'+col+'">'+u.toFixed(0)+' %</span></div>'+
  '<div class="r"><span>Tukijalat</span><span class="v">'+(CR.jack>=1?'6,6 × 9,3 m':Math.round(CR.out*100)+' %')+'</span></div>'+
  '<div class="r"><span>Koukku</span><span class="v">'+(ld?(CR.landed?'kiinni, alhaalla':'KUORMA ILMASSA'):'vapaa')+' · '+f1(CR.rope)+' m</span></div>'+
- '<div class="st" style="color:'+col+'">'+st+'</div>';}
+ '<div class="st" style="color:'+col+'">'+st+'</div>'+joyDiagrams();}
+// two master-switch diagrams with live lever position (dot)
+function joyDiagram(title,keysTxt,lb,px,py){const dot='<i style="left:'+(50+px*34).toFixed(0)+'%;top:'+(50-py*34).toFixed(0)+'%"></i>';
+ return '<div class="jd"><div class="jt">'+title+' <span>'+keysTxt+'</span></div><div class="jc">'+dot+'</div>'+
+  '<div class="jl">↑ '+lb.u+'<br>↓ '+lb.d+'<br>← '+lb.l+'<br>→ '+lb.r+'</div></div>';}
+function joyDiagrams(){const a=CR.ax,A=rlay()==='A';
+ return '<div class="joyd">'+joyDiagram('VASEN','WASD',JLBL.L,-a.slew,a.tele)+joyDiagram('OIKEA','nuolet',JLBL[rlay()],A?-a.hoist:-a.luff,A?-a.luff:-a.hoist)+'</div>';}
 
 // ==== 65-jobs.js ====
 // ---------- Nosturikeikat: Kontti, Autokatos (Juhannussauna 12), Hakesiilo + Koulun laajennus (Tupoksen koulu) ----------
@@ -954,7 +1000,21 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!keys[k]){if(k==='
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0;});
 const touch={};function bind(id,k){const el=document.getElementById(id);const on=e=>{e.preventDefault();touch[k]=1;initSnd();},off=e=>{e.preventDefault();touch[k]=0;};['touchstart','mousedown'].forEach(ev=>el.addEventListener(ev,on));['touchend','touchcancel','mouseup','mouseleave'].forEach(ev=>el.addEventListener(ev,off));}
 bind('bl','l');bind('br','r');bind('bf','f');bind('bb','b');bind('bs','s');
-[['cq','Q'],['ce','E'],['cr','R'],['cf','F'],['cz','Z'],['cx','X'],['cv','V'],['cbb','B'],['ck','K'],['cl','L']].forEach(([id,k])=>bind(id,'c'+k));
+[['ck','K'],['cl','L']].forEach(([id,k])=>bind(id,'c'+k));
+// ---------- virtual master switches (crane mode): analog drag, pointer events (touch + mouse, multi-touch) ----------
+const IS_TOUCH=('ontouchstart' in window)||navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches;
+const SHOW_JOY=IS_TOUCH||QS.get('joy')==='1';if(SHOW_JOY)document.body.classList.add('touch'); // on-screen sticks on touch devices (?joy=1 forces them)
+function joyBind(id,st){const el=document.getElementById(id),kn=el.querySelector('.knob');let pid=null;
+ const upd=e=>{const r=el.getBoundingClientRect(),R=r.width/2-8;let x=(e.clientX-r.left-r.width/2)/R,y=-(e.clientY-r.top-r.height/2)/R;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l;}
+  const dz=v=>Math.abs(v)<0.08?0:(v-Math.sign(v)*0.08)/0.92;st.x=dz(x);st.y=dz(y);kn.style.transform='translate(calc(-50% + '+(x*R).toFixed(0)+'px),calc(-50% + '+(-y*R).toFixed(0)+'px))';};
+ const end=e=>{if(e.pointerId!==pid)return;pid=null;st.x=st.y=0;kn.style.transform='translate(-50%,-50%)';el.classList.remove('on');};
+ el.addEventListener('pointerdown',e=>{e.preventDefault();if(pid!==null)return;pid=e.pointerId;try{el.setPointerCapture(pid);}catch(_){}el.classList.add('on');initSnd();upd(e);});
+ el.addEventListener('pointermove',e=>{if(e.pointerId===pid){e.preventDefault();upd(e);}});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,end));}
+joyBind('joyL',JOY.l);joyBind('joyR',JOY.r);
+function joyLabels(){const s=(id,lb)=>{const el=document.getElementById(id);el.querySelector('.ju').textContent=lb.u;el.querySelector('.jdn').textContent=lb.d;el.querySelector('.jlf').textContent=lb.l;el.querySelector('.jrt').textContent=lb.r;};
+ s('joyL',JLBL.L);s('joyR',JLBL[rlay()]);}
+joyLabels();
 function tap(id,fn){const el=document.getElementById(id);el.addEventListener('touchstart',e=>{e.preventDefault();fn();});el.addEventListener('mousedown',e=>{e.preventDefault();fn();});}
 tap('bt',craneToggle);tap('cg',craneHook);tap('ch',jobFast);tap('jbF',jobFast);
 document.getElementById('zin').onclick=()=>zoom=Math.min(10,zoom*1.25);document.getElementById('zout').onclick=()=>zoom=Math.max(0.8,zoom/1.25);document.getElementById('cam').onclick=cycleCam;document.getElementById('mapB').onclick=()=>cycleMini();document.getElementById('pzN').onclick=()=>pizzaNext();
@@ -978,7 +1038,7 @@ function initSnd(){if(SND.ac)return;try{const ac=new (window.AudioContext||windo
 function pop(t0){const ac=SND.ac;const s=ac.createBufferSource();s.buffer=SND.noiseBuf;const g=ac.createGain();const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=900;s.connect(f);f.connect(g);g.connect(SND.master);g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(0.35,t0+0.005);g.gain.exponentialRampToValueAtTime(0.0001,t0+0.07);s.start(t0,Math.random()*0.5);s.stop(t0+0.1);}
 function bell(t0){const ac=SND.ac;for(const f of [2093,2637,3136]){const o=ac.createOscillator();o.type='sine';o.frequency.value=f*(0.98+Math.random()*0.04);const g=ac.createGain();o.connect(g);g.connect(SND.master);g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(0.05,t0+0.005);g.gain.exponentialRampToValueAtTime(0.0001,t0+0.35);o.start(t0);o.stop(t0+0.4);}}
 function updateSound(dt,F,info){if(!SND.ac)return;const p=sndProfile();const kmh=Math.abs(car.v)*3.6;const on=SND.on&&running;const ac=SND.ac,t=ac.currentTime;
- const crane=craneActive();const rpm=crane?(Math.abs(CR.util)>0?20:0)+(keys.q||keys.e||keys.r||keys.f||keys.v||keys.b||touch.cQ||touch.cE||touch.cR||touch.cF||touch.cV||touch.cB?25:0):kmh;
+ const crane=craneActive();const rpm=crane?(Math.abs(CR.util)>0?20:0)+25*Math.max(Math.abs(CR.ax.slew),Math.abs(CR.ax.luff),Math.abs(CR.ax.tele),Math.abs(CR.ax.hoist)):kmh;
  const fr=p.base?p.base+rpm*p.mul+(F?10:0):0;SND.osc.frequency.setTargetAtTime(fr||50,t,0.05);SND.sub.frequency.setTargetAtTime((fr||50)/2,t,0.05);SND.flt.frequency.value=p.cut||400;SND.flt.Q.value=p.q||1;SND.subG.gain.value=p.sub||0;
  SND.gain.gain.setTargetAtTime(on&&p.g?p.g*(1+(F?0.8:0)):0,t,0.05);
  SND.wh.frequency.setTargetAtTime(900+rpm*55,t,0.1);SND.whG.gain.setTargetAtTime(on&&p.whistle?0.012+Math.min(0.03,rpm/1200):0,t,0.1);
@@ -998,12 +1058,12 @@ function buildMenu(){const cards=document.getElementById('cards');cards.innerHTM
  for(const k in VEH){const v=VEH[k];const d=document.createElement('div');d.className='card'+(k===vk?' sel':'');d.innerHTML='<h3>'+v.name+'</h3><div>'+v.txt+'</div><div class="sp">'+v.sp+'</div><div style="margin-top:5px;opacity:.8">Huippu '+v.vmax+' km/h · pelto '+v.off+' km/h</div>';
   d.onclick=()=>{vk=k;CFG.vk=k;[...cards.children].forEach(c=>c.classList.remove('sel'));d.classList.add('sel');if(mode==='nosturi'&&k!=='ltm'){mode='kadut';CFG.mode=mode;buildModes();}buildCust();saveCFG();};cards.appendChild(d);}
  buildModes();
- chipRow('todC',TODS,CFG.tod,k=>{CFG.tod=k;saveCFG();});chipRow('wxC',WXS,CFG.wx,k=>{CFG.wx=k;saveCFG();});chipRow('gfxC',GFXS,CFG.gfx,k=>{CFG.gfx=k;saveCFG();});chipRow('trafC',TRAFS,CFG.traffic,k=>{CFG.traffic=k;saveCFG();});buildCust();}
+ chipRow('todC',TODS,CFG.tod,k=>{CFG.tod=k;saveCFG();});chipRow('wxC',WXS,CFG.wx,k=>{CFG.wx=k;saveCFG();});chipRow('gfxC',GFXS,CFG.gfx,k=>{CFG.gfx=k;saveCFG();});chipRow('trafC',TRAFS,CFG.traffic,k=>{CFG.traffic=k;saveCFG();});chipRow('rlayC',RLAYS,rlay(),k=>{CFG.rlay=k;saveCFG();joyLabels();});buildCust();}
 function buildModes(){const md=document.getElementById('modes');md.innerHTML='';for(const k in MODES){const d=document.createElement('div');d.className='mode'+(k===mode?' sel':'');d.innerHTML='<b>'+MODES[k].n+'</b><br>'+MODES[k].d;
  d.onclick=()=>{mode=k;CFG.mode=k;[...md.children].forEach(c=>c.classList.remove('sel'));d.classList.add('sel');if(k==='nosturi'&&vk!=='ltm'){vk='ltm';CFG.vk='ltm';buildMenu();}if(k==='pizza'&&vk!=='mopo'){vk='mopo';CFG.vk='mopo';buildMenu();}saveCFG();};md.appendChild(d);}}
 buildMenu();
 const home=(MAP.start||[0,0]);let lastGfx=CFG.gfx;
-function startGame(){document.getElementById('menu').style.display='none';initSnd();V=VEH[vk];CFG.vk=vk;CFG.mode=mode;saveCFG();
+function startGame(){document.getElementById('menu').style.display='none';joyLabels();initSnd();V=VEH[vk];CFG.vk=vk;CFG.mode=mode;saveCFG();
  applyGfx();applyTreeDensity();if(lastGfx!==CFG.gfx){buildPrecip();lastGfx=CFG.gfx;}applyEnv();
  const nr=nodeNear(home[0],home[1],allowedFor(vk));const q=nr>=0?nodes[nr]:home;let h=0;if(nr>=0&&adj[nr].length){const o=nodes[adj[nr][0][0]];h=Math.atan2(o[1]-q[1],o[0]-q[0]);}
  car={x:q[0],y:q[1],h,v:0,steer:0,slip:0,th:h};spec={t:0,cd:0,stam:1,fly:0,plow:false,overT:0,prevS:0};score=0;gold=silver=bronze=misses=crashes=0;TR.hits=0;recent=[];target=null;visited=new Set();tourT0=performance.now();
@@ -1121,7 +1181,7 @@ function plowTrail(onRoad){const fx=Math.cos(car.h),fy=Math.sin(car.h);const x=c
 function step(dt){
  const crane=craneActive();
  const L=!crane&&(keys['arrowleft']||keys['a']||touch.l),R=!crane&&(keys['arrowright']||keys['d']||touch.r),F=!crane&&(keys['arrowup']||keys['w']||touch.f),B=!crane&&(keys['arrowdown']||keys['s']||touch.b),BR=keys[' '],S=!crane&&(keys['shift']||keys['e']||touch.s);
- if(vk==='ltm')craneUpdate(dt,{Q:keys.q||touch.cQ,E:keys.e||touch.cE,R:keys.r||touch.cR,F:keys.f||touch.cF,Z:keys.z||touch.cZ,X:keys.x||touch.cX,V:keys.v||touch.cV,B:keys.b||touch.cB,K:keys.k||touch.cK,L:keys.l||touch.cL});
+ if(vk==='ltm')craneUpdate(dt,craneInput());
  const flying=spec.fly>0;
  const nr=nearestRoad(car.x,car.y);const onRoad=nr.d<=1.2;const rt=nr.r?nr.r.t:'';
  const water=!flying&&inWater(car.x,car.y)&&!onRoad;
@@ -1240,12 +1300,14 @@ function frame(now){const rdt=(now-last)/1000;const dt=Math.min(0.05,rdt);last=n
  if(JOB.active&&JOB.phase!=='drive'){beacon.visible=false;}
  if(running)updateTraffic(dt);
  updateLabels();updateLamps(dt);updatePrecip(dt,cam.position.x,cam.position.y,cam.position.z);
- {const rn=info.street||'';const re=$('road');if(rn){re.style.display='block';re.textContent=rn;}else re.style.display='none';}
+ {const rn=info.street||'';const re=$('road');if(rn&&!crane){re.style.display='block';re.textContent=rn;}else re.style.display='none';}
  const lm=$('lim');if(running&&info.lim&&!crane){lm.style.display='flex';lm.textContent=info.lim;}else lm.style.display='none';
  const wn=$('warn');if(running&&spec.over){wn.style.display='block';wn.textContent='Ylinopeus! Rajoitus '+info.lim+' km/h';}else if(crane&&(CR.util>=90||CR.tip)&&(running||CR.tip)){wn.style.display='block';const red=CR.util>=100||CR.tip;wn.style.background=red?'rgba(200,20,20,.9)':'rgba(240,190,0,.92)';wn.style.color=red?'#fff':'#111';wn.textContent=CR.tip?'NOSTURI KAATUU!':red?'YLIKUORMA '+CR.util.toFixed(0)+' % – nosturi kaatuu!':'Varoitus: käyttöaste '+CR.util.toFixed(0)+' %';}else wn.style.display='none';
  if(wn.style.display==='block'&&spec.over&&running){wn.style.background='';wn.style.color='';}
  drawLiccon(dt);
- const showDrive=running&&!crane;['bl','br','bf','bb','bs'].forEach(id=>$(id).style.display=showDrive?'flex':'none');$('bt').style.display=running&&vk==='ltm'?'flex':'none';$('pzN').style.display=running&&mode==='pizza'?'':'none';$('jbF').style.display=running&&JOB.active&&JOB.phase==='build'?'':'none';$('ch').style.display=JOB.active&&JOB.kind==='katos'?'':'none';$('bt').textContent=crane?'TUET YLÖS':'TUET';$('bt').style.bottom=crane?'18px':'100px';$('cpad').style.display=running&&crane&&CR.state==='ready'?'grid':'none';$('cpad').style.bottom=crane?'12px':'110px';['speedo','spbar','splbl'].forEach(id=>$(id).style.display=crane?'none':'');if(crane)$('liccon').style.top=($('hud').offsetHeight+16)+'px';
+ const showDrive=running&&!crane;['bl','br','bf','bb','bs'].forEach(id=>$(id).style.display=showDrive?'flex':'none');$('bt').style.display=running&&vk==='ltm'?'flex':'none';$('pzN').style.display=running&&mode==='pizza'?'':'none';$('jbF').style.display=running&&JOB.active&&JOB.phase==='build'?'':'none';$('ch').style.display=JOB.active&&JOB.kind==='katos'?'':'none';$('bt').textContent=crane?'TUET YLÖS':'TUET';{const cr=running&&crane&&CR.state==='ready',js=cr&&SHOW_JOY,short=innerHeight<=520;$('cpad').style.display=cr?'grid':'none';$('joyL').style.display=$('joyR').style.display=js?'block':'none';
+  // TUET button: above the left stick (touch), beside the stick on short screens, right of the LICCON panel on desktop
+  const bt=$('bt').style;if(!crane){bt.left='';bt.bottom='100px';}else if(SHOW_JOY){bt.left=short?'350px':'';bt.bottom=short?'30px':'176px';}else{bt.left=($('liccon').offsetWidth+22)+'px';bt.bottom='18px';}}['speedo','spbar','splbl'].forEach(id=>$(id).style.display=crane?'none':'');if(crane)$('liccon').style.top=($('hud').offsetHeight+16)+'px';
  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);drawMini();
  const kmh=Math.round(Math.abs(car.v)*3.6);$('speedo').innerHTML=kmh+'<small>km/h'+(spec.fly>0?' · ilmassa':info.water?' · vesi':info.onRoad?'':' · maasto')+(running&&ENV.winter&&info.mu<0.7?' · liukas':running&&ENV.rain?' · märkä':'')+'</small>';
  let h='';if(target&&!target.job){const el=(performance.now()-tStart)/1000;const dist=Math.round(Math.hypot(target.x-car.x,target.y-car.y));h+='Kohde: <b>'+target.name+'</b>'+(target.kind!=='katu'?' ('+(KIND[target.kind]||target.kind)+')':'')+' · '+dist+' m<br>Aika <b>'+el.toFixed(0)+' s</b> · kulta '+target.gold+' / hopea '+target.T+' / pronssi '+Math.round(target.bronze)+' s<br>';}
@@ -1289,7 +1351,7 @@ function drawMini(){if(!mini)buildMini();const S=Math.min(160,innerWidth*0.32)*D
  const c=mp(car.x,car.y);ctx.translate(c[0],c[1]);ctx.rotate(car.h);ctx.fillStyle='#f33';ctx.beginPath();ctx.moveTo(6*DPR,0);ctx.lineTo(-4*DPR,-4*DPR);ctx.lineTo(-4*DPR,4*DPR);ctx.fill();ctx.restore();
  ctx.strokeStyle='#ffd400';ctx.lineWidth=1.5;ctx.strokeRect(x0,y0,S,S);ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(x0,y0+S-13*DPR,S,13*DPR);ctx.fillStyle='#fff';ctx.font=(10*DPR)+'px Arial';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(MININ[miniLvl]+' (M)',x0+4*DPR,y0+S-6.5*DPR);}
 // ---------- debug / test hooks ----------
-window.TA={get car(){return car;},CR,JOB,TR,LOADS,SUPS,craneAim,jobFast,schoolInfo,get mode(){return mode;},ENV,CFG,PLOW,startGame,craneToggle,craneHook,newJob,applyEnv,keys,touch,set cam(v){camMode=v;},get score(){return score;},groundH,
+window.TA={get car(){return car;},CR,JOY,craneInput,JOB,TR,LOADS,SUPS,craneAim,jobFast,schoolInfo,get mode(){return mode;},ENV,CFG,PLOW,startGame,craneToggle,craneHook,newJob,applyEnv,keys,touch,set cam(v){camMode=v;},get score(){return score;},groundH,
  get fps(){return fpsE;},get model(){return model;},pois:MAP.pois,set zoom(v){zoom=v;},sim(sec){const n=Math.round(sec/0.033);for(let i=0;i<n;i++){if(model){const lift=craneActive()?0.25*CR.jack:0;model.position.set(car.x,groundH(car.x,car.y)+lift,car.y);model.rotation.set(0,-car.h,0);model.updateMatrixWorld(true);}const inf=step(0.033);if(mode==='pizza'&&running)pizzaUpdate(0.033,inf);updateTraffic(0.033);}return {x:car.x,y:car.y,v:car.v};},
  setPos(x,y,h){car.x=x;car.y=y;if(h!==undefined){car.h=h;car.th=h;}car.v=0;camInit=false;},
  get rinfo(){return Object.assign({},renderer.info.render,{tex:renderer.info.memory.textures,geo:renderer.info.memory.geometries,terrain:terrain.mesh.geometry.attributes.position.count,trees:treeM.full,lamps:lamps.length,labels:nameLabels.length});},PZ,PZADDR,get PZPICK(){return PZPICK;},pizzaNext,set miniLvl(v){miniLvl=v;},
