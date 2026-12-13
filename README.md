@@ -76,6 +76,14 @@ käynnistys vaatii nettiyhteyden. Toimii tietokoneella ja puhelimessa (kosketuso
      pois paikalta. Keikan aika alkaa saapumisesta, ja tavoiteaika sisältää vain työmaaosuuden, joten siirrosta
      ei tule rangaistusta. Siirto ei onnistu, jos kuorma on koukussa tai tukijalat ovat alhaalla. Valmiin keikan
      jälkeen nosta tukijalat (T) ja paina J, niin pääset suoraan seuraavalle keikalle.
+   - **📞 En lähde tälle keikalle (O tai Backspace)**: ajojärjestelijälle voi soittaa ja kieltäytyä keikasta. Ajojärjestelijä
+     antaa keikan toiselle ja antaa heti seuraavan, eri tyyppisen keikan. Kieltäytymisestä ei menetä pisteitä. Kuorman pitää
+     olla irti koukusta. Jos tukijalat ovat alhaalla, nosturi palautetaan ajoasentoon ja työmaa (kuormat, kuorma-auto,
+     kirvesmiehet ja merkinnät) poistetaan. Uudelle keikalle pääsee suoraan J:llä (⏭ Keikalle).
+   - **Törmäykset**: koukku, köysi ja kuorma osuvat vain oikeisiin kappaleisiin (maa, perustukset, autokatoksen laatta ja
+     runko, kuorma-auton lava ja muut kuormat). Nimikyltit, tekstit, merkinnät ja majakat eivät ole esteitä, ja työmaan
+     kyltit himmenevät, kun koukku tulee lähelle. Kohdistusapu vetää kuorman paikalleen vain loppulaskussa, kun
+     kääntö, puomi ja teleskooppi ovat paikallaan. Se ei tartu kuormaan, kun sitä siirretään työmaan yli.
    - **Puomin taipuma**: puomi taipuu kuormamomentin ja teleskoopin pituuden mukaan, joten todellinen säde
      kasvaa noin 1–3 % ja käyttöaste nousee kuorman irrotessa maasta. LICCON näyttää nimellisen ja todellisen
      säteen sekä taipuman.
@@ -100,6 +108,7 @@ Grafiikan voi valita valikosta: **kevyt** puhelimille tai **normaali**.
 - + ja −: zoomaus
 - Nosturi: T tukijalat, WASD vasen ohjain, nuolet oikea ohjain, G, K/L (kuorman kääntö) ja H (rakennuksen nopeutus), katso yllä
 - J tai ⏭ Keikalle: nosturi suoraan nosturikeikan työmaalle
+- O tai Backspace (📞-painike): kieltäydy nosturikeikasta, ajojärjestelijä antaa toisen keikan
 
 Puhelimessa käytetään ruudun painikkeita. Nosturitilassa näkyy kaksi virtuaalista ohjainta ja painikepaneeli.
 
