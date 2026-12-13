@@ -28,8 +28,10 @@ käynnistys vaatii nettiyhteyden. Toimii tietokoneella ja puhelimessa (kosketuso
    merkitty Koti-kyltillä.
 5. **Nosturin käyttö (Liebherr LTM 1060-3.1)**: pysähdy ja paina **T**, niin tukijalat laskeutuvat.
    Ohjaimet kuin Liebherrin joystickeissä: **vasen ohjain = WASD** (A/D kääntö vasemmalle/oikealle, W teleskooppi
-   ulos, S sisään) ja **oikea ohjain = nuolet** (oletus: ↑ puomi alas, ↓ puomi ylös, ← vintturi ylös, → vintturi alas).
-   Valikon kohdasta **Oikean ohjaimen asettelu** voi valita vaihtoehdon B (↑/↓ vintturi alas/ylös, ←/→ puomi ylös/alas).
+   ulos, S sisään) ja **oikea ohjain = nuolet** kuten oikeassa koneessa (oletus: ↑ vinssi ylös eli nosto, ↓ vinssi
+   alas eli lasku, ← puomi ylös, → puomi alas). Valikon kohdasta **Oikean ohjaimen asettelu** voi valita vaihtoehdon
+   (↑ puomi alas, ↓ puomi ylös, ← vinssi ylös, → vinssi alas). Uusi oletus otetaan kerran käyttöön kaikille, myös
+   niille, jotka olivat aiemmin valinneet jonkin asettelun.
    Liike kiihtyy ja hidastuu pehmeästi. **G** kiinnitys tai irrotus. Vanhat näppäimet Q/E, R/F, Z/X ja V/B toimivat yhä.
    Kosketusnäytöllä nosturia ohjataan kahdella virtuaalisella ohjaimella (analoginen veto).
    LICCON-tyylinen näyttö kertoo säteen, puomin pituuden ja kulman, kuorman, sallitun kuorman ja
@@ -69,6 +71,11 @@ käynnistys vaatii nettiyhteyden. Toimii tietokoneella ja puhelimessa (kosketuso
    - **Koulun laajennus, Tupoksen koulu**: kuorma-auton lavalta puretaan viisi ontelolaattaa (1,0–1,3 t,
      1,2 × 8 m) perustukselle vierekkäisiin merkittyihin paikkoihin (0/5). Laatta napsahtaa paikalleen, kun
      se on lähellä ja oikeassa asennossa. Lopuksi kuorma-auto lähtee.
+   - **⏭ Keikalle (J)**: ajon voi ohittaa. J tai ⏭ Keikalle -painike siirtää nosturin suoraan työmaan
+     pystytyspaikalle oikeaan suuntaan pysähdyksiin, tukijalat ylhäällä (lasket ne itse T:llä). Muu liikenne siirtyy
+     pois paikalta. Keikan aika alkaa saapumisesta, ja tavoiteaika sisältää vain työmaaosuuden, joten siirrosta
+     ei tule rangaistusta. Siirto ei onnistu, jos kuorma on koukussa tai tukijalat ovat alhaalla. Valmiin keikan
+     jälkeen nosta tukijalat (T) ja paina J, niin pääset suoraan seuraavalle keikalle.
    - **Puomin taipuma**: puomi taipuu kuormamomentin ja teleskoopin pituuden mukaan, joten todellinen säde
      kasvaa noin 1–3 % ja käyttöaste nousee kuorman irrotessa maasta. LICCON näyttää nimellisen ja todellisen
      säteen sekä taipuman.
@@ -92,6 +99,7 @@ Grafiikan voi valita valikosta: **kevyt** puhelimille tai **normaali**.
 - N: Pizzalähetissä seuraava kohde
 - + ja −: zoomaus
 - Nosturi: T tukijalat, WASD vasen ohjain, nuolet oikea ohjain, G, K/L (kuorman kääntö) ja H (rakennuksen nopeutus), katso yllä
+- J tai ⏭ Keikalle: nosturi suoraan nosturikeikan työmaalle
 
 Puhelimessa käytetään ruudun painikkeita. Nosturitilassa näkyy kaksi virtuaalista ohjainta ja painikepaneeli.
 
