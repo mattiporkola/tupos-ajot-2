@@ -897,7 +897,7 @@ function setupKontti(){const allowed=t=>!!MOTOR[t]&&t!=='track';const src=nodeNe
   jobTail('kontti',{x:s[0],y:s[1],h},e[3].n||'työmaa','Nosta 5 t kontti merkitylle paikalle');return true;}
  return false;}
 // carport site: the open lot just beyond the far end of the Juhannussauna turning loop (user-marked spot)
-const KATOS_P={x:42,z:13};
+const KATOS_P={x:49.5,z:21};
 function setupKatos(){const hb={cx:KATOS_P.x,cz:KATOS_P.z};const rp=closestRoadPoint(hb.cx,hb.cz,motorRoad);if(!rp)return false;const S={x:rp.x,y:rp.y,h:rp.h};
  const F=findSpot(hb.cx,hb.cz,S,4.2,3.2,[rp.h,rp.h+Math.PI/2],6,19,[]);if(!F)return false;
  const A=findSpot(S.x,S.y,S,4.6,3.6,[F.yaw+Math.PI/2,F.yaw],8,20,[{x:F.x,z:F.z,r:5.5}]);if(!A)return false;
