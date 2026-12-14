@@ -915,7 +915,7 @@ function setupSiilo(){const si=schoolInfo();if(!si)return false;const hc=si.hc;c
  pl.position.set(B.x,g0,B.z);jobAdd(pl);addSup({kind:'silobase',x:B.x,z:B.z,yaw:0,hx:1.9,hz:1.9,top},pl);JOB.B={x:B.x,z:B.z,top};
  placeMk(ringMarker(1.45,'Siilon perustus',6),B.x,B.z,0,top+0.02);
  if(si.hb>=0){const b=bInfo[si.hb];const s=labelSpr('Lämpökeskus',1.3,0,'#7a3b12','#fff');s.position.set(b.cx,b.top+2.2,b.cz);jobAdd(s);}
- addLoad({name:'Hakesiilo',mass:4.0,mesh:makeSilo(),h:9.0,hx:1.4,hz:1.4,x:Pk.x,y:groundH(Pk.x,Pk.z)+4.5,z:Pk.z,yaw:0,sym:0,damp:0.07,wind:0.55,grab:2.2,rig:0.12,sl:[[1.0,0,-0.65],[-1.0,0,-0.65],[0,1.0,-0.65],[0,-1.0,-0.65]]});
+ addLoad({name:'Hakesiilo',mass:4.0,mesh:makeSilo(),h:9.0,hx:1.4,hz:1.4,x:Pk.x,y:groundH(Pk.x,Pk.z)+4.5,z:Pk.z,yaw:0,sym:0,damp:0.22,wind:0.08,grab:2.2,rig:0.12,sl:[[1.0,0,-0.65],[-1.0,0,-0.65],[0,1.0,-0.65],[0,-1.0,-0.65]]});
  clearTrees(B.x,B.z,6);clearTrees(Pk.x,Pk.z,5);
  jobTail('siilo',S,'Tupoksen koulu, lämpökeskus','Nosta 4 t hakesiilo koulun lämpökeskuksen perustukselle. Korkea kuorma heiluu – nosta rauhallisesti!');return true;}
 function setupLaajennus(){const si=schoolInfo();if(!si)return false;const sb=si.sb;const rp=closestRoadPoint(sb.cx,sb.cz,motorRoad);if(!rp)return false;const S={x:rp.x,y:rp.y,h:rp.h};
@@ -1068,8 +1068,8 @@ function newTarget(){if(mode==='pizza')return;if(mode==='vapaa'||mode==='nosturi
  say((free?'('+visited.size+'/'+pool.length+') ':'')+(t.kind!=='katu'?(KIND[t.kind]||t.kind)+': ':'')+t.name+'\nReitti '+Math.round(d)+' m · tavoite '+T+' s',2.8);}
 // ---------- input ----------
 const keys={};
-function cycleCam(){camMode=(camMode+1)%4;say('Kamera: '+CAMN[camMode],1);}
-const CAMN=['Takaa','Kaukaa','Ohjaamo','Ylhäältä'];
+function cycleCam(){const n=(typeof craneActive==='function'&&craneActive())?5:4;camMode=(camMode+1)%n;say('Kamera: '+CAMN[camMode],1);}
+const CAMN=['Takaa','Kaukaa','Ohjaamo','Ylhäältä','Puominpää (alas)'];
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!keys[k]){if(k==='c')cycleCam();if(k==='m')cycleMini();if(k==='n'&&running&&mode==='pizza')pizzaNext();if(k==='t')craneToggle();if(k==='g')craneHook();if(k==='h')jobFast();if(k==='j')jobTeleport();if(k==='o'||k==='backspace')jobDecline();}keys[k]=1;if(e.key==='+')zoom=Math.min(10,zoom*1.2);if(e.key==='-')zoom=Math.max(0.8,zoom/1.2);if(e.key.startsWith('Arrow')||e.key===' '||e.key==='Backspace')e.preventDefault();});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0;});
 const touch={};function bind(id,k){const el=document.getElementById(id);const on=e=>{e.preventDefault();touch[k]=1;initSnd();},off=e=>{e.preventDefault();touch[k]=0;};['touchstart','mousedown'].forEach(ev=>el.addEventListener(ev,on));['touchend','touchcancel','mouseup','mouseleave'].forEach(ev=>el.addEventListener(ev,off));}
@@ -1363,7 +1363,10 @@ function frame(now){const rdt=(now-last)/1000;const dt=Math.min(0.05,rdt);last=n
  headSpot.visible=!!(HLP[vk]&&HLP[vk][0]>0);
  if(headSpot.intensity>0){const hy=(HLP[vk]?HLP[vk][0]:1)+gy+fl;headSpot.position.set(car.x+fx*(V.len/2+0.2),hy+0.3,car.y+fz*(V.len/2+0.2));headTgt.position.set(car.x+fx*28,gy-1,car.y+fz*28);headTgt.updateMatrixWorld();}
  const mul=(Z0[vk]||5)/zoom;
- if(ORBIT){const a=now/2500,d=CD[vk]*0.55;camPos.set(car.x+Math.cos(a)*d,gy+d*0.35+1,car.y+Math.sin(a)*d);cam.position.copy(camPos);cam.lookAt(car.x,gy+1.8,car.y);}
+ if(camMode===4&&!crane)camMode=0;
+ cam.up.set(0,1,0);
+ if(camMode===4&&crane&&model.userData.tip){model.updateMatrixWorld(true);model.userData.tip.getWorldPosition(_w);model.userData.slew.getWorldPosition(_w2);const bx=_w.x-_w2.x,bz=_w.z-_w2.z,bl=Math.hypot(bx,bz)||1;cam.position.set(_w.x+bx/bl*1.1-bz/bl*0.7,_w.y-0.5,_w.z+bz/bl*1.1+bx/bl*0.7);cam.up.set(bx/bl,0,bz/bl);cam.lookAt(cam.position.x,cam.position.y-10,cam.position.z);}
+ else if(ORBIT){const a=now/2500,d=CD[vk]*0.55;camPos.set(car.x+Math.cos(a)*d,gy+d*0.35+1,car.y+Math.sin(a)*d);cam.position.copy(camPos);cam.lookAt(car.x,gy+1.8,car.y);}
  else if(cockpit&&crane&&model.userData.ccab){model.updateMatrixWorld(true);_w.set(0.55,0.15,0.2);model.userData.ccab.localToWorld(_w);model.userData.tip.getWorldPosition(_w2);const lk=_w2.clone().lerp(CR.hook,0.85);cam.position.copy(_w);cam.lookAt(lk);}
  else if(cockpit){const e=EYE[vk];camPos.set(car.x+fx*e[0]-fz*e[2],gy+fl+e[1],car.y+fz*e[0]+fx*e[2]);cam.position.copy(camPos);camLook.set(car.x+fx*30,gy+fl+e[1]-0.4,car.y+fz*30);cam.lookAt(camLook);}
  else{let back,high;const cx=crane?(CR.tip?CR.tip.pivot.x:(car.x+CR.hook.x)/2):car.x,cz=crane?(CR.tip?CR.tip.pivot.z:(car.y+CR.hook.z)/2):car.y;const ext=crane?1+CR.radius/25:1;
