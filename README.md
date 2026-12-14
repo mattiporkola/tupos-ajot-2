@@ -27,8 +27,8 @@ käynnistys vaatii nettiyhteyden. Toimii tietokoneella ja puhelimessa (kosketuso
    palvelutalot erottuvat omilla väreillään, ja niillä on nimikyltit.
 5. **Nosturin käyttö (Liebherr LTM 1060-3.1)**: pysähdy ja paina **T**, niin tukijalat laskeutuvat.
    Ohjaimet kuin Liebherrin joystickeissä: **vasen ohjain = WASD** (A/D kääntö vasemmalle/oikealle, W teleskooppi
-   ulos, S sisään) ja **oikea ohjain = nuolet** kuten oikeassa koneessa (vinssi eteen/taakse: ↑ vinssi ylös eli nosto,
-   ↓ vinssi alas eli lasku; puomi sivuille: ← puomi ylös, → puomi alas).
+   ulos, S sisään) ja **oikea ohjain = nuolet** kuten oikeassa koneessa (vinssi eteen/taakse: ↓ (taakse) vinssi ylös eli nosto,
+   ↑ (eteen) vinssi alas eli lasku; puomi sivuille: ← puomi ylös, → puomi alas).
    Liike kiihtyy ja hidastuu pehmeästi. **G** kiinnitys tai irrotus. Vanhat näppäimet Q/E, R/F, Z/X ja V/B toimivat yhä.
    Kosketusnäytöllä nosturia ohjataan kahdella virtuaalisella ohjaimella (analoginen veto).
    LICCON-tyylinen näyttö kertoo säteen, puomin pituuden ja kulman, kuorman, sallitun kuorman ja
