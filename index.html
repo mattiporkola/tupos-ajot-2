@@ -88,7 +88,7 @@ canvas{display:block}#c{position:absolute;left:0;top:0;pointer-events:none;z-ind
 <h4>Vanteet</h4><div class="chips" id="rimC"></div>
 <h4>Ääni</h4><div class="chips" id="sndC"></div>
 <div id="go">Aja!</div>
-<h3>🏆 Pistetaulu</h3><div id="board"></div><div style="font-size:11px;opacity:.55;margin-top:4px">Pistetaulu tallentuu tähän selaimeen tällä laitteella.</div></div>
+<h3>🏆 Pistetaulu</h3><div id="board"></div><div id="boardNote" style="font-size:11px;opacity:.55;margin-top:4px"></div></div>
 <div id="end"></div>
 <script type="module">
 // ==== 10-core.js ====
@@ -1258,44 +1258,69 @@ function pizzaHud(){if(!PZ.active)return '';let h='🍕 <b>Pizzalähetti</b> · 
  return h;}
 
 // ==== 78-stats.js ====
-// ---------- Pelaaja, pistetaulu ja tilastot (tallennus selaimen localStorageen, tällä laitteella) ----------
+// ---------- Pelaaja, yhteinen pistetaulu ja tilastot ----------
+// Yhteinen taulu: Firebase Realtime Database (REST). Jos DB_URL puuttuu tai yhteys ei toimi, käytetään tämän laitteen localStorage-taulua.
+const DB_URL='https://tupos-peli-default-rtdb.europe-west1.firebasedatabase.app'.indexOf('__')===0?'':'https://tupos-peli-default-rtdb.europe-west1.firebasedatabase.app';
 const ST_KEY='tuposAjot2Stats';
 let ST={players:{},runs:[],games:0,sec:0};
 try{const s=JSON.parse(localStorage.getItem(ST_KEY)||'null');if(s&&s.players)ST=Object.assign(ST,s);}catch(e){}
 function stSave(){try{localStorage.setItem(ST_KEY,JSON.stringify(ST));}catch(e){}}
 const stEsc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const stMin=sec=>{const m=Math.floor(sec/60);return m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min';};
-let stCur=null,stTick=0;
+const stMin=sec=>{const m=Math.floor((sec||0)/60);return m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min';};
+const stKey=n=>n.toLowerCase().replace(/[.#$\[\]\/\s]+/g,'_').slice(0,24)||'_';
+const INC=n=>({'.sv':{increment:n}});
+function dbReq(path,method,body,keep){if(!DB_URL)return Promise.reject('no db');return fetch(DB_URL+'/v1/'+path+'.json'+(method==='GET'&&body?body:''),{method,headers:{'Content-Type':'application/json'},body:method==='GET'?undefined:JSON.stringify(body),keepalive:!!keep}).then(r=>{if(!r.ok)throw new Error('db '+r.status);return r.json();});}
+let stCur=null,stTick=0,stPend={games:0,sec:0};
 function stName(){const el=document.getElementById('pName');return el?el.value.trim().slice(0,20):'';}
 function stBegin(){const n=stName()||CFG.player||'Pelaaja';CFG.player=n;saveCFG();
  const p=ST.players[n]||(ST.players[n]={games:0,sec:0,best:{}});p.games++;ST.games++;
- stCur={n,m:mode,v:vk,s:0,sec:0,d:Date.now()};ST.runs.push(stCur);if(ST.runs.length>300)ST.runs.splice(0,ST.runs.length-300);stSave();}
+ stCur={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n,m:mode,v:vk,s:0,sec:0,d:Date.now()};ST.runs.push(stCur);if(ST.runs.length>300)ST.runs.splice(0,ST.runs.length-300);stSave();
+ stPend.games++;stSync();}
 function stUpdate(){if(!stCur)return;const sc=Math.max(0,Math.round(score||0));if(sc>stCur.s)stCur.s=sc;
  const p=ST.players[stCur.n];if(p&&(p.best[stCur.m]||0)<stCur.s)p.best[stCur.m]=stCur.s;}
-setInterval(()=>{if(!stCur||!running||document.hidden)return;stCur.sec++;ST.sec++;const p=ST.players[stCur.n];if(p)p.sec++;stUpdate();if(++stTick%5===0)stSave();},1000);
-addEventListener('pagehide',()=>{stUpdate();stSave();});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){stUpdate();stSave();}});
-let stTab=null;
-function buildBoard(){const el=document.getElementById('board');if(!el)return;stUpdate();
- const modesUsed=Object.keys(MODES).filter(k=>ST.runs.some(r=>r.m===k&&r.s>0));if(!stTab||!modesUsed.includes(stTab))stTab=modesUsed.includes(mode)?mode:modesUsed[0];
- let h='<div style="opacity:.85;font-size:13px">Pelattu yhteensä <b>'+ST.games+'</b> kertaa · <b>'+stMin(ST.sec)+'</b></div>';
+// push pending counters + current run to the shared board
+let stBusy=false;
+function stSync(keep){if(!DB_URL||!stCur||stBusy)return;stUpdate();const c=stCur,g=stPend.games,s=stPend.sec;stPend.games=0;stPend.sec=0;stBusy=true;
+ const pk=stKey(c.n),up={};
+ up['stats/games']=INC(g);up['stats/sec']=INC(s);up['players/'+pk+'/n']=c.n;up['players/'+pk+'/games']=INC(g);up['players/'+pk+'/sec']=INC(s);
+ if(c.s>0)up['runs/'+c.m+'/'+c.id]={n:c.n,s:c.s,sec:c.sec,d:c.d,v:c.v};
+ const b=ST.players[c.n]&&ST.players[c.n].best[c.m]||0;if(b>0&&b>(c.rb||0))up['players/'+pk+'/best/'+c.m]=b;
+ dbReq('','PATCH',up,keep).then(()=>{c.rb=Math.max(c.rb||0,b);}).catch(()=>{stPend.games+=g;stPend.sec+=s;}).finally(()=>{stBusy=false;});}
+setInterval(()=>{if(!stCur||!running||document.hidden)return;stCur.sec++;ST.sec++;stPend.sec++;const p=ST.players[stCur.n];if(p)p.sec++;stUpdate();stTick++;if(stTick%5===0)stSave();if(stTick%15===0)stSync();},1000);
+addEventListener('pagehide',()=>{stUpdate();stSave();stSync(true);});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stUpdate();stSave();stSync(true);}});
+let stTab=null,stRemote=null,stLoading=false;
+function stRemoteLoad(){if(!DB_URL||stLoading)return;stLoading=true;
+ const q=(o,l)=>'?orderBy=%22'+o+'%22&limitToLast='+l;
+ Promise.all([dbReq('stats','GET'),dbReq('players','GET',q('sec',40)),...Object.keys(MODES).map(k=>dbReq('runs/'+k,'GET',q('s',10)).then(v=>[k,v]))])
+ .then(([stats,players,...runs])=>{const R={};for(const [k,v] of runs)R[k]=Object.values(v||{}).filter(r=>r&&r.s>0).sort((a,b)=>b.s-a.s);
+  stRemote={stats:stats||{},players:Object.values(players||{}),runs:R};}).catch(()=>{stRemote=stRemote||'err';}).finally(()=>{stLoading=false;buildBoard(true);});}
+function buildBoard(fromLoad){const el=document.getElementById('board');if(!el)return;stUpdate();
+ if(DB_URL&&!fromLoad){stRemoteLoad();if(!stRemote){el.innerHTML='<div style="opacity:.7;font-size:13px">Ladataan yhteistä pistetaulua…</div>';return;}}
+ const remote=stRemote&&stRemote!=='err';
+ let games,sec,runsBy={},players;
+ if(remote){games=stRemote.stats.games||0;sec=stRemote.stats.sec||0;runsBy=stRemote.runs;players=stRemote.players.map(p=>[p.n,p]);}
+ else{games=ST.games;sec=ST.sec;for(const k in MODES)runsBy[k]=ST.runs.filter(r=>r.m===k&&r.s>0).sort((a,b)=>b.s-a.s);players=Object.entries(ST.players);}
+ const modesUsed=Object.keys(MODES).filter(k=>runsBy[k]&&runsBy[k].length);if(!stTab||!modesUsed.includes(stTab))stTab=modesUsed.includes(mode)?mode:modesUsed[0];
+ let h='<div style="font-size:15px">🎮 Peliä on pelattu <b style="color:#ffd400">'+games+'</b> kertaa · yhteensä <b style="color:#ffd400">'+stMin(sec)+'</b></div>';
  if(modesUsed.length){h+='<div class="chips" style="margin-top:6px">'+modesUsed.map(k=>'<div class="chip'+(k===stTab?' sel':'')+'" data-k="'+k+'">'+MODES[k].n+'</div>').join('')+'</div>';
-  const top=ST.runs.filter(r=>r.m===stTab&&r.s>0).sort((a,b)=>b.s-a.s).slice(0,10);
+  const top=runsBy[stTab].slice(0,10);
   h+='<table style="margin:6px auto;border-collapse:collapse;font-size:13px"><tr style="color:#ffd400"><td style="padding:2px 8px">#</td><td style="padding:2px 8px;text-align:left">Pelaaja</td><td style="padding:2px 8px">Pisteet</td><td style="padding:2px 8px">Kesto</td><td style="padding:2px 8px">Päivä</td></tr>'+
-   top.map((r,i)=>{const d=new Date(r.d);return '<tr'+(r===stCur?' style="background:rgba(255,212,0,.15)"':'')+'><td style="padding:2px 8px">'+(i<3?['🥇','🥈','🥉'][i]:i+1)+'</td><td style="padding:2px 8px;text-align:left">'+stEsc(r.n)+'</td><td style="padding:2px 8px"><b>'+r.s+'</b></td><td style="padding:2px 8px">'+stMin(r.sec)+'</td><td style="padding:2px 8px">'+d.getDate()+'.'+(d.getMonth()+1)+'.</td></tr>';}).join('')+'</table>';}
+   top.map((r,i)=>{const d=new Date(r.d);return '<tr'+(stCur&&r.d===stCur.d&&r.n===stCur.n?' style="background:rgba(255,212,0,.15)"':'')+'><td style="padding:2px 8px">'+(i<3?['🥇','🥈','🥉'][i]:i+1)+'</td><td style="padding:2px 8px;text-align:left">'+stEsc(r.n)+'</td><td style="padding:2px 8px"><b>'+r.s+'</b></td><td style="padding:2px 8px">'+stMin(r.sec)+'</td><td style="padding:2px 8px">'+d.getDate()+'.'+(d.getMonth()+1)+'.</td></tr>';}).join('')+'</table>';}
  else h+='<div style="opacity:.7;font-size:13px;margin:6px">Ei vielä pisteitä – pelaa ensimmäinen peli!</div>';
- const pl=Object.entries(ST.players).sort((a,b)=>b[1].sec-a[1].sec);
- if(pl.length)h+='<h4>Pelaajat</h4><table style="margin:4px auto;border-collapse:collapse;font-size:13px"><tr style="color:#ffd400"><td style="padding:2px 8px;text-align:left">Pelaaja</td><td style="padding:2px 8px">Pelikertoja</td><td style="padding:2px 8px">Peliaika</td><td style="padding:2px 8px">Paras</td></tr>'+
-  pl.map(([n,p])=>{const b=Object.entries(p.best).sort((a,c)=>c[1]-a[1])[0];return '<tr><td style="padding:2px 8px;text-align:left">'+stEsc(n)+'</td><td style="padding:2px 8px">'+p.games+'</td><td style="padding:2px 8px">'+stMin(p.sec)+'</td><td style="padding:2px 8px">'+(b&&b[1]>0?b[1]+' ('+(MODES[b[0]]?MODES[b[0]].n:b[0])+')':'–')+'</td></tr>';}).join('')+'</table>';
- el.innerHTML=h;el.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{stTab=c.dataset.k;buildBoard();});}
+ players.sort((a,b)=>(b[1].sec||0)-(a[1].sec||0));
+ if(players.length)h+='<h4>Pelaajat</h4><table style="margin:4px auto;border-collapse:collapse;font-size:13px"><tr style="color:#ffd400"><td style="padding:2px 8px;text-align:left">Pelaaja</td><td style="padding:2px 8px">Pelikertoja</td><td style="padding:2px 8px">Peliaika</td><td style="padding:2px 8px">Paras</td></tr>'+
+  players.slice(0,30).map(([n,p])=>{const b=Object.entries(p.best||{}).sort((a,c)=>c[1]-a[1])[0];return '<tr><td style="padding:2px 8px;text-align:left">'+stEsc(n)+'</td><td style="padding:2px 8px">'+(p.games||0)+'</td><td style="padding:2px 8px">'+stMin(p.sec)+'</td><td style="padding:2px 8px">'+(b&&b[1]>0?b[1]+' ('+(MODES[b[0]]?MODES[b[0]].n:b[0])+')':'–')+'</td></tr>';}).join('')+'</table>';
+ const note=document.getElementById('boardNote');if(note)note.textContent=remote?'Yhteinen pistetaulu – kaikkien pelaajien tulokset kaikilta laitteilta.':DB_URL?'Yhteiseen pistetauluun ei saatu yhteyttä – näytetään tämän laitteen tulokset.':'Pistetaulu tallentuu tähän selaimeen tällä laitteella.';
+ el.innerHTML=h;el.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{stTab=c.dataset.k;buildBoard(true);});}
 {const el=document.getElementById('pName');if(el){el.value=CFG.player||'';el.oninput=()=>{el.style.borderColor='#ffd400';document.getElementById('pNameW').style.display='none';};}}
 const _startGame=startGame;
 startGame=function(){if(!stName()&&!QS.get('auto')){const el=document.getElementById('pName');document.getElementById('menu').style.display='block';el.style.borderColor='#ff5a4a';document.getElementById('pNameW').style.display='block';el.scrollIntoView({block:'center'});el.focus();return;}
- stUpdate();_startGame();stBegin();};
+ if(stCur)stSync(true);_startGame();stBegin();};
 document.getElementById('go').onclick=()=>startGame();
-{const mb=document.getElementById('menuB');const o=mb.onclick;mb.onclick=()=>{o&&o();stUpdate();stSave();buildBoard();};}
+{const mb=document.getElementById('menuB');const o=mb.onclick;mb.onclick=()=>{o&&o();stUpdate();stSave();stSync();setTimeout(()=>{stRemote=null;buildBoard();},600);};}
 buildBoard();
-window.TAstats={get ST(){return ST;},load(v){ST=v;stSave();buildBoard();}};
+window.TAstats={get ST(){return ST;},load(v){ST=v;stSave();buildBoard();},get remote(){return stRemote;},sync:stSync};
 
 // ==== 80-physics.js ====
 // ---------- snow plough trail ----------
