@@ -926,10 +926,14 @@ function setupSiilo(){const si=schoolInfo();if(!si)return false;const hc=si.hc;c
  addLoad({name:'Hakesiilo',mass:4.0,mesh:makeSilo(),h:9.0,hx:1.4,hz:1.4,x:Pk.x,y:groundH(Pk.x,Pk.z)+4.5,z:Pk.z,yaw:0,sym:0,damp:0.22,wind:0.08,grab:2.2,rig:0.12,sl:[[1.0,0,-0.65],[-1.0,0,-0.65],[0,1.0,-0.65],[0,-1.0,-0.65]]});
  clearTrees(B.x,B.z,6);clearTrees(Pk.x,Pk.z,5);
  jobTail('siilo',S,'Tupoksen koulu, lämpökeskus','Nosta 4 t hakesiilo koulun lämpökeskuksen perustukselle. Korkea kuorma heiluu – nosta rauhallisesti!');return true;}
-function setupLaajennus(){const si=schoolInfo();if(!si)return false;const sb=si.sb;const rp=closestRoadPoint(sb.cx,sb.cz,motorRoad);if(!rp)return false;const S={x:rp.x,y:rp.y,h:rp.h};
+function setupLaajennus(){const si=schoolInfo();if(!si)return false;const sb=si.sb;const rp=closestRoadPoint(sb.cx,sb.cz,motorRoad);if(!rp)return false;
+ // crane stand: slide along the road until the crane (outriggers + tail swing) keeps ~2 m clear of buildings
+ const CL=((V&&V.len)||13)/2;let S=null;for(const d of [0,-3,3,-6,6,-9,9,-12,12,-15,15,-18,18,-22,22]){const x=rp.x+Math.cos(rp.h)*d,y=rp.y+Math.sin(rp.h)*d;if(nearestRoad(x,y,motorRoad).d>0.5)continue;if(bldClear(x,y,rp.h,CL+2,5.5)){S={x,y,h:rp.h};break;}}if(!S)S={x:rp.x,y:rp.y,h:rp.h};
  const dx=sb.cx-S.x,dz=sb.cz-S.y,dl=Math.hypot(dx,dz)||1;// keep a clear gap (~4 m) to the neighbouring buildings; fall back to a tighter gap only if nothing fits
  let F=null;for(const mg of [4.5,3.5,2.5,0.6]){F=findSpot(S.x+dx/dl*12,S.y+dz/dl*12,S,4.4,3.5,[rp.h,rp.h+Math.PI/2],8,19,[],mg);if(F)break;}if(!F)return false;
- let T=null;for(const sg of [1,-1]){for(const dd of [13,16,10]){const tx=S.x+Math.cos(rp.h)*sg*dd,tz=S.y+Math.sin(rp.h)*sg*dd;if(nearestRoad(tx,tz,motorRoad).d<0.5&&Math.hypot(tx-F.x,tz-F.z)>7){T={x:tx,z:tz,yaw:rp.h+(sg<0?Math.PI:0)};break;}}if(T)break;}
+ // element truck on the road with a clear gap (>= 4 m) to the crane and ~1.5 m to buildings
+ let T=null;for(const dd of [CL+10,CL+12,CL+14,CL+17])for(const sg of [1,-1]){if(T)break;const tx=S.x+Math.cos(S.h)*sg*dd,tz=S.y+Math.sin(S.h)*sg*dd;if(nearestRoad(tx,tz,motorRoad).d<0.5&&Math.hypot(tx-F.x,tz-F.z)>7&&bldClear(tx,tz,S.h,6.5,2.8)){T={x:tx,z:tz,yaw:S.h+(sg<0?Math.PI:0)};}}
+ if(!T)for(const sg of [1,-1]){const tx=S.x+Math.cos(S.h)*sg*(CL+10),tz=S.y+Math.sin(S.h)*sg*(CL+10);if(nearestRoad(tx,tz,motorRoad).d<0.5){T={x:tx,z:tz,yaw:S.h+(sg<0?Math.PI:0)};break;}}
  if(!T)return false;
  {const nx=-Math.sin(T.yaw),nz=Math.cos(T.yaw);const side=Math.sign((F.x-T.x)*nx+(F.z-T.z)*nz)||1;const w=(rp.r&&rp.r.w)||6;const off=Math.max(0,w/2-1.4);T.x-=nx*side*off;T.z-=nz*side*off;}
  const g0=groundH(F.x,F.z),top=g0+0.7;const fd=new THREE.Group();const conc=stdM(0xa9a59c,{roughness:0.95}),grav=stdM(0x8d7f6a,{roughness:1});
