@@ -1367,7 +1367,10 @@ function frame(now){const rdt=(now-last)/1000;const dt=Math.min(0.05,rdt);last=n
  const mul=(Z0[vk]||5)/zoom;
  if(camMode===4&&!crane)camMode=0;
  cam.up.set(0,1,0);
- if(camMode===4&&crane&&model.userData.tip){model.updateMatrixWorld(true);model.userData.tip.getWorldPosition(_w);model.userData.slew.getWorldPosition(_w2);const bx=_w.x-_w2.x,bz=_w.z-_w2.z,bl=Math.hypot(bx,bz)||1;cam.position.set(_w.x+bx/bl*1.1-bz/bl*0.7,_w.y-0.5,_w.z+bz/bl*1.1+bx/bl*0.7);cam.up.set(bx/bl,0,bz/bl);cam.lookAt(cam.position.x,cam.position.y-10,cam.position.z);}
+ const rig=vk==='ltm'&&(CR.state==='deploying'||CR.state==='stowing')&&!CR.tip&&!ORBIT;
+ if(rig){// outrigger view: 3/4 from the side-rear, wide enough to see the whole crane and all four pads
+  const ang=car.h+Math.PI*0.78,d=19;camPos.set(car.x+Math.cos(ang)*d,gy+9,car.y+Math.sin(ang)*d);if(!camInit){cam.position.copy(camPos);camInit=true;}else cam.position.lerp(camPos,1-Math.exp(-dt*3));camLook.set(car.x,gy+1.2,car.y);cam.lookAt(camLook);}
+ else if(camMode===4&&crane&&model.userData.tip){model.updateMatrixWorld(true);model.userData.tip.getWorldPosition(_w);model.userData.slew.getWorldPosition(_w2);const bx=_w.x-_w2.x,bz=_w.z-_w2.z,bl=Math.hypot(bx,bz)||1;cam.position.set(_w.x+bx/bl*1.1-bz/bl*0.7,_w.y-0.5,_w.z+bz/bl*1.1+bx/bl*0.7);cam.up.set(bx/bl,0,bz/bl);cam.lookAt(cam.position.x,cam.position.y-10,cam.position.z);}
  else if(ORBIT){const a=now/2500,d=CD[vk]*0.55;camPos.set(car.x+Math.cos(a)*d,gy+d*0.35+1,car.y+Math.sin(a)*d);cam.position.copy(camPos);cam.lookAt(car.x,gy+1.8,car.y);}
  else if(cockpit&&crane&&model.userData.ccab){model.updateMatrixWorld(true);_w.set(0.55,0.15,0.2);model.userData.ccab.localToWorld(_w);model.userData.tip.getWorldPosition(_w2);const lk=_w2.clone().lerp(CR.hook,0.85);cam.position.copy(_w);cam.lookAt(lk);}
  else if(cockpit){const e=EYE[vk];camPos.set(car.x+fx*e[0]-fz*e[2],gy+fl+e[1],car.y+fz*e[0]+fx*e[2]);cam.position.copy(camPos);camLook.set(car.x+fx*30,gy+fl+e[1]-0.4,car.y+fz*30);cam.lookAt(camLook);}
