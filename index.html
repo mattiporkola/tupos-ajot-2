@@ -70,10 +70,10 @@ canvas{display:block}#c{position:absolute;left:0;top:0;pointer-events:none;z-ind
 <div class="cb" id="ck">Kuorma ⟲</div><div class="cb" id="cl">Kuorma ⟳</div></div>
 <div class="joy" id="joyL"><div class="jtt">VASEN OHJAIN</div><div class="jlab ju"></div><div class="jlab jdn"></div><div class="jlab jlf"></div><div class="jlab jrt"></div><div class="knob"></div></div>
 <div class="joy" id="joyR"><div class="jtt">OIKEA OHJAIN</div><div class="jlab ju"></div><div class="jlab jdn"></div><div class="jlab jlf"></div><div class="jlab jrt"></div><div class="knob"></div></div>
-<div id="menu"><h1>Tupos tutuksi vol 2</h1><div style="font-size:11px;opacity:.6;margin:-6px 0 6px">versio 13.12.2026 klo 21 · nosturi: oikea ohjain ↑ = koukku ylös</div>
+<div id="menu"><h1>Tupos tutuksi vol 2</h1><div style="font-size:11px;opacity:.6;margin:-6px 0 6px">versio 14.12.2026 · nosturi: oikea ohjain ↓ (taakse) = koukku ylös, ↑ (eteen) = koukku alas</div>
 <p>Aja Tupoksen oikeita katuja pitkin oikeassa maastossa (OpenStreetMap ja Copernicus-korkeusmalli). Mukana ovat liikenne, nopeusrajoitukset, vuorokaudenajat ja sää, tutut paikat, oikea nosturikeikka ja uutena 🍕 Pizzalähetti Limingan keskustasta Tupokseen.</p>
 <p style="font-size:13px;opacity:.85">Ohjaus: nuolet tai WASD, välilyönti on jarru ja Shift erikoiskyky. C vaihtaa kameraa, M kartan mittakaavaa ja +/− zoomaa. Pizzalähetissä N vaihtaa kohdetta. Puhelimessa käytä ruudun painikkeita.</p>
-<p style="font-size:13px;opacity:.85"><b>Nosturi (LTM) kuin Liebherrin ohjaimilla:</b> T laskee tukijalat. <b>Vasen ohjain = WASD</b>: A/D kääntö vasemmalle/oikealle, W teleskooppi ulos, S sisään. <b>Oikea ohjain = nuolet</b>: ↑ vinssi ylös (nosto), ↓ vinssi alas (lasku), ← puomi ylös, → puomi alas. Nopeus kiihtyy pehmeästi, kun näppäintä pidetään pohjassa. G koukku kiinni/irti, K/L kuorman kääntö, H rakennuksen nopeutus. <b>J tai ⏭ Keikalle</b> siirtää nosturin suoraan keikan työmaalle (ajo jää väliin; tukijalat lasketaan itse T:llä, ja keikan aika ja mitaliraja lasketaan saapumisesta ilman ajo-osuutta). Vanhat näppäimet Q/E, R/F, Z/X ja V/B toimivat yhä. Kosketusnäytöllä on kaksi virtuaalista ohjainta.</p>
+<p style="font-size:13px;opacity:.85"><b>Nosturi (LTM) kuin Liebherrin ohjaimilla:</b> T laskee tukijalat. <b>Vasen ohjain = WASD</b>: A/D kääntö vasemmalle/oikealle, W teleskooppi ulos, S sisään. <b>Oikea ohjain = nuolet</b>: ↓ (taakse) vinssi ylös eli nosto, ↑ (eteen) vinssi alas eli lasku, ← puomi ylös, → puomi alas. Nopeus kiihtyy pehmeästi, kun näppäintä pidetään pohjassa. G koukku kiinni/irti, K/L kuorman kääntö, H rakennuksen nopeutus. <b>J tai ⏭ Keikalle</b> siirtää nosturin suoraan keikan työmaalle (ajo jää väliin; tukijalat lasketaan itse T:llä, ja keikan aika ja mitaliraja lasketaan saapumisesta ilman ajo-osuutta). Vanhat näppäimet Q/E, R/F, Z/X ja V/B toimivat yhä. Kosketusnäytöllä on kaksi virtuaalista ohjainta.</p>
 <h3>1. Valitse ajoneuvo</h3><div id="cards"></div>
 <h3>2. Valitse pelitapa</h3><div id="modes"></div>
 <h3>3. Aika, sää, liikenne ja grafiikka</h3>
@@ -597,19 +597,19 @@ const CR={state:'drive',out:0,jack:0,slew:0,luff:0.02,tele:0,rope:4,hook:new THR
  util:0,radius:0,rnom:0,droop:0,cap:60,capN:60,dispT:0,defl:0,overT:0,tip:null,beepT:0,shake:0,maxU:0,ax:{slew:0,luff:0,tele:0,hoist:0}};
 // ---------- Liebherr-style master switches (joysticks) ----------
 // Left stick (WASD): X = slew (A left / D right), Y = telescope (W out / S in).
-// Right stick (arrows), the only layout (as on the owner's real machine): Y = main winch (forward/↑ = hoist UP, back/↓ = lower),
+// Right stick (arrows), the only layout (as on the owner's real machine): Y = main winch (forward/↑ = LOWER, back/↓ = hoist UP) — owner-confirmed 14.12.,
 //                       X = luff (left/← = boom UP, right/→ = boom DOWN)
 // Axis sign convention: slew + = left (CCW), luff + = up, tele + = out, hoist + = lift (rope shorter).
 const JOY={l:{x:0,y:0},r:{x:0,y:0}};
 const JLBL={L:{u:'Tele ulos',d:'Tele sisään',l:'Kääntö vas.',r:'Kääntö oik.'},
- V:{u:'Vinssi ylös',d:'Vinssi alas',l:'Puomi ylös',r:'Puomi alas'}};
-function hoistUpKey(){return '↑';}
+ V:{u:'Vinssi alas',d:'Vinssi ylös',l:'Puomi ylös',r:'Puomi alas'}};
+function hoistUpKey(){return '↓';}
 function craneInput(){const k=keys,t=touch,b=v=>v?1:0,cl=v=>Math.max(-1,Math.min(1,v));
  const shp=v=>v*(0.35+0.65*Math.abs(v)); // analog stick: fine control near centre
  const LX=cl(b(k.d)-b(k.a)+shp(JOY.l.x)),LY=cl(b(k.w)-b(k.s)+shp(JOY.l.y));
  const RX=cl(b(k.arrowright)-b(k.arrowleft)+shp(JOY.r.x)),RY=cl(b(k.arrowup)-b(k.arrowdown)+shp(JOY.r.y));
  return {slew:cl(-LX+b(k.q||t.cQ)-b(k.e||t.cE)),tele:cl(LY+b(k.x||t.cX)-b(k.z||t.cZ)),
-  luff:cl(-RX+b(k.r||t.cR)-b(k.f||t.cF)),hoist:cl(RY+b(k.b||t.cB)-b(k.v||t.cV)),K:k.k||t.cK,L:k.l||t.cL};}
+  luff:cl(-RX+b(k.r||t.cR)-b(k.f||t.cF)),hoist:cl(-RY+b(k.b||t.cB)-b(k.v||t.cV)),K:k.k||t.cK,L:k.l||t.cL};}
 // soft start / soft stop: command ramps towards the lever position
 function rampAx(dt,inp){const a=CR.ax;for(const n of ['slew','luff','tele','hoist']){const to=inp[n]||0,c=a[n],d=to-c;if(!d)continue;
   const away=c===0||Math.sign(d)===Math.sign(c);let nv=c+Math.sign(d)*Math.min(Math.abs(d),(away?1.25:3.2)*dt);
@@ -762,7 +762,7 @@ function joyDiagram(title,keysTxt,lb,px,py){const dot='<i style="left:'+(50+px*3
  return '<div class="jd"><div class="jt">'+title+' <span>'+keysTxt+'</span></div><div class="jc">'+dot+'</div>'+
   '<div class="jl">↑ '+lb.u+'<br>↓ '+lb.d+'<br>← '+lb.l+'<br>→ '+lb.r+'</div></div>';}
 function joyDiagrams(){const a=CR.ax;
- return '<div class="joyd">'+joyDiagram('VASEN','WASD',JLBL.L,-a.slew,a.tele)+joyDiagram('OIKEA','nuolet',JLBL.V,-a.luff,a.hoist)+'</div>';}
+ return '<div class="joyd">'+joyDiagram('VASEN','WASD',JLBL.L,-a.slew,a.tele)+joyDiagram('OIKEA','nuolet',JLBL.V,-a.luff,-a.hoist)+'</div>';}
 
 // ==== 65-jobs.js ====
 // ---------- Nosturikeikat: Kontti, Autokatos (Juhannussauna 12), Hakesiilo + Koulun laajennus (Tupoksen koulu) ----------
