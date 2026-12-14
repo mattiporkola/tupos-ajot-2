@@ -650,7 +650,7 @@ function beepA2B(){sfxTone(1150,1150,0.35,0.07,'square');}
 function craneUpdate(dt,inp){jobUpdate(dt);if(vk!=='ltm'||!model||!model.userData.slew)return;const ud=model.userData;
  const mv=(cur,to,rate)=>cur+Math.max(-rate*dt,Math.min(rate*dt,to-cur));
  fallUpdate(dt);
- if(CR.state==='deploying'){if(CR.out<1)CR.out=Math.min(1,CR.out+dt/2.2);else CR.jack=Math.min(1,CR.jack+dt/1.5);if(CR.jack>=1){CR.state='ready';say('Tukijalat alhaalla – nosturi käyttövalmis\n'+(SHOW_JOY?'Vasen ja oikea ohjain ruudun alareunassa':'Vasen ohjain WASD · oikea ohjain nuolet (ks. LICCON)')+'\nMomentinrajoitin EI pysäytä – älä ylitä 100 %!',4);ud.tip.getWorldPosition(_v1);CR.P.set(_v1.x,_v1.y-CR.rope-0.5,_v1.z);CR.V.set(0,0,0);}}
+ if(CR.state==='deploying'){if(CR.out<1)CR.out=Math.min(1,CR.out+dt/2.2);else CR.jack=Math.min(1,CR.jack+dt/1.5);if(CR.jack>=1){CR.state='ready';say('Tukijalat alhaalla – nosturi käyttövalmis\n'+(SHOW_JOY?'Vasen ja oikea ohjain ruudun alareunassa':'Vasen ohjain WASD · oikea ohjain nuolet (ks. LICCON)')+'\nMomentinrajoitin EI pysäytä – yli 100 % = ylikuorma, 115 % = kaatuu!',4);ud.tip.getWorldPosition(_v1);CR.P.set(_v1.x,_v1.y-CR.rope-0.5,_v1.z);CR.V.set(0,0,0);}}
  else if(CR.state==='stowing'){let s=wrapA(CR.slew%(Math.PI*2));CR.slew=mv(s,0,0.45);CR.luff=mv(CR.luff,0.02,0.2);CR.tele=mv(CR.tele,0,0.15);CR.rope=mv(CR.rope,3,3);
   if(Math.abs(CR.slew)<0.001&&Math.abs(CR.luff-0.02)<0.001&&CR.tele<0.001){if(CR.jack>0)CR.jack=Math.max(0,CR.jack-dt/1.5);else CR.out=Math.max(0,CR.out-dt/2.2);if(CR.out<=0){CR.state='drive';say('Valmis ajoon',1.2);if(JOB.active&&JOB.phase==='done'){endJob();JOB.nextT=setTimeout(newJob,800);say('Valmis ajoon – seuraava keikka tulossa (J = ⏭ suoraan keikalle)',2);}}}}
  else if(CR.state==='ready'){
@@ -716,7 +716,7 @@ function craneUpdate(dt,inp){jobUpdate(dt);if(vk!=='ltm'||!model||!model.userDat
  const want=CR.tip?CR.defl:u*(0.012+0.125*CR.tele*CR.tele);
  CR.defl+=(want-CR.defl)*Math.min(1,dt*2.5);
  if(CR.state==='ready'&&!CR.tip){if(ld&&!CR.landed)CR.maxU=Math.max(CR.maxU,CR.util);
-  if(CR.util>100){CR.overT+=dt;if(CR.overT>0.35)startTip();}else CR.overT=Math.max(0,CR.overT-dt);
+  if(CR.util>115){CR.overT+=dt;if(CR.overT>0.35)startTip();}else CR.overT=Math.max(0,CR.overT-dt);
   if(CR.util>=90){CR.beepT-=dt;if(CR.beepT<=0){sfxTone(CR.util>=100?1500:950,CR.util>=100?1500:950,0.08,0.05,'square');CR.beepT=CR.util>=100?0.16:0.55;}}}}
 // ---------- rollover ----------
 function startTip(){const ud=model.userData;ud.tip.getWorldPosition(_v1);ud.slew.getWorldPosition(_v2);let dx=_v1.x-_v2.x,dz=_v1.z-_v2.z;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;
@@ -758,7 +758,7 @@ function craneAim(x,z,tele){if(!model||!model.userData.slew)return null;const ud
  crPose(ud);ud.tip.getWorldPosition(_v1);return {r:Math.hypot(_v1.x-_v2.x,_v1.z-_v2.z),want,tipY:_v1.y,luffDeg:CR.luff*180/Math.PI};}
 function drawLiccon(dt){const el=document.getElementById('liccon');const show=craneActive()&&(running||!!CR.tip);el.style.display=show?'block':'none';if(!show)return;CR.dispT-=dt;if(CR.dispT>0)return;CR.dispT=0.1;
  const u=CR.util,col=u>=100?'#ff3b30':u>=90?'#ffcc00':'#38d36b';const ld=CR.load;const load=CR.tip?CR.tip.lm:(ld&&!CR.landed?ld.mass+(ld.rig||0.1):0)+HOOKT;const f1=v=>v.toFixed(1).replace('.',',');
- const st=CR.tip?'NOSTURI KAATUU!':CR.state!=='ready'?(CR.state==='deploying'?'TUKIJALAT ULOS…':'KULJETUSASENTO…'):u>=100?'YLIKUORMA! KAATUMISVAARA':u>=90?'VAROITUS ≥ 90 %':'OK · LMB-pysäytys POIS';
+ const st=CR.tip?'NOSTURI KAATUU!':CR.state!=='ready'?(CR.state==='deploying'?'TUKIJALAT ULOS…':'KULJETUSASENTO…'):u>=100?'YLIKUORMA! Kaatuu 115 %:ssa':u>=90?'VAROITUS ≥ 90 %':'OK · LMB-pysäytys POIS';
  el.innerHTML='<div class="h"><span>LICCON</span><span>LTM 1060-3.1</span></div>'+
  '<div class="r"><span>Säde nim.</span><span class="v">'+f1(CR.rnom)+' m</span></div>'+
  '<div class="r"><span>Säde tod.</span><span class="v">'+f1(CR.radius)+' m (+'+(CR.rnom>0.5?Math.max(0,(CR.radius/CR.rnom-1)*100).toFixed(1).replace('.',','):'0,0')+' %)</span></div>'+
@@ -1385,7 +1385,7 @@ function frame(now){const rdt=(now-last)/1000;const dt=Math.min(0.05,rdt);last=n
  updateLabels();updateLamps(dt);updatePrecip(dt,cam.position.x,cam.position.y,cam.position.z);
  {const rn=info.street||'';const re=$('road');if(rn&&!crane){re.style.display='block';re.textContent=rn;}else re.style.display='none';}
  const lm=$('lim');if(running&&info.lim&&!crane){lm.style.display='flex';lm.textContent=info.lim;}else lm.style.display='none';
- const wn=$('warn');if(running&&spec.over){wn.style.display='block';wn.textContent='Ylinopeus! Rajoitus '+info.lim+' km/h';}else if(crane&&(CR.util>=90||CR.tip)&&(running||CR.tip)){wn.style.display='block';const red=CR.util>=100||CR.tip;wn.style.background=red?'rgba(200,20,20,.9)':'rgba(240,190,0,.92)';wn.style.color=red?'#fff':'#111';wn.textContent=CR.tip?'NOSTURI KAATUU!':red?'YLIKUORMA '+CR.util.toFixed(0)+' % – nosturi kaatuu!':'Varoitus: käyttöaste '+CR.util.toFixed(0)+' %';}else wn.style.display='none';
+ const wn=$('warn');if(running&&spec.over){wn.style.display='block';wn.textContent='Ylinopeus! Rajoitus '+info.lim+' km/h';}else if(crane&&(CR.util>=90||CR.tip)&&(running||CR.tip)){wn.style.display='block';const red=CR.util>=100||CR.tip;wn.style.background=red?'rgba(200,20,20,.9)':'rgba(240,190,0,.92)';wn.style.color=red?'#fff':'#111';wn.textContent=CR.tip?'NOSTURI KAATUU!':red?'YLIKUORMA '+CR.util.toFixed(0)+' % – kaatuu 115 %:ssa!':'Varoitus: käyttöaste '+CR.util.toFixed(0)+' %';}else wn.style.display='none';
  if(wn.style.display==='block'&&spec.over&&running){wn.style.background='';wn.style.color='';}
  drawLiccon(dt);
  const showDrive=running&&!crane;['bl','br','bf','bb','bs'].forEach(id=>$(id).style.display=showDrive?'flex':'none');$('bt').style.display=running&&vk==='ltm'?'flex':'none';$('pzN').style.display=running&&mode==='pizza'?'':'none';$('jbF').style.display=running&&JOB.active&&JOB.phase==='build'?'':'none';$('jbT').style.display=jobTeleportShown()?'':'none';$('jbD').style.display=jobDeclineShown()?'':'none';$('ch').style.display=JOB.active&&JOB.kind==='katos'?'':'none';$('bt').textContent=crane?'TUET YLÖS':'TUET';{const cr=running&&crane&&CR.state==='ready',js=cr&&SHOW_JOY,short=innerHeight<=520;$('cpad').style.display=cr?'grid':'none';
