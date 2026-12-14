@@ -86,7 +86,7 @@ käynnistys vaatii nettiyhteyden. Toimii tietokoneella ja puhelimessa (kosketuso
      kasvaa noin 1–3 % ja käyttöaste nousee kuorman irrotessa maasta. LICCON näyttää nimellisen ja todellisen
      säteen sekä taipuman.
    - **Ylikuorma**: varoitus 90 %:ssa (keltainen) ja 100 %:ssa (punainen, merkkiääni). Momentinrajoitin ei
-     pysäytä nostoa. Jos käyttöaste ylittää 100 %, nosturi kaatuu kuorman puolelle (pölyä, tärinää ja ääntä),
+     pysäytä nostoa. Yli 100 % on ylikuormaa (punainen hälytys). Jos käyttöaste ylittää 115 %, nosturi kaatuu kuorman puolelle (pölyä, tärinää ja ääntä),
      ruudulle tulee "Nosturi kaatui!" ja peli alkaa alusta: pisteet ja keikat nollataan.
    - Kuorma ja koukkupää heiluvat köyden varassa (heilurimalli). Kääntö ja puomin liike saavat kuorman heilumaan.
 10. **Muu liikenne** voidaan valita valikosta: päällä (normaali), päällä (vähän) tai pois. Kun liikenne on pois,
