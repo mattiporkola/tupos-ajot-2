@@ -971,8 +971,8 @@ function jobTeleport(){if(!running||vk!=='ltm'||CR.tip)return false;
  trafficClearAt(p.x,p.y,30);
  JOB.tele=true;JOB.T=JOBBASE[JOB.kind];JOB.t0=performance.now();jobArrive(true);return true;}
 // ---------- 📞 decline the job (O / Backspace / touch): dispatcher gives the next, different job type ----------
-function jobDeclineShown(){return running&&vk==='ltm'&&mode==='nosturi'&&!CR.tip&&JOB.active&&JOB.phase!=='done'&&(CR.state==='drive'||CR.state==='ready');}
-function jobDecline(){if(!running||vk!=='ltm'||CR.tip||mode!=='nosturi')return false;
+function jobDeclineShown(){return running&&vk==='ltm'&&mode==='nosturi'&&!CR.tip&&JOB.active&&JOB.phase!=='done'&&CR.state==='drive';}
+function jobDecline(){if(!running||vk!=='ltm'||CR.tip||mode!=='nosturi')return false;if(CR.state!=='drive'){say('Nostotyö on aloitettu – nosta tukijalat (T), jos haluat soittaa ajojärjestelijälle',2.4);return false;}
  if(!JOB.active||JOB.phase==='done'){say(JOB.active?'Keikka on jo valmis – nosta tukijalat (T) ja paina J':'Ei keikkaa, josta kieltäytyä',2);return false;}
  if(CR.load){say('📞 Irrota ensin kuorma koukusta (laske alas ja G) – sitten voit soittaa ajojärjestelijälle',2.8);return false;}
  if(CR.state==='deploying'||CR.state==='stowing'){say('Odota, tukijalat liikkuvat…',1.5);return false;}
