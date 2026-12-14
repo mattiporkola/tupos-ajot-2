@@ -712,7 +712,8 @@ function craneUpdate(dt,inp){jobUpdate(dt);if(vk!=='ltm'||!model||!model.userDat
  if(CR.tip)return;
  CR.capN=capAt(CR.rnom,boomLen());CR.cap=capAt(CR.radius,boomLen());const load=(ld&&!CR.landed?ld.mass+(ld.rig||0.1):0)+HOOKT;CR.util=load/CR.cap*100;
  // boom deflection: tip droops with load moment / allowed moment, more with a long telescope (radius +~1 % … +3 % at 100 %)
- const u=Math.min(1.6,CR.util/100),Lb=boomLen();const want=CR.tip?CR.defl:Math.min(u*(0.008+0.014*CR.tele),u*(0.010+0.024*CR.tele)*CR.rnom/(Lb*Math.sin(Math.max(0.05,CR.luff))*0.62+1.2));
+ const u=Math.min(1.6,CR.util/100),Lb=boomLen();// owner (operator) spec: full telescope with load ≈ 2 m tip droop; short boom only a few tens of cm
+ const want=CR.tip?CR.defl:u*(0.012+0.125*CR.tele*CR.tele);
  CR.defl+=(want-CR.defl)*Math.min(1,dt*2.5);
  if(CR.state==='ready'&&!CR.tip){if(ld&&!CR.landed)CR.maxU=Math.max(CR.maxU,CR.util);
   if(CR.util>100){CR.overT+=dt;if(CR.overT>0.35)startTip();}else CR.overT=Math.max(0,CR.overT-dt);
