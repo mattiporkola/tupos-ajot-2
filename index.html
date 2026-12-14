@@ -866,9 +866,12 @@ function makeWorker(i){const g=new THREE.Group();const vest=stdM([0xff7a00,0xf5e
 // ---------- site search ----------
 function rectFree(x,z,yaw,hx,hz,m){const c=Math.cos(yaw),s=Math.sin(yaw);let g0=1e9,g1=-1e9;
  for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const lx=i/2*(hx+m),lz=j/2*(hz+m);const px=x+lx*c-lz*s,pz=z+lx*s+lz*c;if(hitBuilding(px,pz)||inWater(px,pz)||nearestRoad(px,pz).d<0.2)return false;const g=groundH(px,pz);g0=Math.min(g0,g);g1=Math.max(g1,g);}return g1-g0<0.9;}
-function findSpot(px,pz,S,hx,hz,yaws,rmin,rmax,avoid){for(let rr=0;rr<=42;rr+=1.5){const n=rr?Math.max(8,Math.round(rr*1.2)):1;
+function findSpot(px,pz,S,hx,hz,yaws,rmin,rmax,avoid,mg){if(mg==null)mg=0.6;for(let rr=0;rr<=42;rr+=1.5){const n=rr?Math.max(8,Math.round(rr*1.2)):1;
  for(let k=0;k<n;k++){const a=k/n*Math.PI*2;const x=px+Math.cos(a)*rr,z=pz+Math.sin(a)*rr;const dS=Math.hypot(x-S.x,z-S.y);if(dS<rmin||dS>rmax)continue;
-  if(avoid&&avoid.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+Math.max(hx,hz)))continue;for(const yaw of yaws)if(rectFree(x,z,yaw,hx,hz,0.6))return {x,z,yaw};}}return null;}
+  if(avoid&&avoid.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+Math.max(hx,hz)))continue;for(const yaw of yaws)if(rectFree(x,z,yaw,hx,hz,0.6)&&(mg<=0.6||bldClear(x,z,yaw,hx+mg,hz+mg)))return {x,z,yaw};}}return null;}
+// dense check (~0.7 m grid) that no building is inside the rectangle grown by the wanted gap
+function bldClear(x,z,yaw,hx,hz){const c=Math.cos(yaw),s=Math.sin(yaw),nx=Math.ceil(hx/0.7),nz=Math.ceil(hz/0.7);
+ for(let i=-nx;i<=nx;i++)for(let j=-nz;j<=nz;j++){const lx=i/nx*hx,lz=j/nz*hz;if(hitBuilding(x+lx*c-lz*s,z+lx*s+lz*c))return false;}return true;}
 let _school=null;
 function schoolInfo(){if(_school)return _school;const p=(MAP.pois||[]).find(q=>q[0]==='Tupoksen koulu'&&q[4]>=0)||(MAP.pois||[]).find(q=>q[1]==='school'&&q[4]>=0);if(!p)return null;
  const sb=bInfo[p[4]];if(!sb)return null;const area=q=>{let a=0;for(let i=0,j=q.length-1;i<q.length;j=i++)a+=(q[j][0]+q[i][0])*(q[j][1]-q[i][1]);return Math.abs(a/2);};
@@ -891,8 +894,10 @@ function setupKontti(){const allowed=t=>!!MOTOR[t]&&t!=='track';const src=nodeNe
   placeMk(rectMarker(CONT.L+1.2,CONT.W+1.2,'Laske kontti tähän'),dr[0],dr[1],h);clearTrees(dr[0],dr[1],6);clearTrees(pk[0],pk[1],5);
   jobTail('kontti',{x:s[0],y:s[1],h},e[3].n||'työmaa','Nosta 5 t kontti merkitylle paikalle');return true;}
  return false;}
-function setupKatos(){const hb=bInfo[HOMEB];if(!hb)return false;const rp=closestRoadPoint(hb.cx,hb.cz,motorRoad);if(!rp)return false;const S={x:rp.x,y:rp.y,h:rp.h};
- const F=findSpot(hb.cx,hb.cz,S,4.2,3.2,[rp.h,rp.h+Math.PI/2],7,19,[]);if(!F)return false;
+// carport site: the open lot just beyond the far end of the Juhannussauna turning loop (user-marked spot)
+const KATOS_P={x:42,z:13};
+function setupKatos(){const hb={cx:KATOS_P.x,cz:KATOS_P.z};const rp=closestRoadPoint(hb.cx,hb.cz,motorRoad);if(!rp)return false;const S={x:rp.x,y:rp.y,h:rp.h};
+ const F=findSpot(hb.cx,hb.cz,S,4.2,3.2,[rp.h,rp.h+Math.PI/2],6,19,[]);if(!F)return false;
  const A=findSpot(S.x,S.y,S,4.6,3.6,[F.yaw+Math.PI/2,F.yaw],8,20,[{x:F.x,z:F.z,r:5.5}]);if(!A)return false;
  const g0=groundH(F.x,F.z),slabTop=g0+0.2,frameTop=slabTop+2.7;const conc=stdM(0xa9a59c,{roughness:0.95});
  const slab=new THREE.Group();mkBox(slab,7.8,0.6,5.8,0,-0.1,0,conc);slab.position.set(F.x,g0,F.z);slab.rotation.y=-F.yaw;jobAdd(slab);
@@ -922,7 +927,8 @@ function setupSiilo(){const si=schoolInfo();if(!si)return false;const hc=si.hc;c
  clearTrees(B.x,B.z,6);clearTrees(Pk.x,Pk.z,5);
  jobTail('siilo',S,'Tupoksen koulu, lämpökeskus','Nosta 4 t hakesiilo koulun lämpökeskuksen perustukselle. Korkea kuorma heiluu – nosta rauhallisesti!');return true;}
 function setupLaajennus(){const si=schoolInfo();if(!si)return false;const sb=si.sb;const rp=closestRoadPoint(sb.cx,sb.cz,motorRoad);if(!rp)return false;const S={x:rp.x,y:rp.y,h:rp.h};
- const dx=sb.cx-S.x,dz=sb.cz-S.y,dl=Math.hypot(dx,dz)||1;const F=findSpot(S.x+dx/dl*12,S.y+dz/dl*12,S,4.4,3.5,[rp.h,rp.h+Math.PI/2],8,19,[]);if(!F)return false;
+ const dx=sb.cx-S.x,dz=sb.cz-S.y,dl=Math.hypot(dx,dz)||1;// keep a clear gap (~4 m) to the neighbouring buildings; fall back to a tighter gap only if nothing fits
+ let F=null;for(const mg of [4.5,3.5,2.5,0.6]){F=findSpot(S.x+dx/dl*12,S.y+dz/dl*12,S,4.4,3.5,[rp.h,rp.h+Math.PI/2],8,19,[],mg);if(F)break;}if(!F)return false;
  let T=null;for(const sg of [1,-1]){for(const dd of [13,16,10]){const tx=S.x+Math.cos(rp.h)*sg*dd,tz=S.y+Math.sin(rp.h)*sg*dd;if(nearestRoad(tx,tz,motorRoad).d<0.5&&Math.hypot(tx-F.x,tz-F.z)>7){T={x:tx,z:tz,yaw:rp.h+(sg<0?Math.PI:0)};break;}}if(T)break;}
  if(!T)return false;
  {const nx=-Math.sin(T.yaw),nz=Math.cos(T.yaw);const side=Math.sign((F.x-T.x)*nx+(F.z-T.z)*nz)||1;const w=(rp.r&&rp.r.w)||6;const off=Math.max(0,w/2-1.4);T.x-=nx*side*off;T.z-=nz*side*off;}
@@ -1448,7 +1454,7 @@ function drawMini(){if(!mini)buildMini();const S=Math.min(160,innerWidth*0.32)*D
  const c=mp(car.x,car.y);ctx.translate(c[0],c[1]);ctx.rotate(car.h);ctx.fillStyle='#f33';ctx.beginPath();ctx.moveTo(6*DPR,0);ctx.lineTo(-4*DPR,-4*DPR);ctx.lineTo(-4*DPR,4*DPR);ctx.fill();ctx.restore();
  ctx.strokeStyle='#ffd400';ctx.lineWidth=1.5;ctx.strokeRect(x0,y0,S,S);ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(x0,y0+S-13*DPR,S,13*DPR);ctx.fillStyle='#fff';ctx.font=(10*DPR)+'px Arial';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(MININ[miniLvl]+' (M)',x0+4*DPR,y0+S-6.5*DPR);}
 // ---------- debug / test hooks ----------
-window.TA={get car(){return car;},CR,JOY,craneInput,JOB,TR,LOADS,SUPS,craneAim,jobFast,schoolInfo,get mode(){return mode;},ENV,CFG,PLOW,startGame,craneToggle,craneHook,newJob,jobTeleport,jobParkSpot,jobDecline,colliderAudit,applyEnv,get camInit(){return camInit;},keys,touch,set cam(v){camMode=v;},get score(){return score;},groundH,
+window.TA={get car(){return car;},CR,JOY,craneInput,JOB,TR,LOADS,SUPS,craneAim,jobFast,schoolInfo,get mode(){return mode;},ENV,CFG,PLOW,startGame,craneToggle,craneHook,newJob,jobTeleport,jobParkSpot,jobDecline,colliderAudit,applyEnv,get camInit(){return camInit;},keys,touch,set cam(v){camMode=v;},get score(){return score;},groundH,rectFree,nearestRoad,hitBuilding,
  get fps(){return fpsE;},get model(){return model;},pois:MAP.pois,set zoom(v){zoom=v;},sim(sec){const n=Math.round(sec/0.033);for(let i=0;i<n;i++){if(model){const lift=craneActive()?0.25*CR.jack:0;model.position.set(car.x,groundH(car.x,car.y)+lift,car.y);model.rotation.set(0,-car.h,0);model.updateMatrixWorld(true);}const inf=step(0.033);if(mode==='pizza'&&running)pizzaUpdate(0.033,inf);updateTraffic(0.033);}return {x:car.x,y:car.y,v:car.v};},
  setPos(x,y,h){car.x=x;car.y=y;if(h!==undefined){car.h=h;car.th=h;}car.v=0;camInit=false;},
  get rinfo(){return Object.assign({},renderer.info.render,{tex:renderer.info.memory.textures,geo:renderer.info.memory.geometries,terrain:terrain.mesh.geometry.attributes.position.count,trees:treeM.full,lamps:lamps.length,labels:nameLabels.length});},PZ,PZADDR,get PZPICK(){return PZPICK;},pizzaNext,set miniLvl(v){miniLvl=v;},
