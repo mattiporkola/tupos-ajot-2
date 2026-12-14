@@ -688,7 +688,7 @@ function craneUpdate(dt,inp){jobUpdate(dt);if(vk!=='ltm'||!model||!model.userDat
   if(d>L+0.03&&!CR.tip||CR.P.y-ld.h/2>supportAt(CR.P.x,CR.P.z,ld)+0.05){CR.landed=false;}else CR.rope=Math.max(1.2,Math.min(CR.rope,d-(L-CR.rope)+0.3));}
  if(!(ld&&CR.landed)){const prev=_v3.copy(CR.P);const damp=ld?ld.damp:0.6;
   CR.V.y-=9.81*dt;if(ld&&ld.wind){const t=performance.now()/1000;CR.V.x+=ld.wind*(Math.sin(t*0.31)+0.6*Math.sin(t*1.13+1))*dt;CR.V.z+=ld.wind*(Math.cos(t*0.23)+0.5*Math.sin(t*0.9))*dt;}
-  CR.V.multiplyScalar(Math.max(0,1-damp*dt));CR.P.addScaledVector(CR.V,dt);
+  CR.V.multiplyScalar(Math.max(0,1-damp*dt));const hv0=Math.hypot(CR.V.x,CR.V.z);let contact=false;CR.P.addScaledVector(CR.V,dt);
   _v4.subVectors(CR.P,_v1);const len=_v4.length();if(len>L)CR.P.copy(_v1).addScaledVector(_v4,L/len);
   // guide close to a marked slot ("snap when close and aligned")
   const sl=ld?jobSlotFor(ld):null;let guided=false;
@@ -698,9 +698,11 @@ function craneUpdate(dt,inp){jobUpdate(dt);if(vk!=='ltm'||!model||!model.userDat
    const busy=Math.abs(CR.ax.slew)>0.04||Math.abs(CR.ax.luff)>0.04||Math.abs(CR.ax.tele)>0.04,hv=Math.hypot(CR.V.x,CR.V.z);
    if(!busy&&dh<1.3&&ye<0.4&&above<2.0&&above>-0.3&&hv<1.5){guided=true;const k=Math.min(1,dt*2.2);CR.P.x+=(sl.x-CR.P.x)*k;CR.P.z+=(sl.z-CR.P.z)*k;if(ld.sym){let e=wrapA(sl.yaw-ld.yaw);while(e>ld.sym/2)e-=ld.sym;while(e<-ld.sym/2)e+=ld.sym;ld.yaw+=e*k;}}}
   const sup=supportAt(CR.P.x,CR.P.z,ld);
-  if(CR.P.y-bot<sup){CR.P.y=sup+bot;if(ld){CR.landed=true;if(sl&&guided&&Math.hypot(sl.x-CR.P.x,sl.z-CR.P.z)<0.7&&yawErr(ld.yaw,sl.yaw,ld.sym)<0.2&&Math.abs(sup-sl.top)<0.25){CR.P.x=sl.x;CR.P.z=sl.z;if(ld.sym)ld.yaw=sl.yaw;}}
+  if(CR.P.y-bot<sup){contact=true;CR.P.y=sup+bot;if(ld){CR.landed=true;if(sl&&guided&&Math.hypot(sl.x-CR.P.x,sl.z-CR.P.z)<0.7&&yawErr(ld.yaw,sl.yaw,ld.sym)<0.2&&Math.abs(sup-sl.top)<0.25){CR.P.x=sl.x;CR.P.z=sl.z;if(ld.sym)ld.yaw=sl.yaw;}}
    else{CR.V.x*=0.8;CR.V.z*=0.8;_v4.subVectors(CR.P,_v1);const l2=_v4.length();if(l2<L-0.3)CR.rope=Math.max(1.2,l2-0.5+0.3);}}
-  if(CR.landed&&ld)CR.V.set(0,0,0);else CR.V.subVectors(CR.P,prev).divideScalar(dt);}
+  if(CR.landed&&ld)CR.V.set(0,0,0);else{CR.V.subVectors(CR.P,prev).divideScalar(dt);
+   // contact/guide corrections are position fixes, not impulses: never let them inject a kick into the pendulum
+   if(contact||guided){CR.V.y=Math.min(0,CR.V.y);const hv=Math.hypot(CR.V.x,CR.V.z),lim=contact?hv0*0.5:hv0+0.3;if(hv>lim&&hv>0){CR.V.x*=lim/hv;CR.V.z*=lim/hv;}}}}
  if(ld){ld.mesh.position.copy(CR.P);ld.mesh.rotation.y=-ld.yaw;}
  _v4.subVectors(CR.P,_v1);const pl=_v4.length()||1;CR.hook.copy(_v1).addScaledVector(_v4,Math.min(CR.rope,pl)/pl);
  craneObj.hook.position.copy(CR.hook);craneObj.hook.rotation.y=-(ld?ld.yaw:0);const rd=_v3.copy(CR.hook).sub(_v1);const rl=rd.length();craneObj.rope.position.copy(_v1);craneObj.rope.scale.set(1,Math.max(0.01,rl),1);if(rl>0.01)craneObj.rope.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),rd.normalize());
