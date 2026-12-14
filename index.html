@@ -627,7 +627,7 @@ function boomLen(){return 10.4+CR.tele*37.6;}
 // simplified load chart (t) by radius r and boom length L (full counterweight, outriggers 6.6 x 9.3 m)
 function capAt(r,L){return Math.max(0.6,Math.min(60,205/(Math.max(2.5,r)+0.4))*(1-0.42*(L-10.4)/37.6));}
 function craneActive(){return vk==='ltm'&&CR.state!=='drive';}
-function craneReset(){if(CR.load)CR.load.att=false;Object.assign(CR,{state:'drive',out:0,jack:0,slew:0,luff:0.02,tele:0,rope:4,load:null,landed:true,util:0,defl:0,overT:0,tip:null,shake:0,maxU:0,ax:{slew:0,luff:0,tele:0,hoist:0}});JOY.l.x=JOY.l.y=JOY.r.x=JOY.r.y=0;craneObj.rope.visible=craneObj.hook.visible=craneObj.slings.visible=false;}
+function craneReset(){if(CR.load)CR.load.att=false;Object.assign(CR,{state:'drive',out:0,jack:0,slew:0,luff:0.02,tele:0,rope:4,load:null,landed:true,util:0,defl:0,overT:0,tip:null,shake:0,maxU:0,ax:{slew:0,luff:0,tele:0,hoist:0},a2b:false,a2bWarn:false});JOY.l.x=JOY.l.y=JOY.r.x=JOY.r.y=0;craneObj.rope.visible=craneObj.hook.visible=craneObj.slings.visible=false;}
 function craneToggle(){if(vk!=='ltm'||!running||CR.tip)return;
  if(CR.state==='drive'){if(Math.abs(car.v)>0.4){say('Pysäytä nosturi ennen tukijalkoja',1.5);return;}CR.state='deploying';car.v=0;say('Tukijalat ulos…',1.5);}
  else if(CR.state==='ready'){if(CR.load){say('Laske kuorma maahan ja irrota koukku ensin',2);return;}CR.state='stowing';say('Nosturi kuljetusasentoon…',1.8);}}
@@ -646,6 +646,7 @@ const wrapA=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;retur
 const yawErr=(a,b,sym)=>{if(!sym)return 0;let d=((a-b)%sym+sym)%sym;return Math.min(d,sym-d);};
 function crPose(ud){ud.slew.rotation.y=CR.slew;ud.luff.rotation.z=CR.luff;const n=ud.secs.length;ud.secs.forEach(s=>{s.position.x=CR.tele*9.4;s.rotation.z=-CR.defl/n;});
  const ax=0.9,ay=0.25,c=Math.cos(CR.luff),s=Math.sin(CR.luff);const bx=-1.1+3.4*c+0.45*s,by=1.45+3.4*s-0.45*c;const dx=bx-ax,dy=by-ay,l=Math.hypot(dx,dy);ud.lcyl.position.set((ax+bx)/2,(ay+by)/2,0);ud.lcyl.scale.set(1,l,1);ud.lcyl.rotation.z=Math.atan2(dy,dx)-Math.PI/2;}
+function beepA2B(){sfxTone(1150,1150,0.35,0.07,'square');}
 function craneUpdate(dt,inp){jobUpdate(dt);if(vk!=='ltm'||!model||!model.userData.slew)return;const ud=model.userData;
  const mv=(cur,to,rate)=>cur+Math.max(-rate*dt,Math.min(rate*dt,to-cur));
  fallUpdate(dt);
@@ -654,10 +655,19 @@ function craneUpdate(dt,inp){jobUpdate(dt);if(vk!=='ltm'||!model||!model.userDat
   if(Math.abs(CR.slew)<0.001&&Math.abs(CR.luff-0.02)<0.001&&CR.tele<0.001){if(CR.jack>0)CR.jack=Math.max(0,CR.jack-dt/1.5);else CR.out=Math.max(0,CR.out-dt/2.2);if(CR.out<=0){CR.state='drive';say('Valmis ajoon',1.2);if(JOB.active&&JOB.phase==='done'){endJob();JOB.nextT=setTimeout(newJob,800);say('Valmis ajoon – seuraava keikka tulossa (J = ⏭ suoraan keikalle)',2);}}}}
  else if(CR.state==='ready'){
   rampAx(dt,inp);const a=CR.ax;
+  // hoist limit switch (A2B): when the hook block reaches the upper limit, hoist-up, telescope-out and luff-down are locked
+  const A2B=1.6,A2BWARN=2.6;
+  if(CR.a2b){if(a.hoist>0)a.hoist=0;if(a.tele>0)a.tele=0;if(a.luff<0)a.luff=0;}
+  const tele0=CR.tele;
   CR.slew+=a.slew*0.28*dt;CR.luff+=a.luff*0.13*dt;CR.tele+=a.tele*0.08*dt;CR.rope-=a.hoist*2.2*dt;
   // end stops: clamp and kill the commanded speed into the stop
   if(CR.luff>1.36||CR.luff<0.02){CR.luff=Math.max(0.02,Math.min(1.36,CR.luff));a.luff=0;}
   if(CR.tele>1||CR.tele<0){CR.tele=Math.max(0,Math.min(1,CR.tele));a.tele=0;}
+  // winch drum does not pay out by itself: telescoping out pulls the hook up (2 parts of line), telescoping in lets it down
+  CR.rope-=(CR.tele-tele0)*37.6/2;
+  if(CR.rope<=A2B){CR.rope=Math.max(CR.rope,1.2);if(!CR.a2b){CR.a2b=true;beepA2B();say('⚠ KOUKKU YLÄRAJALLA – liikkeet lukittu\nLaske koukkua (vinssi alas) tai aja teleskooppia sisään',3);}}
+  else if(CR.a2b&&CR.rope>A2B+0.25){CR.a2b=false;say('Yläraja vapautui',1.2);}
+  if(!CR.a2b&&CR.rope<A2BWARN&&!CR.a2bWarn){CR.a2bWarn=true;say('Koukku lähestyy ylärajaa',1.4);}else if(CR.rope>A2BWARN+0.4)CR.a2bWarn=false;
   if(CR.rope<1.2){CR.rope=1.2;if(a.hoist>0)a.hoist=0;}
   if(CR.load&&!CR.landed&&CR.load.sym){if(inp.K)CR.load.yaw+=0.35*dt;if(inp.L)CR.load.yaw-=0.35*dt;}}
  else if(CR.state==='tipping')tipUpdate(dt);
@@ -755,7 +765,7 @@ function drawLiccon(dt){const el=document.getElementById('liccon');const show=cr
  '<div class="r"><span>Sallittu</span><span class="v">'+f1(CR.cap)+' t</span></div>'+
  '<div class="bar"><i style="width:'+Math.min(100,u).toFixed(0)+'%;background:'+col+'"></i><b style="position:absolute;left:90%;top:-2px;bottom:-2px;width:2px;background:#ffcc00"></b></div><div class="r"><span>Käyttöaste</span><span class="v" style="color:'+col+'">'+u.toFixed(0)+' %</span></div>'+
  '<div class="r"><span>Tukijalat</span><span class="v">'+(CR.jack>=1?'6,6 × 9,3 m':Math.round(CR.out*100)+' %')+'</span></div>'+
- '<div class="r"><span>Koukku</span><span class="v">'+(ld?(CR.landed?'kiinni, alhaalla':'KUORMA ILMASSA'):'vapaa')+' · '+f1(CR.rope)+' m</span></div>'+
+ '<div class="r"><span>Koukku</span><span class="v">'+(ld?(CR.landed?'kiinni, alhaalla':'KUORMA ILMASSA'):'vapaa')+' · '+f1(CR.rope)+' m</span></div>'+(CR.a2b?'<div class="st" style="color:#ff3b30">⚠ YLÄRAJA – nosto, teleskooppi ulos ja puomi alas lukittu</div>':'')+
  '<div class="st" style="color:'+col+'">'+st+'</div>'+joyDiagrams();}
 // two master-switch diagrams with live lever position (dot)
 function joyDiagram(title,keysTxt,lb,px,py){const dot='<i style="left:'+(50+px*34).toFixed(0)+'%;top:'+(50-py*34).toFixed(0)+'%"></i>';
