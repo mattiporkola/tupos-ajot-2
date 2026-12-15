@@ -136,6 +136,11 @@ Grafiikan voi valita valikosta: **kevyt** puhelimille tai **normaali**.
   maanvaihto: kaivinkone kaivaa öljyisen maan kuorma-autoon, toinen kuorma-auto tuo uutta maata ja kaivinkone levittää sen.
   Noin joka kahdeksannella keikalla ajon aikana tulee AdBlue-vika (tehonrajoitus 50 %, merkkivalo LICCONissa), jonka
   asentaja korjaa vaihtamalla ureasuuttimen. Keikan aika pysähtyy huollon ajaksi. H nopeuttaa.
+- Korjaus 15.12. klo 20.10 (huoltovikojen jumitus): huoltoajoneuvot (Sprinter, kaivinkone, kuorma-autot) ajavat tieverkkoa
+  vain nosturin lähelle asti ja kiertävät sitten nosturin (runko, tukijalat ja ylävaunun takaosa) omalle paikalleen – ne eivät
+  enää jää ikuisesti odottamaan nosturin takana. Varmistukset: jumissa 2,5 s → uusi reitti nosturin ympäri, sen jälkeen auto
+  pysäköi paikalleen; liian hidas ajo → auto siirtyy suoraan paikalleen; kävely ja koko huolto aikarajoitettu (huolto päättyy
+  aina ja ajo palautuu). Debug: `TA.SV.wd` (uudelleenreititykset/siirrot), testiskripti `test/svtest.js`.
 - Testitilassa (`?auto=1`) peli ei kirjoita mitään yhteiseen pistetauluun.
 
 ## Uutta 15.12.2026 (erä 3): megakeikka LR 1200 + reaktori
