@@ -2112,8 +2112,9 @@ function newTarget(){if(mode==='pizza')return;if(mode==='vapaa'||mode==='nosturi
 const keys={};
 function cycleCam(){const n=(typeof craneActive==='function'&&craneActive())?5:4;camMode=(camMode+1)%n;say('Kamera: '+CAMN[camMode],1);}
 const CAMN=['Takaa','Kaukaa','Ohjaamo','Ylhäältä','Puominpää (alas)'];
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!keys[k]){if(k==='c')cycleCam();if(k==='m')cycleMini();if(k==='n'&&running&&mode==='pizza')pizzaNext();else if(k==='n'&&running&&mode==='nosturi')radioToggle();if(k==='t')craneToggle();if(k==='g')craneHook();if(k==='h')jobFast();if(k==='u')veneMats();if(k==='j')jobTeleport();if(k==='o'||k==='backspace')jobDecline();}keys[k]=1;if(e.key==='+')zoom=Math.min(10,zoom*1.2);if(e.key==='-')zoom=Math.max(0.8,zoom/1.2);if(e.key.startsWith('Arrow')||e.key===' '||e.key==='Backspace')e.preventDefault();});
-addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0;});
+const inField=e=>{const t=e.target;return !!t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable);};
+addEventListener('keydown',e=>{if(inField(e))return;const k=e.key.toLowerCase();if(!keys[k]){if(k==='c')cycleCam();if(k==='m')cycleMini();if(k==='n'&&running&&mode==='pizza')pizzaNext();else if(k==='n'&&running&&mode==='nosturi')radioToggle();if(k==='t')craneToggle();if(k==='g')craneHook();if(k==='h')jobFast();if(k==='u')veneMats();if(k==='j')jobTeleport();if(k==='o'||k==='backspace')jobDecline();}keys[k]=1;if(e.key==='+')zoom=Math.min(10,zoom*1.2);if(e.key==='-')zoom=Math.max(0.8,zoom/1.2);if(e.key.startsWith('Arrow')||e.key===' '||e.key==='Backspace')e.preventDefault();});
+addEventListener('keyup',e=>{if(inField(e))return;keys[e.key.toLowerCase()]=0;});
 const touch={};function bind(id,k){const el=document.getElementById(id);const on=e=>{e.preventDefault();touch[k]=1;initSnd();},off=e=>{e.preventDefault();touch[k]=0;};['touchstart','mousedown'].forEach(ev=>el.addEventListener(ev,on));['touchend','touchcancel','mouseup','mouseleave'].forEach(ev=>el.addEventListener(ev,off));}
 bind('bl','l');bind('br','r');bind('bf','f');bind('bb','b');bind('bs','s');
 [['ck','K'],['cl','L']].forEach(([id,k])=>bind(id,'c'+k));
