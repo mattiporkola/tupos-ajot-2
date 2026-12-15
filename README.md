@@ -146,6 +146,7 @@ Grafiikan voi valita valikosta: **kevyt** puhelimille tai **normaali**.
 - Vaihe 2 – LR 1200 nostaa 60 m ristikkopuomin pystyyn (animaatio, H nopeuttaa) ja pelaaja ohjaa LR 1200:aa samoilla ohjaimilla (ei teleskooppia). LICCON: n. 81 t @ 16 m. 76 t reaktori tulee moniakselisella erikoiskuljetuksella ja lasketaan betoniperustukselle.
 - Vaihe 3 – purku: LR laskee puomin, LTM 1095 lastaa osat takaisin rekkoihin (ylin vastapaino ensin), rekat lähtevät täysinä.
 - Debug: `TA.reaktoriPhase(n)` (1 = alku, 2 = puomi nousee / LR-ohjaus, 3 = reaktori paikallaan → purku, 4 = purku alkaa), `TA.lr` (tila), `TA.rkAuto(k)` (siirtää k seuraavaa osaa paikalleen).
+- Korjaus 15.12. klo 15.45: LR 1200 kootaan tiukassa 19 vaiheen järjestyksessä: telat (vasen, oikea) → keskiballasti 2 × 10 t → vuorotellen puomin osa ja vastapainolevy (juuri, paino 1, ristikko 12, paino 2, …, pää, paino 7) → koukkupylpyrä. Puomin juuri tapitetaan ylävaunuun ja jokainen osa lasketaan edellisen eteen. Rekat tuovat osat tarvejärjestyksessä (paino- ja puomirekka vuorotellen) ja pysäköivät kaikki A-paikoille. LTM 1095 nostaa paikalta A kaiken paitsi puomin pään ja koukkupylpyrän (paikka B). Väärää osaa ei voi kiinnittää (merkinantaja kieltää); purku tehdään tarkalleen käänteisessä järjestyksessä. HUD näyttää etenemislistan (✔ / ▶).
 
 ## Ohjaus
 
