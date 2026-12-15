@@ -141,6 +141,13 @@ Grafiikan voi valita valikosta: **kevyt** puhelimille tai **normaali**.
   enää jää ikuisesti odottamaan nosturin takana. Varmistukset: jumissa 2,5 s → uusi reitti nosturin ympäri, sen jälkeen auto
   pysäköi paikalleen; liian hidas ajo → auto siirtyy suoraan paikalleen; kävely ja koko huolto aikarajoitettu (huolto päättyy
   aina ja ajo palautuu). Debug: `TA.SV.wd` (uudelleenreititykset/siirrot), testiskripti `test/svtest.js`.
+- Muutos 15.12. klo 20.30 (realismi letkurikossa): letkun vaihdon ja öljyn lisäyksen jälkeen asentaja pyytää siirtämään
+  nosturin pois öljyn päältä (noin oman pituutensa: LTM 1060 ~13 m, LTM 1095 ~16 m). Maahan tulee keltainen kohderuutu ja ajo
+  sallitaan max 5 km/h. Jos nosturia ei siirretä 25 s:ssa tai painetaan H, se siirtyy itse hitaasti. Ensisijaisesti eteenpäin
+  tietä pitkin, sitten peruuttaen, sivulle (rapuohjaus) tai muuhun vapaaseen kohtaan – ei rakennukseen, veteen, huoltoautoon
+  tai kuorman päälle. Tukijalat ulkona → asentaja pyytää nostamaan ne (T), 20 s / H jälkeen ne nousevat automaattisesti.
+  Vasta sitten imeytys tai maanvaihto (kaivinkone ja kuorma-autot pysäköivät lammikon ympärille, nosturin uudesta paikasta
+  sivuun). Testi: `test/svtest.js` (`SVT.runAll`), 188 ajoa ilman jumeja.
 - Testitilassa (`?auto=1`) peli ei kirjoita mitään yhteiseen pistetauluun.
 
 ## Uutta 15.12.2026 (erä 3): megakeikka LR 1200 + reaktori
