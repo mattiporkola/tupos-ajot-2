@@ -1635,12 +1635,15 @@ function svHud(){if(!SV.active)return '';const N={van:'asentaja ajaa paikalle',w
 // ==== 69-reaktori.js ====
 // ---------- Megakeikka: LR 1200 -telanosturin kokoaminen LTM 1095:llä + reaktorin nosto Sale Tupoksen pihalla ----------
 // Only offered with the LTM 1095 "Syömähammas" (weight 0.3 in the job rotation, see newJob in 65-jobs.js).
-// Phase 'asm': trucks (2 at a time) bring the LR 1200 parts; the LTM lifts them from stand A (telat, keskiballasti,
-//   vastapainot) and then from stand B (puomin osat pukeille, koukkupylpyrä). Parts snap + pin/lock in marked slots.
+// Phase 'asm': trucks (2 at a time, all parked at the A spots) bring the LR 1200 parts in the order they are needed. Strict
+//   19-step order (R.seq): both crawlers, 2 × central ballast, then boom section / counterweight plate alternately
+//   (juuri, paino 1, ristikko 12, paino 2, … , pää, paino 7, koukkupylpyrä). The boom is built out from the machine: the root
+//   is pinned to the superstructure lugs (u = PIV.u) and every next section goes in front of the previous one on the trestles.
+//   The LTM works from stand A (everything except puomin pää + koukkupylpyrä, which need stand B). Parts snap + pin in slots.
 // Phase 'raise': the LR raises its 60 m lattice boom (animation), then the player operates the LR ('lr'):
 //   same master switches, no telescope. The ~76 t reactor comes on a multi-axle transporter -> concrete foundation.
 // Phase 'lower': back in the LTM, the LR lowers its boom; 'dis': the LTM loads the parts back onto the trucks
-//   (stand B: boom, stand A: weights + crawlers). Debug: TA.reaktoriPhase(n), TA.lr, TA.rkAuto(k).
+//   in exactly the reverse order (koukku, paino 7, pää, paino 6, … , juuri, keskiballasti, telat). Debug: TA.reaktoriPhase(n), TA.lr, TA.rkAuto(k).
 JOBKINDS.push('reaktori');JOBN.reaktori='Megakeikka: LR 1200 + reaktori';JOBBASE.reaktori=2700;JOBMUL.reaktori=4;JOBPH0.reaktori='asm';SUPKINDS.push('lr');
 const JOBW={reaktori:0.3};
 function jobAllowed(k,forced){if(k==='reaktori'){if(vk!=='ltm1095')return false;return forced||Math.random()<JOBW.reaktori;}return true;}
@@ -1688,14 +1691,15 @@ const RKP={tela:{n:'Tela',mass:18,h:1.25,hx:4.6,hz:0.76,mk:makeTela},keski:{n:'K
  juuri:{n:'Puomin juuri 7 m',mass:4.0,len:7},r12:{n:'Ristikko 12 m',mass:4.5,len:12},r6:{n:'Ristikko 6 m',mass:2.6,len:6},r3:{n:'Ristikko 3 m',mass:1.4,len:3},head:{n:'Puomin pää 8 m',mass:3.6,len:8},
  hook:{n:'Koukkupylpyrä',mass:2.8,h:1.6,hx:0.6,hz:0.4,mk:makeLRHook}};
 for(const t of ['juuri','r12','r6','r3','head'])Object.assign(RKP[t],{h:1.8,hx:RKP[t].len/2,hz:1.1,boom:true,mk:()=>makeBoomPiece(t)});
-const ASMG={tela:1,keski:2,cw:3,juuri:4,r12:4,r6:4,r3:4,head:4,hook:4},DISG={hook:1,head:1,r3:1,r6:1,r12:1,juuri:1,cw:2,keski:3,tela:4};
-const RKGN={1:'telat',2:'keskiballasti',3:'vastapainot',4:'puomi'},RKGD={1:'puomi',2:'vastapainot',3:'keskiballasti',4:'telat'};
-const standOf=g=>JOB.R&&JOB.R.dis?(g===1?'B':'A'):(g>=4?'B':'A');
+const RKBOOM={juuri:1,r12:1,r6:1,r3:1,head:1,hook:1};
+// trucks arrive in the order the parts are needed (painorekka / puomirekka alternately); all park at the A spots.
+// Stand B (head + hook) reaches the truck at the A spots (~30 m, < 60 %), so no truck ever has to park next to stand B.
 const RKTRUCKS=[{st:'A',lbl:'LR 1200 · TELA',it:[['tela',0]]},{st:'A',lbl:'LR 1200 · TELA',it:[['tela',0]]},{st:'A',lbl:'KESKIBALLASTI',it:[['keski',-3.2],['keski',3.2]]},
- {st:'A',lbl:'VASTAPAINOT',it:[['cw',-3.6,0],['cw',-3.6,1],['cw',3.6,0],['cw',3.6,1]]},{st:'A',lbl:'VASTAPAINOT',it:[['cw',-3.6,0],['cw',-3.6,1],['cw',3.6,0]]},
- {st:'B',lbl:'PUOMIN JUURI',it:[['juuri',-3.3],['r3',2.4],['hook',5.6]]},{st:'B',lbl:'RISTIKKOPUOMI',it:[['r12',0]]},{st:'B',lbl:'RISTIKKOPUOMI',it:[['r12',0]]},{st:'B',lbl:'RISTIKKOPUOMI',it:[['r12',0]]},
- {st:'B',lbl:'PUOMIN PÄÄ',it:[['r6',-4.0],['head',3.3]]}];
-const RKQ={asm:{A:[0,1,2,3,4],B:[5,6,7,8,9]},dis:{B:[5,6,7,8,9],A:[3,4,2,0,1]}};
+ {st:'A',lbl:'PUOMIN JUURI',it:[['juuri',0]]},{st:'A',lbl:'VASTAPAINOT 1–2',it:[['cw',-3.6],['cw',3.6]]},
+ {st:'A',lbl:'RISTIKKOPUOMI 12 M',it:[['r12',0]]},{st:'A',lbl:'RISTIKKOPUOMI 12 M',it:[['r12',0]]},{st:'A',lbl:'VASTAPAINOT 3–4',it:[['cw',-3.6],['cw',3.6]]},
+ {st:'A',lbl:'RISTIKKOPUOMI 12 M',it:[['r12',0]]},{st:'A',lbl:'RISTIKOT 6 + 3 M',it:[['r6',-3.5],['r3',3.2]]},{st:'A',lbl:'VASTAPAINOT 5–7',it:[['cw',-3.6,0],['cw',-3.6,1],['cw',3.6,0]]},
+ {st:'A',lbl:'PUOMIN PÄÄ + KOUKKU',it:[['head',-2.2],['hook',4.6]]}];
+const RKQ={asm:{A:[0,1,2,3,4,5,6,7,8,9,10,11]},dis:{A:[11,10,9,8,7,6,5,4,3,2,1,0]}};
 const BEDTOP=1.35,PIV={u:2.6,y:3.2},BOOM=[['juuri',7],['r12',12],['r12',12],['r12',12],['r6',6],['r3',3],['head',8]];
 function makeSemi(lbl){const g=new THREE.Group(),M=rkM(),cab=stdM([0xeeeeee,0x1f5fa8,0xc62828,0x2e7d32][Math.floor(Math.random()*4)]);
  mkBox(g,14.5,0.25,2.5,0,1.225,0,stdM(0x3a3a3a));for(const s of [-1,1])mkBox(g,14.5,0.28,0.08,0,1.08,s*1.25,M.org);mkBox(g,2.0,0.5,2.5,7.9,1.6,0,stdM(0x3a3a3a));
@@ -1772,7 +1776,7 @@ function setupReaktori(){if(vk!=='ltm1095')return false;const sp=(MAP.pois||[]).
  if(!C)return false;const gC=groundH(C.x,C.z);
  const R={C,yaw,gC,parts:[],slots:[],tks:[],dis:false,g:1,at:null,mv:null,cnt:0,stands:{},spots:{},sigAt:'',gd:false,tokIn:null,tokOut:null,tt:0};JOB.R=R;const W=(u,v)=>rkW(R,u,v);
  R.stands.A=Object.assign(W(8,-8.5),{h:yaw});R.stands.B=Object.assign(W(38,-8.5),{h:yaw});
- R.spots={A:[{u:6,v:-16.5},{u:6,v:-21.5}],B:[{u:36,v:-16.5},{u:36,v:-21.5}],R:[{u:10,v:-10.5}]};
+ R.spots={A:[{u:6,v:-16.5},{u:6,v:-21.5}],R:[{u:10,v:-10.5}]};
  {const ob=(u,v,hx,hz)=>{const p=W(u,v);const r=obRect(p.x,p.z,yaw,hx,hz,0);r.k='crane';return r;},cc=(u,v,r)=>Object.assign({c:1,k:'crane',r},W(u,v));
   // LR 1200: crawlers + carbody, superstructure / counterweight swing, boom line on the trestles, hook block slot, reactor foundation
   R.lrObs=[ob(0,0,4.65,3.85),cc(0,0,7.3),ob(33.05,0,30.45,1.6),cc(59,-3.5,1.3),ob(3,12,5.5,3.5)];}
@@ -1783,13 +1787,18 @@ function setupReaktori(){if(vk!=='ltm1095')return false;const sp=(MAP.pois||[]).
  const sup=(u,v,hx,hz,top,obj)=>{const p=W(u,v);return addSup({kind:'lr',x:p.x,z:p.z,yaw,hx,hz,top},obj||null);};
  sup(0,0,4.4,1.4,gC+1.4,LR.root);sup(-5.35,0,1.75,1.5,gC+2.6,LR.root);
  const slot=(type,u,v,top,name,o)=>{const p=W(u,v);const s=Object.assign({type,x:p.x,z:p.z,yaw,top,used:null,name,u,v},o||{});R.slots.push(s);return s;};
- slot('tela',0,-3.0,groundH(W(0,-3).x,W(0,-3).z),'vasen tela');slot('tela',0,3.0,groundH(W(0,3).x,W(0,3).z),'oikea tela');
- slot('keski',3.4,0,gC+1.4,'keskiballasti (etu)');slot('keski',-3.4,0,gC+1.4,'keskiballasti (taka)');
- let prev=null;for(let i=0;i<7;i++){prev=slot('cw',-5.35,0,gC+2.6+i*0.53,'vastapaino '+(i+1)+'/7',{need:prev});}
+ slot('tela',0,-3.0,groundH(W(0,-3).x,W(0,-3).z),'vasen tela',{sh:'vasen tela'});slot('tela',0,3.0,groundH(W(0,3).x,W(0,3).z),'oikea tela',{sh:'oikea tela'});
+ slot('keski',3.4,0,gC+1.4,'keskiballasti 1 (etu)',{sh:'keskipaino 1'});slot('keski',-3.4,0,gC+1.4,'keskiballasti 2 (taka)',{sh:'keskipaino 2'});
+ let prev=null;for(let i=0;i<7;i++){prev=slot('cw',-5.35,0,gC+2.6+i*0.53,'vastapaino '+(i+1)+'/7',{need:prev,sh:'paino '+(i+1)});}
  const ptop=gC+PIV.y-0.9;let u=PIV.u,n12=0;const pk=[];R.boomSlots=[];
- for(const [t,len] of BOOM){const uc=u+len/2;const s=slot(t,uc,0,ptop,t==='r12'?'ristikko 12 m ('+(++n12)+')':RKP[t].n.toLowerCase(),{len});R.boomSlots.push(s);if(t==='head')R.headSlot=s;
+ for(const [t,len] of BOOM){const uc=u+len/2,nm=t==='r12'?'ristikko 12 m ('+(++n12)+')':RKP[t].n.toLowerCase(); // each section goes in front of the previous one
+  const s=slot(t,uc,0,ptop,nm,{len,need:R.boomSlots[R.boomSlots.length-1]||null,sh:t==='r12'?'ristikko 12 ('+n12+')':t==='juuri'?'puomin juuri':t==='head'?'puomin pää':RKP[t].n.toLowerCase()});R.boomSlots.push(s);if(t==='head')R.headSlot=s;
   const u0=Math.max(u,4.6);sup((u0+u+len)/2,0,(u+len-u0)/2,1.1,ptop,null);pk.push(Math.max(u+0.8,5.2),u+len-0.8);u+=len;} // no trestle over the carbody (front central ballast)
- slot('hook',59,-3.5,groundH(W(59,-3.5).x,W(59,-3.5).z),'koukkupylpyrä',{need:R.headSlot});
+ slot('hook',59,-3.5,groundH(W(59,-3.5).x,W(59,-3.5).z),'koukkupylpyrä',{need:R.headSlot,sh:'koukku'});
+ // assembly order: crawlers, central ballast, then boom section / counterweight alternately (leftovers at the end)
+ {const S=t=>R.slots.filter(q=>!q.dis&&q.type===t);const cw=S('cw'),bm=R.boomSlots.concat(S('hook'));R.seq=[...S('tela'),...S('keski')];
+  for(let i=0;i<Math.max(cw.length,bm.length);i++){if(bm[i])R.seq.push(bm[i]);if(cw[i])R.seq.push(cw[i]);}
+  R.seq.forEach((q,i)=>{q.step=i;q.stand=q.type==='head'||q.type==='hook'?'B':'A';});}
  {const im=new THREE.InstancedMesh(RKBOX,stdM(0xd35400,{roughness:0.7}),pk.length*3),m4=new THREE.Matrix4(),q=new THREE.Quaternion(),s3=new THREE.Vector3(),p3=new THREE.Vector3();let k=0;
   q.setFromAxisAngle(new THREE.Vector3(0,1,0),-yaw);
   for(const uu of pk){const p=W(uu,0),g=groundH(p.x,p.z),H=Math.max(0.3,ptop-g);
@@ -1800,7 +1809,7 @@ function setupReaktori(){if(vk!=='ltm1095')return false;const sp=(MAP.pois||[]).
   if(s.type==='tela')mk=rectMarker(9.0,1.8,null,{posts:false,cross:false,t:0.15});else if(s.type==='keski')mk=rectMarker(2.3,2.9,null,{posts:false,cross:false,t:0.12});
   else if(s.type==='cw')mk=rectMarker(3.3,2.9,null,{posts:false,cross:false,t:0.12});else if(s.type==='hook')mk=ringMarker(1.0,null);else mk=rectMarker(s.len-0.3,2.4,null,{posts:false,cross:false,t:0.12});
   s.mk=placeMk(mk,s.x,s.z,yaw,s.top+0.02);}
- {const lab=labelSpr('Puomin kokoamislinja 60 m (pukit)',1.3,0);const p=W(34,4);lab.position.set(p.x,ptop+4,p.z);jobAdd(lab);}
+ {const lab=labelSpr('Puomi 60 m kootaan koneesta ulospäin: juuri ylävaunuun, jatkot pukeille',1.3,0);const p=W(34,4);lab.position.set(p.x,ptop+4,p.z);jobAdd(lab);}
  // stands A / B for the LTM 1095
  for(const k of ['A','B']){const s=R.stands[k];s.mk=placeMk(rectMarker(14.6,7.8,'Nosturin paikka '+k,{ly:5}),s.x,s.z,yaw);}
  // foundation for the reactor
@@ -1814,7 +1823,7 @@ function setupReaktori(){if(vk!=='ltm1095')return false;const sp=(MAP.pois||[]).
    Object.assign(l,{type:t,tk,onBed:true,lx,ly,lyaw:0});l.mesh.visible=false;tk.parts.push(l);R.parts.push(l);
    const ds={type:t,tk,lx,lvl:lv,ly,used:null,dis:true,name:P.n.toLowerCase(),need:lv?stk[lx]:null};stk[lx]=ds;R.slots.push(ds);tk.dslots.push(ds);}});
  // reactor transporter
- {const g=jobAdd(makeTransporter());g.visible=false;const tk={i:10,stage:'R',lbl:'ERIKOISKULJETUS',g,st:'wait',pi:-1,a:null,parts:[],dslots:[],x:0,z:0,gy:0,yaw,bed:1.2,hx:8,dim:RKDIM.T};R.tks.push(tk);R.trp=tk;
+ {const g=jobAdd(makeTransporter());g.visible=false;const tk={i:RKTRUCKS.length,stage:'R',lbl:'ERIKOISKULJETUS',g,st:'wait',pi:-1,a:null,parts:[],dslots:[],x:0,z:0,gy:0,yaw,bed:1.2,hx:8,dim:RKDIM.T};R.tks.push(tk);R.trp=tk;
   const l=addLoad({name:'Reaktori',mass:76,mesh:makeReactor(),h:5.6,hx:4.8,hz:2.55,x:C.x,y:gC+4,z:C.z,yaw,sym:Math.PI,damp:0.35,wind:0.02,grab:2.6,rig:0.3,sl:[[2.6,0.9],[-2.6,0.9],[2.6,-0.9],[-2.6,-0.9]]});
   Object.assign(l,{type:'reactor',tk,onBed:true,lx:0,ly:1.2+2.8,lyaw:0});l.mesh.visible=false;tk.parts.push(l);R.reactor=l;}
  R.total=R.slots.filter(s=>!s.dis).length;
@@ -1883,27 +1892,28 @@ function rkTrucks(R,dt){R.tt=(R.tt||0)+dt;
    else if(tk.leg==='road'){rkRStep(R,tk,dt);if(R.tokOut===tk&&tk.a.trav>35)R.tokOut=null;if(tk.a.done)rkGone(R,tk);}rkRide(tk);}
   else if(tk.st==='park'){if(rkTruckEmpty(R,tk,dt)&&!R.tokOut)rkLeave(R,tk);}}
  const ph=JOB.phase;if(ph==='done')return;const Q=R.dis?RKQ.dis:RKQ.asm;
- const parked=st=>R.tks.some(t=>t.stage===st&&t.st==='park');
- const act={A:R.dis?(ph==='dis'&&R.g>=2&&!parked('B')):(ph==='asm'||ph==='drive'),B:R.dis?(ph==='dis'&&(R.trp.st==='gone'||R.trp.st==='wait')):(ph==='asm'&&R.g>=4&&!parked('A'))};
- for(const st of ['A','B']){if(!act[st])continue;for(let pi=0;pi<2;pi++){if(R.tt-(R.lastDisp===undefined?-99:R.lastDisp)<8)break;if(R.tks.some(t=>t.stage===st&&t.pi===pi&&(t.st==='in'||t.st==='park')))continue;
+ const act={A:R.dis?(ph==='dis'&&(R.trp.st==='gone'||R.trp.st==='wait')):(ph==='asm'||ph==='drive')};
+ for(const st of ['A']){if(!act[st])continue;for(let pi=0;pi<2;pi++){if(R.tt-(R.lastDisp===undefined?-99:R.lastDisp)<8)break;if(R.tks.some(t=>t.stage===st&&t.pi===pi&&(t.st==='in'||t.st==='park')))continue;
   const nx=Q[st].map(i=>R.tks[i]).find(t=>t.st==='wait');if(nx)rkDispatch(R,nx,pi);}}
  if((ph==='raise'||ph==='lr')&&R.trp.st==='wait'&&R.tt-(R.lastDisp===undefined?-99:R.lastDisp)>=8)rkDispatch(R,R.trp,0);}
 // ---------- progress / gating ----------
 function rkPlaced(R){return R.dis?R.parts.filter(l=>l.type!=='reactor'&&l.fixed).length:R.slots.filter(s=>!s.dis&&s.used).length;}
-function rkNext(R){if(R.dis){const ord=['hook','head','r3','r6','r12','juuri','cw','keski','tela'];for(const t of ord){const l=R.parts.filter(q=>q.type===t&&!q.fixed).sort((a,b)=>b.mesh.position.y-a.mesh.position.y)[0];if(l)return l.name.toLowerCase();}return '';}
- const s=R.slots.find(s=>!s.dis&&!s.used&&ASMG[s.type]===R.g&&(!s.need||s.need.used));return s?s.name:'';}
+// current step: asm = first unfilled slot of R.seq; dis = reverse order, last seq slot whose part is not loaded yet
+function rkCur(R){const S=R.seq||[],N=S.length;if(!R.dis){for(let i=0;i<N;i++)if(!S[i].used)return {i,n:i+1,s:S[i],l:null};return null;}
+ for(let i=N-1;i>=0;i--){const l=S[i].used;if(l&&!l.fixed)return {i,n:N-i,s:S[i],l};}return null;}
+function rkNext(R){const c=rkCur(R);return c?c.s.name:'';}
 function rkAt(R){for(const k of ['A','B']){const s=R.stands[k];if(Math.hypot(car.x-s.x,car.y-s.z)<4.5&&Math.abs(Math.sin(car.h-R.yaw))<0.35)return k;}return null;}
-function rkCheck(init){const R=JOB.R;if(!R)return;const ph=JOB.phase;
- let g=5;if(!R.dis){for(const s of R.slots)if(!s.dis&&!s.used)g=Math.min(g,ASMG[s.type]);}else{for(const l of R.parts)if(l.type!=='reactor'&&!l.fixed)g=Math.min(g,DISG[l.type]);}
- if(g!==R.g&&!init&&g<5&&R.g<5&&R.gd===R.dis){const nm=(R.dis?RKGD:RKGN)[g];say('✔ Vaihe valmis! Seuraavaksi '+nm+(standOf(g)!==standOf(R.g)?' – nosta tukijalat (T) ja siirrä nosturi paikkaan '+standOf(g)+' (J = siirto)':''),4.5);}
- R.g=g;R.gd=R.dis;const at=rkAt(R);const want=(ph==='asm'||ph==='dis'||ph==='drive')&&g<5?standOf(g):null;
+function rkCheck(init){const R=JOB.R;if(!R)return;const ph=JOB.phase;const c=(ph==='asm'||ph==='dis'||ph==='drive')?rkCur(R):null;const k=c?c.i:-1;
+ const want=c?c.s.stand:null;
+ if(!init&&c&&k!==R.k&&R.gd===R.dis&&R.kSt&&want!==R.kSt)say('✔ Seuraavaksi '+c.s.name+' – nosta tukijalat (T) ja siirrä nosturi paikkaan '+want+' (J = siirto)',4.5);
+ R.k=k;R.kSt=want;R.g=c?k:99;R.gd=R.dis;const at=rkAt(R);
  if(!init&&want&&at===want&&R.at!==want&&ph!=='drive'&&CR.state==='drive')say('Nosturi paikassa '+want+' – laske tukijalat (T)',2.2);R.at=at;R.mv=want&&at!==want?want:null;
  if(R.stands.A.mk){R.stands.A.mk.visible=want==='A'&&at!=='A';R.stands.B.mk.visible=want==='B'&&at!=='B';}
- if(ph==='asm'&&g===5&&!CR.load)rkRaise(R);
- if(ph==='dis'&&g===5)finishJob('Megakeikka valmis: LR 1200 koottu, reaktori perustuksella ja nosturi purettu rekkoihin!');
+ if(ph==='asm'&&!c&&!CR.load)rkRaise(R);
+ if(ph==='dis'&&!c)finishJob('Megakeikka valmis: LR 1200 koottu, reaktori perustuksella ja nosturi purettu rekkoihin!');
  const sigK=ph==='lr'||ph==='raise'||ph==='lower'?'L':want||'';if(sigK!==R.sigAt&&JOB.sig){R.sigAt=sigK;const t=rkSigTarget();const p=sigSpot(t[0],t[1],t[2]);JOB.sig.x=p.x;JOB.sig.z=p.z;JOB.sig.g.position.set(p.x,groundH(p.x,p.z),p.z);}}
-function rkSigTarget(){const R=JOB.R;const k=R.sigAt||'A';const p=k==='B'?rkW(R,30,-4):k==='L'?rkW(R,-6,-9):rkW(R,-2,-7);return [p.x,p.z,3];}
-function rkRaise(R){JOB.phase='raise';score+=100;for(const l of R.parts)if(l.type!=='reactor'&&(ASMG[l.type]===4||l.type==='cw'))l.mesh.visible=false;LR.cw.visible=true; // counterweights now slew with the superstructure
+function rkSigTarget(){const R=JOB.R;const k=R.sigAt||'A';const p=k==='B'?rkW(R,46,-5):k==='L'?rkW(R,-6,-9):rkW(R,-2,-7);return [p.x,p.z,3];}
+function rkRaise(R){JOB.phase='raise';score+=100;for(const l of R.parts)if(l.type!=='reactor'&&(RKBOOM[l.type]||l.type==='cw'))l.mesh.visible=false;LR.cw.visible=true; // counterweights now slew with the superstructure
  for(const s of R.boomSlots)if(s.mk)s.mk.visible=false;const hs=R.slots.find(s=>s.type==='hook'&&!s.dis);if(hs&&hs.mk)hs.mk.visible=false;
  LR.boom.visible=true;LR.sl=0;LR.lf=0;LR.hookM.visible=true;LR.anim={t:0,dur:16,s0:0,s1:0,l0:0,l1:1.36,end:'lr'};lrIdle();
  say('Kaikki osat tapitettu (+100)! LR 1200 nostaa 60 m puomin pystyyn omalla vinssillään…'+(JOB.fast?'':' (H = nopeuta)'),4);}
@@ -1911,9 +1921,9 @@ function rkAnimDone(R,end){LR.anim=null;JOB.fast=false;
  if(end==='lr'){JOB.phase='lr';lrTake();R.F.mk.visible=true;
   say('Puomi pystyssä! Ohjaat nyt LR 1200:aa – sama ohjainasettelu: oikea '+hoistUpKey()+' = vinssi ylös, ← puomi ylös, → puomi alas, A/D kääntö (ei teleskooppia).\nNosta reaktori (76 t) lavetilta perustukselle – pidä säde alle ~16 m!',6);}
  else{LR.boom.visible=false;LR.hookM.visible=false;lrLines();R.dis=true;JOB.phase='dis';
-  for(const l of R.parts){if(l.type==='reactor')continue;l.fixed=false;l.onBed=false;l.tk=null;if(ASMG[l.type]===4||l.type==='cw')l.mesh.visible=true;}LR.cw.visible=false;
+  for(const l of R.parts){if(l.type==='reactor')continue;l.fixed=false;l.onBed=false;l.tk=null;if(RKBOOM[l.type]||l.type==='cw')l.mesh.visible=true;}LR.cw.visible=false;
   for(const tk of R.tks)if(tk.stage!=='R'){if(tk.st!=='gone')rkGone(R,tk);tk.st='wait';tk.pi=-1;tk.parts=[];tk.y=null;tk.clr=0;rkGo(tk);}
-  say('Puomi maassa pukeilla. Purku: nosta koukkupylpyrä ja puomin osat rekkoihin (paikka B), sitten painot ja telat (paikka A).',5);rkCheck();}}
+  say('Puomi maassa pukeilla. Purku käänteisessä järjestyksessä: koukkupylpyrä (paikka B), paino 7, puomin pää (B), sitten painot ja puomin osat vuorotellen paikalta A, lopuksi keskiballasti ja telat.',6);rkCheck();}}
 // ---------- hooks from 65/66 ----------
 function rkFreeSlot(R,l){return R.slots.some(s=>s.dis&&s.type===l.type&&!s.used&&s.tk&&s.tk.st==='park'&&(!s.need||s.need.used));}
 function rkCovered(R,l){const p=l.mesh.position;return LOADS.some(o=>o!==l&&o.mesh.visible&&!o.att&&Math.hypot(o.mesh.position.x-p.x,o.mesh.position.z-p.z)<1.2&&Math.abs((o.mesh.position.y-o.h/2)-(p.y+l.h/2))<0.15);}
@@ -1923,14 +1933,18 @@ function rkCanHook(l){const R=JOB.R;if(!R)return true;const ph=JOB.phase;
  if(l===R.reactor)return 'Reaktori nostetaan LR 1200:lla';
  if(l.onBed&&l.tk&&l.tk.st!=='park')return 'Odota – rekka on vielä matkalla';
  if(R.mv)return 'Siirrä nosturi ensin paikkaan '+R.mv+' (T = tuet ylös, J = siirto)';
- if(!R.dis&&l.type==='hook'&&!R.headSlot.used)return 'Koukkupylpyrä vasta kun puomin pää on paikallaan';
- const g=(R.dis?DISG:ASMG)[l.type];if(g>R.g)return 'Ensin '+(R.dis?RKGD:RKGN)[R.g]+' – '+l.name.toLowerCase()+' myöhemmin';
+ const c=rkCur(R);if(!c)return true;const N=R.seq.length;
+ if(!R.dis&&l.fixed)return 'Merkinantaja: "Tuo osa on jo paikallaan – seuraavaksi '+c.s.name+'."';
+ if(!R.dis&&l.type!==c.s.type)return 'Merkinantaja: "Ei vielä! Vaihe '+c.n+'/'+N+' – seuraavaksi '+c.s.name+'."';
+ if(R.dis&&l!==c.l)return 'Merkinantaja: "Ei! Puretaan käänteisessä järjestyksessä – purku '+c.n+'/'+N+': seuraavaksi '+c.s.name+'."';
  if(R.dis&&rkCovered(R,l))return 'Nosta päällimmäinen ensin';
  if(R.dis&&!rkFreeSlot(R,l))return 'Odota – rekka on vielä matkalla';
  return true;}
 function rkSlotW(s){if(s.tk){const c=Math.cos(s.tk.yaw),n=Math.sin(s.tk.yaw);return {x:s.tk.x+s.lx*c,z:s.tk.z+s.lx*n,yaw:s.tk.yaw,top:s.tk.gy+s.ly-RKP[s.type].h/2,s};}return {x:s.x,z:s.z,yaw:s.yaw,top:s.top,s};}
-function rkSlotFor(l){const R=JOB.R;if(!R)return null;if(l===R.reactor)return JOB.phase==='lr'?R.F:null;if(JOB.phase!=='asm'&&JOB.phase!=='dis')return null;const p=l.mesh.position;let best=null,bd=1e9;
- for(const s of R.slots){if(s.used||s.type!==l.type||!!s.dis!==R.dis)continue;if(s.need&&!s.need.used)continue;if(s.tk&&s.tk.st!=='park')continue;const w=rkSlotW(s);const d=Math.hypot(w.x-p.x,w.z-p.z);if(d<bd){bd=d;best=w;}}
+function rkSlotFor(l){const R=JOB.R;if(!R)return null;if(l===R.reactor)return JOB.phase==='lr'?R.F:null;if(JOB.phase!=='asm'&&JOB.phase!=='dis')return null;const c=rkCur(R);if(!c)return null;
+ if(!R.dis)return l.type===c.s.type&&(!c.s.need||c.s.need.used)?rkSlotW(c.s):null; // only the current step's slot
+ if(l!==c.l)return null;const p=l.mesh.position;let best=null,bd=1e9;
+ for(const s of R.slots){if(s.used||s.type!==l.type||!s.dis)continue;if(s.need&&!s.need.used)continue;if(s.tk&&s.tk.st!=='park')continue;const w=rkSlotW(s);const d=Math.hypot(w.x-p.x,w.z-p.z);if(d<bd){bd=d;best=w;}}
  return best;}
 function rkRelease(l){const R=JOB.R;const sl=rkSlotFor(l),p=l.mesh.position;if(!sl){say(l.name+' laskettu',1.5);return;}
  const d=Math.hypot(p.x-sl.x,p.z-sl.z),ye=yawErr(l.yaw,sl.yaw,l.sym),dh=Math.abs(p.y-l.h/2-sl.top),deg=Math.round(ye*180/Math.PI);const tol=l===R.reactor?0.45:RKP[l.type].boom?0.6:0.5;
@@ -1939,7 +1953,7 @@ function rkRelease(l){const R=JOB.R;const sl=rkSlotFor(l),p=l.mesh.position;if(!
  if(l===R.reactor){l.onBed=false;R.F.mk.visible=false;score+=200;R.cnt++;JOB.phase='lower';lrRelease();LR.anim={t:0,dur:16,s0:LR.sl,s1:0,l0:LR.lf,l1:0,end:'dis'};
   say('☢ Reaktori perustuksella (+200)! LR 1200 laskee puomin maahan – sen jälkeen purat nosturin LTM 1095:llä.'+(JOB.fast?'':' (H = nopeuta)'),5);return;}
  const s=sl.s;s.used=l;l.slot=s;if(s.tk){l.tk=s.tk;l.onBed=true;l.lx=s.lx;l.ly=s.ly;l.lyaw=0;}else{l.tk=null;l.onBed=false;}if(s.mk)s.mk.visible=false;score+=20;R.cnt++;
- const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);let msg;if(R.dis)msg='✔ '+l.name+' rekassa';else if(l.type==='tela')msg='🔒 '+l.name+' lukittu: '+s.name;else if(RKP[l.type].boom){const i=R.boomSlots.indexOf(s),nb=[R.boomSlots[i-1],R.boomSlots[i+1]].filter(q=>q&&q.used).map(q=>q.name);msg='🔩 '+cap(s.name)+' tapitettu'+(nb.length?' – liitetty: '+nb.join(' + '):'');}
+ const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);let msg;if(R.dis)msg='✔ '+l.name+' rekassa';else if(l.type==='tela')msg='🔒 '+l.name+' lukittu: '+s.name;else if(l.type==='juuri')msg='🔩 Puomin juuri tapitettu LR 1200:n ylävaunuun';else if(RKP[l.type].boom){const i=R.boomSlots.indexOf(s),nb=[R.boomSlots[i-1],R.boomSlots[i+1]].filter(q=>q&&q.used).map(q=>q.name);msg='🔩 '+cap(s.name)+' tapitettu'+(nb.length?' – liitetty: '+nb.join(' + '):'');}
  else msg='✔ '+cap(s.name)+' paikallaan';
  say(msg+' (+20) · '+rkPlaced(R)+'/'+R.total,2.4);dustBurst(p.x,p.y-l.h/2,p.z,3,1);rkCheck();}
 function rkUpdate(dt){const R=JOB.R;if(!R||!LR.root)return;for(const l of LOADS)if(l.att)l.onBed=false;rkTrucks(R,dt);if(window.__rkMon)window.__rkMon(R,dt);
@@ -1952,13 +1966,18 @@ function rkUpdate(dt){const R=JOB.R;if(!R||!LR.root)return;for(const l of LOADS)
  if(JOB.phase!=='lr')rkCheck();}
 function rkTeleport(){const R=JOB.R;if(!R||!R.mv||CR.state!=='drive')return false;const P=R.stands[R.mv];Object.assign(car,{x:P.x,y:P.z,h:R.yaw,th:R.yaw,v:0,steer:0,slip:0});camInit=false;trafficClearAt(P.x,P.z,30);
  say('⏭ Nosturi siirretty paikkaan '+R.mv+' – laske tukijalat (T)',3);rkCheck();return true;}
-TASK.reaktori={get asm(){const R=JOB.R;if(!R)return '';rkCheck(true);if(R.mv)return 'Siirrä nosturi merkittyyn paikkaan '+R.mv+' (T = tuet ylös · J = ⏭ siirto)';return 'Nosta seuraavaksi: <b>'+rkNext(R)+'</b> merkittyyn kohtaan · merkinantaja ohjaa';},
+TASK.reaktori={get asm(){const R=JOB.R;if(!R)return '';rkCheck(true);if(R.mv)return 'Siirrä nosturi merkittyyn paikkaan '+R.mv+' (T = tuet ylös · J = ⏭ siirto)';const c=rkCur(R);return c?'Vaihe '+c.n+'/'+R.seq.length+': nosta <b>'+c.s.name+'</b> merkittyyn kohtaan · merkinantaja ohjaa':'';},
  get raise(){return 'LR 1200 nostaa puomia pystyyn…'+(JOB.fast?' ⏩':' (H = nopeuta)');},get lr(){return 'Ohjaat LR 1200:aa: nosta reaktori (76 t) perustukselle · säde alle ~16 m!';},
- get lower(){return 'LR 1200 laskee puomin maahan…'+(JOB.fast?' ⏩':' (H = nopeuta)');},get dis(){const R=JOB.R;if(!R)return '';if(R.mv)return 'Siirrä nosturi merkittyyn paikkaan '+R.mv+' (T = tuet ylös · J = ⏭ siirto)';return 'Lastaa seuraavaksi: <b>'+rkNext(R)+'</b> rekkaan';}};
+ get lower(){return 'LR 1200 laskee puomin maahan…'+(JOB.fast?' ⏩':' (H = nopeuta)');},get dis(){const R=JOB.R;if(!R)return '';if(R.mv)return 'Siirrä nosturi merkittyyn paikkaan '+R.mv+' (T = tuet ylös · J = ⏭ siirto)';const c=rkCur(R);return c?'Purku '+c.n+'/'+R.seq.length+': lastaa <b>'+c.s.name+'</b> rekkaan':'';}};
+// progress list: previous step, current step (▶) and the next three, in assembly (or reverse disassembly) order
+function rkList(R){const S=R.seq,N=S.length,c=rkCur(R),ord=R.dis?S.slice().reverse():S;const ci=c?ord.indexOf(c.s):N;const a=Math.max(0,ci-1),b=Math.min(N,ci+4),o=[];
+ const nm=(s,j)=>(j+1)+'. '+s.sh+(s.stand==='B'?' (B)':'');if(a>0)o.push('…');
+ for(let j=a;j<b;j++){const s=ord[j];o.push(j<ci?'<span style="opacity:.6">✔ '+nm(s,j)+'</span>':j===ci?'<b style="color:#ffd400">▶ '+nm(s,j)+'</b>':nm(s,j));}if(b<N)o.push('…');return o.join(' · ');}
 function rkHud(ph,crane){const R=JOB.R;if(!R||JOB.phase==='drive'||JOB.phase==='done')return ph;const t=TASK.reaktori[JOB.phase]||ph;
  if(JOB.phase==='asm'||JOB.phase==='dis'){const n=rkPlaced(R),N=R.total,p=n/N*100;const cnt=(f,tot)=>{const k=R.dis?R.parts.filter(l=>f(l.type)&&l.fixed).length:R.slots.filter(s=>!s.dis&&f(s.type)&&s.used).length;return k+'/'+tot+(k>=tot?' ✔':'');};
   return ((!crane&&!R.mv)?'Pysähdy ja paina T (tukijalat) · ':'')+t+'<br>'+(R.dis?'Purku':'Kokoaminen')+' <b>'+n+'/'+N+'</b> osaa <span style="display:inline-block;width:110px;height:9px;border:1px solid #ffd400;vertical-align:middle"><i style="display:block;height:100%;width:'+p.toFixed(0)+'%;background:#ffd400"></i></span>'+
-   '<br><span style="font-size:11px;opacity:.9">Telat '+cnt(x=>x==='tela',2)+' · Keskiball. '+cnt(x=>x==='keski',2)+' · Vastapainot '+cnt(x=>x==='cw',7)+' · Puomi '+cnt(x=>ASMG[x]===4,8)+'</span>';}
+   '<br><span style="font-size:11px;opacity:.95">'+rkList(R)+'</span>'+
+   '<br><span style="font-size:11px;opacity:.9">Telat '+cnt(x=>x==='tela',2)+' · Keskiball. '+cnt(x=>x==='keski',2)+' · Vastapainot '+cnt(x=>x==='cw',7)+' · Puomi '+cnt(x=>!!RKBOOM[x],8)+'</span>';}
  if(JOB.phase==='lr')return t+'<br>Reaktori: <b>'+(CR.load===R.reactor?(CR.landed?'koukussa':'ILMASSA'):R.reactor.onBed?(R.trp.st==='park'?'lavetilla – kiinnitä (G)':'kuljetus tulossa…'):'laskettu')+'</b>';
  return t;}
 function rkStep(){const R=JOB.R;if(!R||(JOB.phase!=='asm'&&JOB.phase!=='dis'))return '';const n=rkPlaced(R)+1,N=R.total;if(n>N)return '';
@@ -1971,16 +1990,16 @@ function rkRadio(){const R=JOB.R;if(!R)return null;const ph=JOB.phase;if(ph==='r
 // instant debug flush (no driving): arriving trucks jump to their spot, empty ones leave at once
 function rkFlush(tk){const R=JOB.R;if(tk.st==='in'){if(R.tokIn===tk)R.tokIn=null;rkPark(R,tk);}else if(tk.st==='out')rkGone(R,tk);else if(tk.st==='park'&&rkTruckEmpty(R,tk,2)){const i=SUPS.indexOf(tk.sup);if(i>=0)SUPS.splice(i,1);rkGone(R,tk);}}
 function rkAuto(k,drive){const R=JOB.R;if(!R)return 0;let n=0;k=k||1;const fl=()=>{if(!drive){R.lastDisp=-99;for(const tk of R.tks)rkFlush(tk);}};fl();rkTrucks(R,0.02);
- while(n<k){let done=false;rkCheck();
-  for(const l of R.parts){if(l.type==='reactor'||l.fixed||l.att)continue;if((R.dis?DISG:ASMG)[l.type]!==R.g)continue;if(l.tk&&l.onBed&&l.tk.st!=='park')continue;
-   const sl=rkSlotFor(l);if(!sl)continue;if(R.dis&&rkCovered(R,l))continue;l.onBed=false;l.mesh.visible=true;l.mesh.position.set(sl.x,sl.top+l.h/2,sl.z);l.yaw=sl.yaw;rkRelease(l);if(l.fixed){n++;done=true;break;}}
-  if(!done)break;fl();rkTrucks(R,0.02);rkTrucks(R,0.02);fl();rkTrucks(R,0.02);fl();rkTrucks(R,0.02);}
+ while(n<k){rkCheck();const c=rkCur(R);if(!c||(JOB.phase!=='asm'&&JOB.phase!=='dis'))break;
+  const l=R.dis?(c.l.att?null:c.l):R.parts.find(q=>q.type===c.s.type&&!q.fixed&&!q.att&&!(q.tk&&q.onBed&&q.tk.st!=='park'));if(!l)break;
+  const sl=rkSlotFor(l);if(!sl||(R.dis&&rkCovered(R,l)))break;l.onBed=false;l.mesh.visible=true;l.mesh.position.set(sl.x,sl.top+l.h/2,sl.z);l.yaw=sl.yaw;rkRelease(l);if(!l.fixed)break;n++;
+  fl();rkTrucks(R,0.02);rkTrucks(R,0.02);fl();rkTrucks(R,0.02);fl();rkTrucks(R,0.02);}
  return n;}
 function reaktoriPhase(n){if(n<=1){craneReset();endJob();return newJob('reaktori');}
  if(!JOB.active||JOB.kind!=='reaktori')reaktoriPhase(1);const R=JOB.R;if(!R)return false;
  if(JOB.phase==='drive')JOB.phase='asm';
  if(n>=2&&JOB.phase==='asm'){if(CR.load){CR.load.att=false;CR.load=null;}
-  for(const g of [1,2,3,4]){for(const s of R.slots){if(s.dis||s.used||ASMG[s.type]!==g)continue;const l=R.parts.find(q=>q.type===s.type&&!q.fixed);if(!l)continue;l.onBed=false;l.tk=null;l.mesh.visible=true;l.mesh.position.set(s.x,s.top+l.h/2,s.z);l.yaw=s.yaw;l.mesh.rotation.y=-l.yaw;l.fixed=true;s.used=l;l.slot=s;if(s.mk)s.mk.visible=false;}}
+  {for(const s of R.seq){if(s.used)continue;const l=R.parts.find(q=>q.type===s.type&&!q.fixed);if(!l)continue;l.onBed=false;l.tk=null;l.mesh.visible=true;l.mesh.position.set(s.x,s.top+l.h/2,s.z);l.yaw=s.yaw;l.mesh.rotation.y=-l.yaw;l.fixed=true;s.used=l;l.slot=s;if(s.mk)s.mk.visible=false;}}
   for(const tk of R.tks)if(tk.stage!=='R'){const i=SUPS.indexOf(tk.sup);if(i>=0)SUPS.splice(i,1);rkGone(R,tk);}
   rkCheck();if(JOB.phase==='asm')rkRaise(R);}
  if(n>=3&&(JOB.phase==='raise'||JOB.phase==='lr')){if(JOB.phase==='raise'){LR.anim.t=LR.anim.dur;rkUpdate(0.01);}
@@ -1988,7 +2007,7 @@ function reaktoriPhase(n){if(n<=1){craneReset();endJob();return newJob('reaktori
   l.onBed=false;l.mesh.visible=true;l.mesh.position.set(R.F.x,R.F.top+l.h/2,R.F.z);l.yaw=R.F.yaw;rkRelease(l);}
  if(n>=4&&JOB.phase==='lower'){LR.anim.t=LR.anim.dur;rkUpdate(0.01);}
  return JOB.phase;}
-function lrInfo(){const R=JOB.R;return {phase:JOB.phase,ctl:LR.ctl,g:R&&R.g,at:R&&R.at,mv:R&&R.mv,dis:R&&R.dis,placed:R?rkPlaced(R):0,total:R&&R.total,sl:LR.ctl?CR.slew:LR.sl,lf:LR.ctl?CR.luff:LR.lf,
+function lrInfo(){const R=JOB.R;const c=R&&R.seq?rkCur(R):null;return {phase:JOB.phase,ctl:LR.ctl,g:R&&R.g,step:c?c.n:0,stand:c?c.s.stand:null,cur:c?c.s.name:'',at:R&&R.at,mv:R&&R.mv,dis:R&&R.dis,placed:R?rkPlaced(R):0,total:R&&R.total,sl:LR.ctl?CR.slew:LR.sl,lf:LR.ctl?CR.luff:LR.lf,
  boom:!!(LR.boom&&LR.boom.visible),trucks:R?R.tks.map(t=>t.st[0]):[],next:R?rkNext(R):'',util:CR.util,radius:CR.radius,cap:CR.cap,model:CS().model,state:CR.state};}
 
 // ==== 69-vene.js ====
