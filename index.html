@@ -1125,7 +1125,10 @@ function jobUpdate(dt){if(!JOB.active)return;jobLabelFade();jobUpdate2(dt);radio
    if(w.work){const prev=Math.sin(w.ph);w.ph+=dt*(JOB.fast?16:8);const sn=Math.sin(w.ph);ud.arm.rotation.z=1.3+0.75*sn;if(prev>0&&sn<=0&&Math.hypot(w.x-car.x,w.z-car.y)<70)sfxTone(1900,700,0.05,0.035,'square');
     const fx=JOB.F.x-w.x,fz=JOB.F.z-w.z;w.h=Math.atan2(fz,fx);}else{ud.arm.rotation.z=JOB.phase==='done'?2.6+0.4*Math.sin(performance.now()/180):0.1;}}
   const y=sup&&inRect(sup,w.x,w.z)?sup.top:groundH(w.x,w.z);w.g.position.set(w.x,y,w.z);w.g.rotation.y=-w.h;}}
- if(JOB.truck&&JOB.truck.go){const t=JOB.truck;t.t+=dt;t.v=Math.min(9,t.v+1.4*dt);t.x+=Math.cos(t.yaw)*t.v*dt;t.z+=Math.sin(t.yaw)*t.v*dt;t.g.position.set(t.x,groundH(t.x,t.z),t.z);
+ if(JOB.truck&&JOB.truck.go){const t=JOB.truck;t.v=Math.min(9,t.v+1.4*dt);const nx=t.x+Math.cos(t.yaw)*t.v*dt,nz=t.z+Math.sin(t.yaw)*t.v*dt;
+  // never drive into the crane: check the next pose (truck 2D rectangle + 1 m margin) against the crane body/outriggers/tail swing; if blocked, wait
+  const cur=obRect(t.x,t.z,t.yaw,5.6,1.25,0),nr=obRect(nx,nz,t.yaw,5.6,1.25,0);let blk=false;for(const o of craneObs()){const sn=obSep(nr,o);if(sn<1.0&&sn<obSep(cur,o)-1e-4){blk=true;break;}}
+  if(blk){t.v=0;t.blk=(t.blk||0)+dt;if(t.blk>1.5&&!t.said){t.said=true;say('🚚 Kuorma-auton kuljettaja: "Odotan, nosturi tiellä."',2.5);}}else{t.blk=0;t.t+=dt;t.x=nx;t.z=nz;}t.g.position.set(t.x,groundH(t.x,t.z),t.z);
   const i=SUPS.indexOf(JOB.bedSup);if(i>=0)SUPS.splice(i,1);if(t.t>14){t.g.visible=false;t.go=false;}}}
 function jobHud(crane){const el=(performance.now()-JOB.t0)/1000;const k=JOB.kind;let ph='';
  if(JOB.phase==='drive')ph='Aja työmaalle ('+Math.round(Math.hypot(JOB.site.x-car.x,JOB.site.y-car.y))+' m) · tai <b>J</b> = ⏭ suoraan keikalle (aika alkaa perillä)';
@@ -1491,15 +1494,40 @@ function svRoute(tx,tz,lo,hi,from){const dst=nodeNear(tx,tz,SVROAD);if(dst<0)ret
  if(u0<0||!isFinite(dist[u0]))return null;const pts=[];let u=u0,guard=0;
  while(u!==dst&&guard++<3000){pts.push(nodes[u].slice());let best=-1,bd=dist[u];for(const [v,L,t] of adj[u]){if(!SVROAD(t))continue;if(dist[v]+L<=dist[u]+1e-6&&dist[v]<bd){bd=dist[v];best=v;}}if(best<0)break;u=best;}
  pts.push(nodes[dst].slice());pts.push([tx,tz]);if(from)pts.unshift([from[0],from[1]]);return pts;}
+// ---------- obstacle checks for AI vehicles (oriented rectangles / circles in the ground plane) ----------
+// obRect: centre (x,z) + ox along heading h, half extents hx (along h) / hz. Circle: {c:1,x,z,r}. obSep = clearance in m (<0 = overlap).
+function obRect(x,z,h,hx,hz,ox){const c=Math.cos(h),s=Math.sin(h);const cx=x+c*(ox||0),cz=z+s*(ox||0);
+ return {x:cx,z:cz,p:[[cx+c*hx-s*hz,cz+s*hx+c*hz],[cx-c*hx-s*hz,cz-s*hx+c*hz],[cx-c*hx+s*hz,cz-s*hx-c*hz],[cx+c*hx+s*hz,cz+s*hx-c*hz]]};}
+function obSegD(a,b,x,z){const dx=b[0]-a[0],dz=b[1]-a[1],L=dx*dx+dz*dz||1;const t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/L));return Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z);}
+function obIn(P,x,z){let sg=0;for(let i=0;i<4;i++){const a=P[i],b=P[(i+1)%4];const cr=(b[0]-a[0])*(z-a[1])-(b[1]-a[1])*(x-a[0]);if(Math.abs(cr)<1e-9)continue;const s=cr>0?1:-1;if(sg&&s!==sg)return false;sg=s;}return true;}
+function obPtD(P,x,z){if(obIn(P,x,z))return 0;let d=1e9;for(let i=0;i<4;i++)d=Math.min(d,obSegD(P[i],P[(i+1)%4],x,z));return d;}
+function obSep(A,B){if(A.c&&B.c)return Math.hypot(A.x-B.x,A.z-B.z)-A.r-B.r;if(A.c||B.c){const C=A.c?A:B,R=A.c?B:A;return obIn(R.p,C.x,C.z)?-C.r:obPtD(R.p,C.x,C.z)-C.r;}
+ // SAT: any separating axis -> exact clearance from vertex/edge distances
+ let sep=false;for(const Q of [A.p,B.p]){for(let i=0;i<2&&!sep;i++){const a=Q[i],b=Q[i+1];const nx=-(b[1]-a[1]),nz=b[0]-a[0];let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;
+  for(const q of A.p){const d=q[0]*nx+q[1]*nz;a0=Math.min(a0,d);a1=Math.max(a1,d);}for(const q of B.p){const d=q[0]*nx+q[1]*nz;b0=Math.min(b0,d);b1=Math.max(b1,d);}if(a1<b0||b1<a0)sep=true;}if(sep)break;}
+ if(!sep)return -0.01;let d=1e9;for(let i=0;i<4;i++)for(let j=0;j<4;j++){d=Math.min(d,obSegD(B.p[j],B.p[(j+1)%4],A.p[i][0],A.p[i][1]),obSegD(A.p[j],A.p[(j+1)%4],B.p[i][0],B.p[i][1]));}return d;}
+// the player's vehicle as obstacles: body (+ outriggers as they extend) and, for a crane in work mode, the tail-swing circle of the superstructure
+function craneObs(){const o=[];if(!running)return o;const L=(V&&V.len)||5,W=(V&&V.wid)||2;const cr=isCrane(vk)&&mode==='nosturi';const ext=cr&&CRS[vk]?CRS[vk].ext:0,out=cr?CR.out:0;
+ const r=obRect(car.x,car.y,car.h,L/2+0.45,W/2+out*(ext+0.3),0.2);r.k='crane';o.push(r);
+ if(cr&&(CR.state!=='drive'||out>0)){const c=Math.cos(car.h),s=Math.sin(car.h);o.push({c:1,k:'crane',x:car.x-c*0.14*L,z:car.y-s*0.14*L,r:0.35*L});}return o;}
+// route candidates from random start nodes: prefer one whose path keeps clear of the crane
+function svRouteOk(pts,clr){const ob=craneObs();for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1];const n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/1.2));
+ for(let k=0;k<=n;k++){const q={c:1,x:a[0]+(b[0]-a[0])*k/n,z:a[1]+(b[1]-a[1])*k/n,r:clr};for(const o of ob)if(obSep(q,o)<0.3)return false;}}return true;}
+function svRouteSafe(tx,tz,lo,hi){let first=null;for(let k=0;k<16;k++){const p=svRoute(tx,tz,lo,hi);if(!p)return first;if(!first)first=p;if(svRouteOk(p,1.3))return p;}return first;}
 function svAgent(g,pts,speed,lane){const a={g,pts,i:0,s:0,v:0,speed,lane:lane===undefined?1.5:lane,done:false,h:0,total:0,trav:0};for(let i=0;i<pts.length-1;i++)a.total+=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);
  const p=pts[0],q=pts[1]||pts[0];a.h=Math.atan2(q[1]-p[1],q[0]-p[0]);svPlace(a);return a;}
 function svPlace(a){const n=a.pts.length;const i=Math.min(a.i,n-2);const p=a.pts[Math.max(0,i)],q=a.pts[Math.max(0,i)+1]||p;const L=Math.hypot(q[0]-p[0],q[1]-p[1])||1;const u=Math.min(1,a.s/L);
  const dx=(q[0]-p[0])/L,dz=(q[1]-p[1])/L;const last=i>=n-2||i===0;const ln=last?a.lane*Math.min(1,a.i===0?u*3:(1-u)*3):a.lane;
  const x=p[0]+(q[0]-p[0])*u-dz*ln,z=p[1]+(q[1]-p[1])*u+dx*ln;if(L>0.2){const th=Math.atan2(dz,dx);a.h+=wrapA(th-a.h)*0.12;}
  a.g.position.set(x,groundH(x,z),z);a.g.rotation.y=-a.h;}
-function svDrive(a,dt){if(!a||a.done)return;const left=a.total-a.trav;const vmax=Math.min(a.speed,Math.max(1.2,Math.sqrt(2*2.2*Math.max(0,left))));a.v+=Math.max(-4*dt,Math.min(2.5*dt,vmax-a.v));
+function svDrive0(a,dt){if(!a||a.done)return;const left=a.total-a.trav;const vmax=Math.min(a.speed,Math.max(1.2,Math.sqrt(2*2.2*Math.max(0,left))));a.v+=Math.max(-4*dt,Math.min(2.5*dt,vmax-a.v));
  let rem=a.v*dt;a.trav+=rem;while(rem>0&&a.i<a.pts.length-1){const p=a.pts[a.i],q=a.pts[a.i+1];const L=Math.hypot(q[0]-p[0],q[1]-p[1]);if(a.s+rem<L){a.s+=rem;rem=0;}else{rem-=L-a.s;a.s=0;a.i++;}}
  if(a.i>=a.pts.length-1){a.i=a.pts.length-2;a.s=Math.hypot(a.pts[a.i+1][0]-a.pts[a.i][0],a.pts[a.i+1][1]-a.pts[a.i][1]);a.done=true;a.v=0;}svPlace(a);}
+// service vehicles: one step unless the new pose would come closer than 0.4 m to the crane (then wait; near the goal give up the last metres)
+function svDrive(a,dt){if(!a||a.done)return;const D=a.dim||[3.2,1.3];const p=a.g.position;const cur=obRect(p.x,p.z,a.h,D[0],D[1],0);const st=[a.i,a.s,a.v,a.trav,a.h];
+ svDrive0(a,dt);const nw=obRect(a.g.position.x,a.g.position.z,a.h,D[0],D[1],0);let blk=false;for(const o of craneObs()){const sn=obSep(nw,o);if(sn<0.4&&sn<obSep(cur,o)-1e-4){blk=true;break;}}
+ if(!blk){a.blk=0;return;}[a.i,a.s,a.v,a.trav,a.h]=st;a.done=false;a.v=0;svPlace(a);a.h=st[4];a.g.rotation.y=-a.h;a.blk=(a.blk||0)+dt;
+ if(a.blk>6&&a.total-a.trav<6){a.done=true;}}
 function svLeave(a){if(!a)return;const p=a.g.position;const back=a.pts.slice(0,Math.max(1,a.i+1)).reverse();const pts=[[p.x,p.z]].concat(back);if(pts.length<2)pts.push([p.x+Math.cos(a.h)*30,p.z+Math.sin(a.h)*30]);
  const b=svAgent(a.g,pts,a.speed,a.lane);b.h=a.h+Math.PI;const i=SV.objs.indexOf(a.g);if(i>=0)SV.objs.splice(i,1);SV.leavers.push(b);}
 // ---------- geometry around the crane ----------
@@ -1522,7 +1550,7 @@ function svPuddleSize(r){const P=SV.puddle;if(!P)return;P.r=r;P.g.scale.setScala
 // ---------- start ----------
 function svBegin(kind){SV.active=true;SV.kind=kind;SV.phase='van';SV.t=0;SV.pt=0;SV.fast=false;SV.fails++;SV.lastNow=performance.now();SV.cyc=0;for(const o of SV.done)svRm(o);SV.done=[];
  let best=1;for(const s of [1,-1]){const [x,z]=svAt(-V.len*0.28,s*(V.wid/2+6));if(svFree(x,z)){best=s;break;}}SV.side=best;}
-function svCallMech(){const [vx,vz]=svVanSpot();SV.vanSpot=[vx,vz];SV.anchor=[car.x,car.y];const pts=svRoute(vx,vz,90,170);const g=svAdd(makeSprinter());
+function svCallMech(){const [vx,vz]=svVanSpot();SV.vanSpot=[vx,vz];SV.anchor=[car.x,car.y];const pts=svRouteSafe(vx,vz,90,170);const g=svAdd(makeSprinter());
  SV.van=svAgent(g,pts||[[vx-Math.cos(car.h)*60,vz-Math.sin(car.h)*60],[vx,vz]],11);trafficClearAt(vx,vz,20);}
 function failHose(ground){if(!running||!isCrane(vk)||SV.active||CR.tip)return false;svBegin('hose');SV.ground=ground===undefined?Math.random()<0.4:!!ground;SV.stop=true;car.v=0;
  sfxNoise(1.4,1200,0.5);sfxTone(900,180,0.6,0.08,'sawtooth');svPuddle();svTalk('hose');svCallMech();
@@ -1574,8 +1602,8 @@ function svExcSpots(s,behind){const P=SV.puddle,f=svFrame();const dig=[P.x+f.nx*
 function svExcStart(){const f=svFrame(),s=SV.side;let sp=svExcSpots(s,false);if(!sp.ok){const b=svExcSpots(s,true);if(b.ok)sp=b;}
  const dig=sp.dig,E=sp.E,T=sp.T;
  SV.dig=dig;SV.E=E;SV.T=T;SV.pileAt=[T[0]-f.fx*3.4-f.nx*s*1.9,T[1]-f.fz*3.4-f.nz*s*1.9];trafficClearAt(E[0],E[1],25);
- const ep=svRoute(E[0],E[1],70,140);SV.exc=svAgent(svAdd(makeExcavator()),ep||[[E[0]-f.fx*40,E[1]-f.fz*40],E],6,1.3);
- const tp=svRoute(T[0],T[1],90,170);SV.tr1=svAgent(svAdd(makeTipper()),tp||[[T[0]-f.fx*60,T[1]-f.fz*60],T],9);SV.phase='exc_in';SV.t=0;SV.cyc=0;}
+ const ep=svRouteSafe(E[0],E[1],70,140);SV.exc=svAgent(svAdd(makeExcavator()),ep||[[E[0]-f.fx*40,E[1]-f.fz*40],E],6,1.3);
+ const tp=svRouteSafe(T[0],T[1],90,170);SV.tr1=svAgent(svAdd(makeTipper()),tp||[[T[0]-f.fx*60,T[1]-f.fz*60],T],9);SV.phase='exc_in';SV.t=0;SV.cyc=0;}
 function svExcStep(dt,ph){const E=SV.exc,f=svFrame();
  if(ph==='exc_in'){svDrive(E,dt);svDrive(SV.tr1,dt);if(E.done)E.h+=wrapA(car.h-E.h)*Math.min(1,dt*2),E.g.rotation.y=-E.h;if(SV.tr1.done){SV.tr1.h+=wrapA(car.h-SV.tr1.h)*Math.min(1,dt*2);SV.tr1.g.rotation.y=-SV.tr1.h;}
   if(E.done&&SV.tr1.done&&SV.t>2){SV.phase='dig';SV.t=0;SV.cyc=0;say('Kaivinkone kaivaa öljyisen maan kuorma-autoon',2.2);}return;}
@@ -1590,7 +1618,7 @@ function svExcStep(dt,ph){const E=SV.exc,f=svFrame();
     if(ph==='dig'){const fl=SV.tr1.g.userData.fill;fl.visible=true;fl.scale.y=Math.min(0.9,fl.scale.y+0.3);}else if(SV.puddle){SV.puddle.mat.color.setHex(0x6b4a2a);SV.puddle.mat.opacity=0.95;}}}
   else excPose(ud,ph==='dig'?EXP.dump:EXP.reach,EXP.lift,(u-0.86)/0.14);
   if(u>=1){SV.t=0;SV.cyc++;SV.scoop=false;
-   if(ph==='dig'&&SV.cyc>=3){svLeave(SV.tr1);SV.tr1=null;const T=SV.T;const tp=svRoute(T[0],T[1],80,150);const g=svAdd(makeTipper());g.userData.fill.visible=true;g.userData.fill.scale.y=0.9;SV.tr2=svAgent(g,tp||[[T[0]-f.fx*60,T[1]-f.fz*60],T],9);SV.phase='soil_in';say('Kuorma-auto 1 vie öljyisen maan pois – kuorma-auto 2 tuo uutta maata',2.5);}
+   if(ph==='dig'&&SV.cyc>=3){svLeave(SV.tr1);SV.tr1=null;const T=SV.T;const tp=svRouteSafe(T[0],T[1],80,150);const g=svAdd(makeTipper());g.userData.fill.visible=true;g.userData.fill.scale.y=0.9;SV.tr2=svAgent(g,tp||[[T[0]-f.fx*60,T[1]-f.fz*60],T],9);SV.phase='soil_in';say('Kuorma-auto 1 vie öljyisen maan pois – kuorma-auto 2 tuo uutta maata',2.5);}
    else if(ph==='spread'&&SV.cyc>=2){SV.phase='tap';SV.t=0;if(SV.pile){svRm(SV.pile.g);SV.pile=null;}say('Kaivinkone levittää ja taputtelee uuden maan',2);}}
   return;}
  if(ph==='soil_in'){svDrive(SV.tr2,dt);excPose(ud,EXP.lift,EXP.rest,Math.min(1,SV.t));if(SV.tr2.done){SV.tr2.h+=wrapA(car.h-SV.tr2.h)*Math.min(1,dt*2);SV.tr2.g.rotation.y=-SV.tr2.h;if(SV.t>1.5){SV.phase='dump';SV.t=0;}}return;}
@@ -1742,9 +1770,13 @@ function setupReaktori(){if(vk!=='ltm1095')return false;const sp=(MAP.pois||[]).
  // the open yard east of the shop, between the building and Järvenpääntie (checked: no buildings within 2 m, no motor roads)
  let C=null,yaw=0;for(const [dx,dz] of [[35,-31.5],[38,-31.5],[32,-31.5],[35,-28.5],[35,-34.5],[41,-31.5]]){for(const y of [0,0.08,-0.08]){const c={x:b.cx+dx,z:b.cz+dz};if(rkFree(c,y)){C=c;yaw=y;break;}}if(C)break;}
  if(!C)return false;const gC=groundH(C.x,C.z);
- const R={C,yaw,gC,parts:[],slots:[],tks:[],dis:false,g:1,at:null,mv:null,cnt:0,stands:{},spots:{},sigAt:''};JOB.R=R;const W=(u,v)=>rkW(R,u,v);
+ const R={C,yaw,gC,parts:[],slots:[],tks:[],dis:false,g:1,at:null,mv:null,cnt:0,stands:{},spots:{},sigAt:'',gd:false,tokIn:null,tokOut:null,tt:0};JOB.R=R;const W=(u,v)=>rkW(R,u,v);
  R.stands.A=Object.assign(W(8,-8.5),{h:yaw});R.stands.B=Object.assign(W(38,-8.5),{h:yaw});
- R.spots={A:[{u:-8,v:-15},{u:20,v:-15}],B:[{u:26,v:-15},{u:52,v:-15}],R:[{u:8,v:-10.5}]};
+ R.spots={A:[{u:6,v:-16.5},{u:6,v:-21.5}],B:[{u:36,v:-16.5},{u:36,v:-21.5}],R:[{u:10,v:-10.5}]};
+ {const ob=(u,v,hx,hz)=>{const p=W(u,v);const r=obRect(p.x,p.z,yaw,hx,hz,0);r.k='crane';return r;},cc=(u,v,r)=>Object.assign({c:1,k:'crane',r},W(u,v));
+  // LR 1200: crawlers + carbody, superstructure / counterweight swing, boom line on the trestles, hook block slot, reactor foundation
+  R.lrObs=[ob(0,0,4.65,3.85),cc(0,0,7.3),ob(33.05,0,30.45,1.6),cc(59,-3.5,1.3),ob(3,12,5.5,3.5)];}
+ for(let u=-30;u<=RKX;u+=7)for(const v of [-10.5,-16.5,-21.5,-30]){const q=W(u,v);clearTrees(q.x,q.z,5);}
  jobAdd(buildLR(C,yaw,gC));jobAdd(LR.hookM);{const q=W(28,-3);clearTrees(q.x,q.z,46);}
  {const s=labelSpr('LR 1200 – perusosa 45 t (ajoi itse lavetilta)',1.0,0);const p=W(0,0);s.position.set(p.x,gC+12,p.z);jobAdd(s);}
  // supports: carbody top, counterweight tray, trestles (pukit) under the boom line
@@ -1775,14 +1807,14 @@ function setupReaktori(){if(vk!=='ltm1095')return false;const sp=(MAP.pois||[]).
  {const p=W(3,12),gF=groundH(p.x,p.z);const f=makeFoundation();f.position.set(p.x,gF,p.z);f.rotation.y=-yaw;jobAdd(f);addSup({kind:'lr',x:p.x,z:p.z,yaw,hx:5.5,hz:3.5,top:gF+0.6},f);
   R.F={x:p.x,z:p.z,yaw,top:gF+0.6};R.F.mk=placeMk(rectMarker(10,5.6,'Reaktori tähän',{posts:false,ly:7}),p.x,p.z,yaw,gF+0.63);R.F.mk.visible=false;}
  // trucks + parts
- RKTRUCKS.forEach((d,i)=>{const g=jobAdd(makeSemi(d.lbl));g.visible=false;const tk={i,stage:d.st,lbl:d.lbl,g,st:'wait',pi:-1,a:null,parts:[],dslots:[],x:0,z:0,gy:0,yaw};R.tks.push(tk);
+ RKTRUCKS.forEach((d,i)=>{const g=jobAdd(makeSemi(d.lbl));g.visible=false;const tk={i,stage:d.st,lbl:d.lbl,g,st:'wait',pi:-1,a:null,parts:[],dslots:[],x:0,z:0,gy:0,yaw,dim:RKDIM.S};R.tks.push(tk);
   const stk={};for(const [t,lx,lvl] of d.it){const P=RKP[t],lv=lvl||0;const ly=BEDTOP+lv*P.h+P.h/2;
    const l=addLoad({name:t==='tela'?'Tela '+(R.parts.filter(q=>q.type==='tela').length+1):P.n,mass:P.mass,mesh:P.mk(),h:P.h,hx:P.hx,hz:P.hz,x:C.x,y:gC+ly,z:C.z,yaw,sym:Math.PI,damp:0.3,grab:P.boom?2.6:2.2,rig:0.15,
     sl:P.boom?[[P.len/2-0.8,0.8],[-P.len/2+0.8,0.8],[P.len/2-0.8,-0.8],[-P.len/2+0.8,-0.8]]:[[P.hx*0.7,P.hz*0.7],[-P.hx*0.7,P.hz*0.7],[P.hx*0.7,-P.hz*0.7],[-P.hx*0.7,-P.hz*0.7]]});
    Object.assign(l,{type:t,tk,onBed:true,lx,ly,lyaw:0});l.mesh.visible=false;tk.parts.push(l);R.parts.push(l);
    const ds={type:t,tk,lx,lvl:lv,ly,used:null,dis:true,name:P.n.toLowerCase(),need:lv?stk[lx]:null};stk[lx]=ds;R.slots.push(ds);tk.dslots.push(ds);}});
  // reactor transporter
- {const g=jobAdd(makeTransporter());g.visible=false;const tk={i:10,stage:'R',lbl:'ERIKOISKULJETUS',g,st:'wait',pi:-1,a:null,parts:[],dslots:[],x:0,z:0,gy:0,yaw,bed:1.2,hx:8};R.tks.push(tk);R.trp=tk;
+ {const g=jobAdd(makeTransporter());g.visible=false;const tk={i:10,stage:'R',lbl:'ERIKOISKULJETUS',g,st:'wait',pi:-1,a:null,parts:[],dslots:[],x:0,z:0,gy:0,yaw,bed:1.2,hx:8,dim:RKDIM.T};R.tks.push(tk);R.trp=tk;
   const l=addLoad({name:'Reaktori',mass:76,mesh:makeReactor(),h:5.6,hx:4.8,hz:2.55,x:C.x,y:gC+4,z:C.z,yaw,sym:Math.PI,damp:0.35,wind:0.02,grab:2.6,rig:0.3,sl:[[2.6,0.9],[-2.6,0.9],[2.6,-0.9],[-2.6,-0.9]]});
   Object.assign(l,{type:'reactor',tk,onBed:true,lx:0,ly:1.2+2.8,lyaw:0});l.mesh.visible=false;tk.parts.push(l);R.reactor=l;}
  R.total=R.slots.filter(s=>!s.dis).length;
@@ -1791,27 +1823,71 @@ function setupReaktori(){if(vk!=='ltm1095')return false;const sp=(MAP.pois||[]).
  rkCheck(true);return true;}
 JOBSETUP.reaktori=setupReaktori;
 // ---------- trucks ----------
+// Yard layout (local u,v): the trucks come in from the access road in the west (gate RKG), drive east on straight lanes
+// south of both crane stands (v -16.5 inner / -21.5 outer, the transporter at v -10.5), park nose east and leave straight on
+// to the east (RKX) – the routes never cross the cranes. Every step is checked: the truck's 2D rectangle (+1 m margin) against
+// the LTM 1095 (body + outriggers + tail swing), the LR 1200 (crawlers, superstructure swing, boom on its trestles, hook block,
+// foundation) and the other trucks. If the next step is blocked, the truck waits ("Odotan, nosturi tiellä").
+const RKG={u:-24,v:-30},RKX=95,RKMRG=1.0,RKDIM={S:{lf:13.3,lr:7.25,hz:1.25},T:{lf:15.95,lr:8.05,hz:1.5}};
+function rkTRect(t,P){const D=t.dim,p=P||t.g.position;return obRect(p.x,p.z,P?P.h:(t.hh===undefined?t.yaw:t.hh),(D.lf+D.lr)/2,D.hz,(D.lf-D.lr)/2);}
+function rkObs(R,self){const o=craneObs();for(const q of R.lrObs)o.push(q);
+ for(const t of R.tks){if(t===self||!t.g.visible||t.st==='wait'||t.st==='gone')continue;const r=rkTRect(t);r.k='truck';o.push(r);}return o;}
+// blocked if the new pose comes closer than the margin to an obstacle (and closer than now – a truck can always back away)
+function rkBlocked(R,tk,P,cur){const me=rkTRect(tk,P);for(const o of rkObs(R,tk)){const m=o.k==='truck'&&(tk.tblk||0)>4?0.05:RKMRG;const sn=obSep(me,o);if(sn<m&&sn<obSep(cur,o)-1e-4)return o.k;}return null;}
+function rkWait(R,tk,k,dt){tk.blk=(tk.blk||0)+dt;tk.bk=k;if(k==='truck')tk.tblk=(tk.tblk||0)+dt;
+ if(k==='crane'&&tk.blk>1.5&&R.tt-(tk.saidT===undefined?-99:tk.saidT)>12){tk.saidT=R.tt;say('🚚 '+(tk.stage==='R'?'Erikoiskuljetuksen kuljettaja':'Rekkakuski')+': "Odotan, nosturi tiellä."',2.5);}}
+function rkGo(tk,dt){tk.blk=0;tk.bk=null;if(tk.tblk)tk.tblk=Math.max(0,tk.tblk-(dt||1)*0.5);}
+// yard driving: the cab front follows the polyline, the body is the chord back to the rear (no swing-out at the turns)
+function rkYA(pts,D,vmax){const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));return {pts,cum,len:cum[cum.length-1],s:D.lf+D.lr,v:0,vmax,done:false};}
+function rkPP(y,s){const c=y.cum,p=y.pts;s=Math.max(0,Math.min(y.len,s));let i=1;while(i<c.length-1&&c[i]<s)i++;const L=(c[i]-c[i-1])||1,u=(s-c[i-1])/L;return [p[i-1][0]+(p[i][0]-p[i-1][0])*u,p[i-1][1]+(p[i][1]-p[i-1][1])*u];}
+function rkYPose(y,D,s){const F=rkPP(y,s),B=rkPP(y,s-D.lf-D.lr);let dx=F[0]-B[0],dz=F[1]-B[1];const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;return {x:F[0]-dx*D.lf,z:F[1]-dz*D.lf,h:Math.atan2(dz,dx)};}
+function rkPlace(tk,P){tk.hh=P.h;tk.g.position.set(P.x,groundH(P.x,P.z),P.z);tk.g.rotation.y=-P.h;}
+function rkYStep(R,tk,dt){const y=tk.y,D=tk.dim;const left=y.len-y.s;const vm=Math.min(y.vmax,Math.max(1.0,Math.sqrt(4*Math.max(0,left))));y.v+=Math.max(-4*dt,Math.min(2*dt,vm-y.v));
+ const s2=Math.min(y.len,y.s+Math.max(0.05,y.v)*dt);const P=rkYPose(y,D,s2);const b=rkBlocked(R,tk,P,rkTRect(tk));if(b){y.v=0;rkWait(R,tk,b,dt);return;}
+ rkGo(tk,dt);y.s=s2;rkPlace(tk,P);if(y.s>=y.len-1e-3)y.done=true;}
+function rkRStep(R,tk,dt){const a=tk.a,cur=rkTRect(tk),st=[a.i,a.s,a.v,a.trav,a.h];svDrive0(a,dt);const p=tk.g.position;const P={x:p.x,z:p.z,h:a.h};
+ const b=rkBlocked(R,tk,P,cur);if(!b){rkGo(tk,dt);tk.hh=a.h;return;}
+ // far out on the public road a leaving truck that is stuck nose to nose with another one just drives off the map (no overlap)
+ if(b==='truck'&&tk.st==='out'&&(tk.blk||0)>2&&Math.hypot(p.x-R.C.x,p.z-R.C.z)>80){rkGone(R,tk);return;}[a.i,a.s,a.v,a.trav,a.h]=st;a.done=false;a.v=0;svPlace(a);a.h=st[4];tk.g.rotation.y=-a.h;tk.hh=a.h;rkWait(R,tk,b,dt);}
 function rkSpotW(R,tk){const sp=R.spots[tk.stage][tk.pi];return rkW(R,sp.u,sp.v);}
-function rkDispatch(R,tk,pi){tk.pi=pi;const sp=R.spots[tk.stage][pi];const p1=rkW(R,sp.u-24,sp.v-8),p2=rkW(R,sp.u-9,sp.v),S=rkW(R,sp.u,sp.v);
- let pts=svRoute(p1.x,p1.z,100,220);if(!pts||pts.length<2){const f=rkW(R,sp.u-140,sp.v-30);pts=[[f.x,f.z],[p1.x,p1.z]];}pts.push([p2.x,p2.z],[S.x,S.z]);
- tk.a=svAgent(tk.g,pts,8,1.5);tk.from=pts[0];tk.st='in';tk.g.visible=true;for(const l of tk.parts)if(l.onBed)l.mesh.visible=true;rkRide(tk);}
-function rkRide(tk){const h=tk.a?tk.a.h:tk.yaw,c=Math.cos(h),s=Math.sin(h),p=tk.g.position;
+function rkDispatch(R,tk,pi){tk.pi=pi;const G=rkW(R,RKG.u,RKG.v);R.lastDisp=R.tt;
+ let pts=null;for(let k=0;k<10;k++){const p=svRoute(G.x,G.z,100,220);if(!p)break;pts=p;if(R.tks.every(t=>t===tk||!t.g.visible||t.st==='gone'||t.st==='wait'||Math.hypot(t.g.position.x-p[0][0],t.g.position.z-p[0][1])>45))break;}if(!pts||pts.length<2){const f=rkW(R,RKG.u-120,RKG.v-20);pts=[[f.x,f.z],[G.x,G.z]];}
+ tk.a=svAgent(tk.g,pts,8,1.9);tk.hh=tk.a.h;tk.from=pts[0];tk.st='in';tk.leg='road';tk.y=null;tk.blk=0;tk.bk=null;tk.clr=0;tk.g.visible=true;for(const l of tk.parts)if(l.onBed)l.mesh.visible=true;rkRide(tk);}
+function rkYardIn(R,tk){const D=tk.dim,sp=R.spots[tk.stage][tk.pi],h=tk.hh,p=tk.g.position,c=Math.cos(h),s=Math.sin(h);
+ const pts=[[p.x-c*D.lr,p.z-s*D.lr],[p.x+c*D.lf,p.z+s*D.lf]];const add=(u,v)=>{const q=rkW(R,u,v);pts.push([q.x,q.z]);};
+ add(tk.stage==='R'?-16:-10,sp.v);add(sp.u+D.lf,sp.v);tk.y=rkYA(pts,D,6);tk.leg='yard';R.tokIn=tk;}
+function rkRide(tk){const h=tk.hh===undefined?tk.yaw:tk.hh,c=Math.cos(h),s=Math.sin(h),p=tk.g.position;
  for(const l of LOADS){if(l.tk!==tk||!l.onBed||l.att)continue;l.mesh.position.set(p.x+l.lx*c,p.y+l.ly,p.z+l.lx*s);l.yaw=h+(l.lyaw||0);l.mesh.rotation.y=-l.yaw;}}
-function rkPark(R,tk){const S=rkSpotW(R,tk),gy=groundH(S.x,S.z);tk.x=S.x;tk.z=S.z;tk.gy=gy;tk.yaw=R.yaw;tk.a.h=R.yaw;tk.g.position.set(S.x,gy,S.z);tk.g.rotation.y=-R.yaw;tk.st='park';
+function rkPark(R,tk){const S=rkSpotW(R,tk),gy=groundH(S.x,S.z);tk.x=S.x;tk.z=S.z;tk.gy=gy;tk.yaw=R.yaw;tk.hh=R.yaw;tk.g.position.set(S.x,gy,S.z);tk.g.rotation.y=-R.yaw;tk.st='park';tk.leg='';tk.clr=0;rkGo(tk);
  tk.sup=addSup({kind:'bed',x:S.x,z:S.z,yaw:R.yaw,hx:tk.hx||7.25,hz:tk.stage==='R'?1.5:1.25,top:gy+(tk.bed||BEDTOP)},tk.g);rkRide(tk);
  say('🚚 '+(tk.stage==='R'?'Erikoiskuljetus saapui: reaktori 76 t':'Rekka saapui: '+tk.lbl.toLowerCase()),2.2);}
-function rkLeave(R,tk){const i=SUPS.indexOf(tk.sup);if(i>=0)SUPS.splice(i,1);const sp=R.spots[tk.stage][tk.pi],E=rkW(R,sp.u+14,sp.v-8);
- let pts=tk.from?svRoute(tk.from[0],tk.from[1],0,0,[E.x,E.z]):null;if(!pts||pts.length<2){const f=rkW(R,sp.u+150,sp.v-30);pts=[[E.x,E.z],[f.x,f.z]];}pts.unshift([tk.x,tk.z]);
- tk.a=svAgent(tk.g,pts,9,1.5);tk.a.h=R.yaw;tk.st='out';}
-function rkTruckEmpty(R,tk){if(tk.stage==='R'||!R.dis)return tk.parts.every(l=>!l.onBed||l.tk!==tk);return tk.dslots.every(s=>!!s.used);}
-function rkTrucks(R,dt){for(const tk of R.tks){if(tk.st==='in'||tk.st==='out'){svDrive(tk.a,dt);rkRide(tk);if(tk.a.done){if(tk.st==='in')rkPark(R,tk);else{tk.st='gone';tk.g.visible=false;for(const l of LOADS)if(l.tk===tk&&l.onBed)l.mesh.visible=false;}}}
-  else if(tk.st==='park'&&rkTruckEmpty(R,tk))rkLeave(R,tk);}
+function rkLeave(R,tk){const i=SUPS.indexOf(tk.sup);if(i>=0)SUPS.splice(i,1);const D=tk.dim,sp=R.spots[tk.stage][tk.pi],h=R.yaw,c=Math.cos(h),s=Math.sin(h);
+ const pts=[[tk.x-c*D.lr,tk.z-s*D.lr],[tk.x+c*D.lf,tk.z+s*D.lf]];const add=(u,v)=>{const q=rkW(R,u,v);pts.push([q.x,q.z]);};
+ if(tk.stage==='R'){add(28,-30);add(RKX,-30);}else add(RKX,sp.v); // transporter: steep dip south first, so the body chord stays clear of stand B
+ tk.y=rkYA(pts,D,7);tk.st='out';tk.leg='yard';R.tokOut=tk;rkGo(tk);
+ say('🚚 '+(tk.stage==='R'?'Erikoiskuljetus':'Rekka')+' lähtee – '+(R.dis&&tk.stage!=='R'?'kuorma sidottu':'lava tyhjä'),1.8);}
+function rkRoadOut(R,tk){const p=tk.g.position,E=rkW(R,RKX+220,-40);let pts=svRoute(E.x,E.z,0,0,[p.x,p.z]); // away to the east, not back towards the arriving trucks
+ if(!pts||pts.length<2){const f=rkW(R,RKX+150,-40);pts=[[p.x,p.z],[f.x,f.z]];}tk.a=svAgent(tk.g,pts,9,1.9);tk.a.h=tk.hh;tk.leg='road';}
+// a part counts as lifted off the bed when it is no longer over the truck and, while still on the hook, its bottom is > 1 m above the bed
+function rkOffBed(tk,l){if(l.tk===tk&&l.onBed&&!l.att)return false;const p=l.mesh.position;const over=obSep(obRect(p.x,p.z,l.yaw,l.hx,l.hz,0),rkTRect(tk))<0.3;
+ if(l.att)return !over&&(p.y-l.h/2)>tk.gy+(tk.bed||BEDTOP)+1.0;return !over;}
+function rkTruckEmpty(R,tk,dt){let ok;if(tk.stage==='R'||!R.dis)ok=tk.parts.every(l=>rkOffBed(tk,l));
+ else{const L=CR.load;ok=tk.dslots.every(s=>!!s.used)&&!(L&&(L.tk===tk||obSep(obRect(L.mesh.position.x,L.mesh.position.z,L.yaw,L.hx,L.hz,0),rkTRect(tk))<0.3));}
+ tk.clr=ok?(tk.clr||0)+(dt||0):0;return tk.clr>1.2;}
+function rkGone(R,tk){tk.st='gone';tk.leg='';tk.g.visible=false;if(R.tokOut===tk)R.tokOut=null;if(R.tokIn===tk)R.tokIn=null;for(const l of LOADS)if(l.tk===tk&&l.onBed)l.mesh.visible=false;}
+function rkTrucks(R,dt){R.tt=(R.tt||0)+dt;
+ for(const tk of R.tks){
+  if(tk.st==='in'){if(tk.leg==='road'){rkRStep(R,tk,dt);if(tk.a.done)tk.leg='gate';}
+   if(tk.leg==='gate'){if(!R.tokIn)rkYardIn(R,tk);}else if(tk.leg==='yard'){rkYStep(R,tk,dt);if(tk.y.done){R.tokIn=null;rkPark(R,tk);}}rkRide(tk);}
+  else if(tk.st==='out'){if(tk.leg==='yard'){rkYStep(R,tk,dt);if(tk.y.done)rkRoadOut(R,tk);}
+   else if(tk.leg==='road'){rkRStep(R,tk,dt);if(R.tokOut===tk&&tk.a.trav>35)R.tokOut=null;if(tk.a.done)rkGone(R,tk);}rkRide(tk);}
+  else if(tk.st==='park'){if(rkTruckEmpty(R,tk,dt)&&!R.tokOut)rkLeave(R,tk);}}
  const ph=JOB.phase;if(ph==='done')return;const Q=R.dis?RKQ.dis:RKQ.asm;
  const parked=st=>R.tks.some(t=>t.stage===st&&t.st==='park');
- const act={A:R.dis?(ph==='dis'&&R.g>=2&&!parked('B')):(ph==='asm'||ph==='drive'),B:R.dis?ph==='dis':(ph==='asm'&&R.g>=4&&!parked('A'))};
- for(const st of ['A','B']){if(!act[st])continue;for(let pi=0;pi<2;pi++){if(R.tks.some(t=>t.stage===st&&t.pi===pi&&(t.st==='in'||t.st==='park')))continue;
+ const act={A:R.dis?(ph==='dis'&&R.g>=2&&!parked('B')):(ph==='asm'||ph==='drive'),B:R.dis?(ph==='dis'&&(R.trp.st==='gone'||R.trp.st==='wait')):(ph==='asm'&&R.g>=4&&!parked('A'))};
+ for(const st of ['A','B']){if(!act[st])continue;for(let pi=0;pi<2;pi++){if(R.tt-(R.lastDisp===undefined?-99:R.lastDisp)<8)break;if(R.tks.some(t=>t.stage===st&&t.pi===pi&&(t.st==='in'||t.st==='park')))continue;
   const nx=Q[st].map(i=>R.tks[i]).find(t=>t.st==='wait');if(nx)rkDispatch(R,nx,pi);}}
- if((ph==='raise'||ph==='lr')&&R.trp.st==='wait')rkDispatch(R,R.trp,0);}
+ if((ph==='raise'||ph==='lr')&&R.trp.st==='wait'&&R.tt-(R.lastDisp===undefined?-99:R.lastDisp)>=8)rkDispatch(R,R.trp,0);}
 // ---------- progress / gating ----------
 function rkPlaced(R){return R.dis?R.parts.filter(l=>l.type!=='reactor'&&l.fixed).length:R.slots.filter(s=>!s.dis&&s.used).length;}
 function rkNext(R){if(R.dis){const ord=['hook','head','r3','r6','r12','juuri','cw','keski','tela'];for(const t of ord){const l=R.parts.filter(q=>q.type===t&&!q.fixed).sort((a,b)=>b.mesh.position.y-a.mesh.position.y)[0];if(l)return l.name.toLowerCase();}return '';}
@@ -1819,8 +1895,8 @@ function rkNext(R){if(R.dis){const ord=['hook','head','r3','r6','r12','juuri','c
 function rkAt(R){for(const k of ['A','B']){const s=R.stands[k];if(Math.hypot(car.x-s.x,car.y-s.z)<4.5&&Math.abs(Math.sin(car.h-R.yaw))<0.35)return k;}return null;}
 function rkCheck(init){const R=JOB.R;if(!R)return;const ph=JOB.phase;
  let g=5;if(!R.dis){for(const s of R.slots)if(!s.dis&&!s.used)g=Math.min(g,ASMG[s.type]);}else{for(const l of R.parts)if(l.type!=='reactor'&&!l.fixed)g=Math.min(g,DISG[l.type]);}
- if(g!==R.g&&!init&&g<5){const nm=(R.dis?RKGD:RKGN)[g];say('✔ Vaihe valmis! Seuraavaksi '+nm+(standOf(g)!==standOf(R.g)?' – nosta tukijalat (T) ja siirrä nosturi paikkaan '+standOf(g)+' (J = siirto)':''),4.5);}
- R.g=g;const at=rkAt(R);const want=(ph==='asm'||ph==='dis'||ph==='drive')&&g<5?standOf(g):null;
+ if(g!==R.g&&!init&&g<5&&R.g<5&&R.gd===R.dis){const nm=(R.dis?RKGD:RKGN)[g];say('✔ Vaihe valmis! Seuraavaksi '+nm+(standOf(g)!==standOf(R.g)?' – nosta tukijalat (T) ja siirrä nosturi paikkaan '+standOf(g)+' (J = siirto)':''),4.5);}
+ R.g=g;R.gd=R.dis;const at=rkAt(R);const want=(ph==='asm'||ph==='dis'||ph==='drive')&&g<5?standOf(g):null;
  if(!init&&want&&at===want&&R.at!==want&&ph!=='drive'&&CR.state==='drive')say('Nosturi paikassa '+want+' – laske tukijalat (T)',2.2);R.at=at;R.mv=want&&at!==want?want:null;
  if(R.stands.A.mk){R.stands.A.mk.visible=want==='A'&&at!=='A';R.stands.B.mk.visible=want==='B'&&at!=='B';}
  if(ph==='asm'&&g===5&&!CR.load)rkRaise(R);
@@ -1836,7 +1912,7 @@ function rkAnimDone(R,end){LR.anim=null;JOB.fast=false;
   say('Puomi pystyssä! Ohjaat nyt LR 1200:aa – sama ohjainasettelu: oikea '+hoistUpKey()+' = vinssi ylös, ← puomi ylös, → puomi alas, A/D kääntö (ei teleskooppia).\nNosta reaktori (76 t) lavetilta perustukselle – pidä säde alle ~16 m!',6);}
  else{LR.boom.visible=false;LR.hookM.visible=false;lrLines();R.dis=true;JOB.phase='dis';
   for(const l of R.parts){if(l.type==='reactor')continue;l.fixed=false;l.onBed=false;l.tk=null;if(ASMG[l.type]===4||l.type==='cw')l.mesh.visible=true;}LR.cw.visible=false;
-  for(const tk of R.tks)if(tk.stage!=='R'){tk.st='wait';tk.pi=-1;tk.parts=[];}
+  for(const tk of R.tks)if(tk.stage!=='R'){if(tk.st!=='gone')rkGone(R,tk);tk.st='wait';tk.pi=-1;tk.parts=[];tk.y=null;tk.clr=0;rkGo(tk);}
   say('Puomi maassa pukeilla. Purku: nosta koukkupylpyrä ja puomin osat rekkoihin (paikka B), sitten painot ja telat (paikka A).',5);rkCheck();}}
 // ---------- hooks from 65/66 ----------
 function rkFreeSlot(R,l){return R.slots.some(s=>s.dis&&s.type===l.type&&!s.used&&s.tk&&s.tk.st==='park'&&(!s.need||s.need.used));}
@@ -1866,7 +1942,7 @@ function rkRelease(l){const R=JOB.R;const sl=rkSlotFor(l),p=l.mesh.position;if(!
  const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);let msg;if(R.dis)msg='✔ '+l.name+' rekassa';else if(l.type==='tela')msg='🔒 '+l.name+' lukittu: '+s.name;else if(RKP[l.type].boom){const i=R.boomSlots.indexOf(s),nb=[R.boomSlots[i-1],R.boomSlots[i+1]].filter(q=>q&&q.used).map(q=>q.name);msg='🔩 '+cap(s.name)+' tapitettu'+(nb.length?' – liitetty: '+nb.join(' + '):'');}
  else msg='✔ '+cap(s.name)+' paikallaan';
  say(msg+' (+20) · '+rkPlaced(R)+'/'+R.total,2.4);dustBurst(p.x,p.y-l.h/2,p.z,3,1);rkCheck();}
-function rkUpdate(dt){const R=JOB.R;if(!R||!LR.root)return;for(const l of LOADS)if(l.att)l.onBed=false;rkTrucks(R,dt);
+function rkUpdate(dt){const R=JOB.R;if(!R||!LR.root)return;for(const l of LOADS)if(l.att)l.onBed=false;rkTrucks(R,dt);if(window.__rkMon)window.__rkMon(R,dt);
  if(LR.anim){const A=LR.anim;A.t+=dt*(JOB.fast?4:1);const u=ease(Math.min(1,A.t/A.dur));const ds=wrapA(A.s1-A.s0);
   // lowering: slew back first, then the boom down; raising: boom only
   if(A.end==='dis'){const k1=Math.min(1,A.t/(A.dur*0.3)),k2=Math.max(0,(A.t-A.dur*0.3)/(A.dur*0.7));LR.sl=A.s0+ds*ease(k1);LR.lf=A.l0+(A.l1-A.l0)*ease(Math.min(1,k2));}
@@ -1888,25 +1964,27 @@ function rkHud(ph,crane){const R=JOB.R;if(!R||JOB.phase==='drive'||JOB.phase==='
 function rkStep(){const R=JOB.R;if(!R||(JOB.phase!=='asm'&&JOB.phase!=='dis'))return '';const n=rkPlaced(R)+1,N=R.total;if(n>N)return '';
  return (R.dis?'Purku ':'Vaihe ')+n+'/'+N+(CR.load?'':' – seuraavaksi '+rkNext(R))+': ';}
 function rkRadio(){const R=JOB.R;if(!R)return null;const ph=JOB.phase;if(ph==='raise')return {t:'LR 1200 nostaa puomia – pysy kaukana puomin alta!',g:'wait'};if(ph==='lower')return {t:'LR 1200 laskee puomia – odotetaan.',g:'wait'};
+ {const wt=R.tks.find(t=>t.bk==='crane'&&t.blk>1.5);if(wt)return {t:(wt.stage==='R'?'Erikoiskuljetus':'Rekkakuski')+': "Odotan, nosturi tiellä." Siirrä nosturi pois rekan reitiltä.',g:'wait'};}
  if(R.mv)return {t:'Siirrä nosturi paikkaan '+R.mv+' – tukijalat ylös (T) ja aja merkitylle paikalle.',g:'wait'};
  if(ph==='lr'&&R.reactor.onBed&&R.trp.st!=='park')return {t:'Odotetaan erikoiskuljetusta…',g:'wait'};return null;}
 // ---------- debug helpers (TA.rkAuto / TA.reaktoriPhase / TA.lr) ----------
-function rkFlush(tk){if(tk.st==='in'&&tk.a){tk.a.i=tk.a.pts.length-2;tk.a.s=1e4;tk.a.trav=tk.a.total;}}
-function rkAuto(k){const R=JOB.R;if(!R)return 0;let n=0;k=k||1;for(const tk of R.tks)rkFlush(tk);rkTrucks(R,0.02);
+// instant debug flush (no driving): arriving trucks jump to their spot, empty ones leave at once
+function rkFlush(tk){const R=JOB.R;if(tk.st==='in'){if(R.tokIn===tk)R.tokIn=null;rkPark(R,tk);}else if(tk.st==='out')rkGone(R,tk);else if(tk.st==='park'&&rkTruckEmpty(R,tk,2)){const i=SUPS.indexOf(tk.sup);if(i>=0)SUPS.splice(i,1);rkGone(R,tk);}}
+function rkAuto(k,drive){const R=JOB.R;if(!R)return 0;let n=0;k=k||1;const fl=()=>{if(!drive){R.lastDisp=-99;for(const tk of R.tks)rkFlush(tk);}};fl();rkTrucks(R,0.02);
  while(n<k){let done=false;rkCheck();
   for(const l of R.parts){if(l.type==='reactor'||l.fixed||l.att)continue;if((R.dis?DISG:ASMG)[l.type]!==R.g)continue;if(l.tk&&l.onBed&&l.tk.st!=='park')continue;
    const sl=rkSlotFor(l);if(!sl)continue;if(R.dis&&rkCovered(R,l))continue;l.onBed=false;l.mesh.visible=true;l.mesh.position.set(sl.x,sl.top+l.h/2,sl.z);l.yaw=sl.yaw;rkRelease(l);if(l.fixed){n++;done=true;break;}}
-  if(!done)break;for(const tk of R.tks)rkFlush(tk);rkTrucks(R,0.02);rkTrucks(R,0.02);for(const tk of R.tks)rkFlush(tk);rkTrucks(R,0.02);}
+  if(!done)break;fl();rkTrucks(R,0.02);rkTrucks(R,0.02);fl();rkTrucks(R,0.02);fl();rkTrucks(R,0.02);}
  return n;}
 function reaktoriPhase(n){if(n<=1){craneReset();endJob();return newJob('reaktori');}
  if(!JOB.active||JOB.kind!=='reaktori')reaktoriPhase(1);const R=JOB.R;if(!R)return false;
  if(JOB.phase==='drive')JOB.phase='asm';
  if(n>=2&&JOB.phase==='asm'){if(CR.load){CR.load.att=false;CR.load=null;}
   for(const g of [1,2,3,4]){for(const s of R.slots){if(s.dis||s.used||ASMG[s.type]!==g)continue;const l=R.parts.find(q=>q.type===s.type&&!q.fixed);if(!l)continue;l.onBed=false;l.tk=null;l.mesh.visible=true;l.mesh.position.set(s.x,s.top+l.h/2,s.z);l.yaw=s.yaw;l.mesh.rotation.y=-l.yaw;l.fixed=true;s.used=l;l.slot=s;if(s.mk)s.mk.visible=false;}}
-  for(const tk of R.tks)if(tk.stage!=='R'){tk.st='gone';tk.g.visible=false;const i=SUPS.indexOf(tk.sup);if(i>=0)SUPS.splice(i,1);}
+  for(const tk of R.tks)if(tk.stage!=='R'){const i=SUPS.indexOf(tk.sup);if(i>=0)SUPS.splice(i,1);rkGone(R,tk);}
   rkCheck();if(JOB.phase==='asm')rkRaise(R);}
  if(n>=3&&(JOB.phase==='raise'||JOB.phase==='lr')){if(JOB.phase==='raise'){LR.anim.t=LR.anim.dur;rkUpdate(0.01);}
-  const l=R.reactor;if(CR.load===l){l.att=false;CR.load=null;CR.landed=true;}if(R.trp.st==='wait'||R.trp.st==='in'){R.trp.st='park';}
+  const l=R.reactor;if(CR.load===l){l.att=false;CR.load=null;CR.landed=true;}if(R.trp.st==='wait'||R.trp.st==='in'){if(R.tokIn===R.trp)R.tokIn=null;R.trp.pi=0;rkPark(R,R.trp);}
   l.onBed=false;l.mesh.visible=true;l.mesh.position.set(R.F.x,R.F.top+l.h/2,R.F.z);l.yaw=R.F.yaw;rkRelease(l);}
  if(n>=4&&JOB.phase==='lower'){LR.anim.t=LR.anim.dur;rkUpdate(0.01);}
  return JOB.phase;}
@@ -2481,7 +2559,7 @@ window.TA={get car(){return car;},CR,JOY,craneInput,JOB,TR,LOADS,SUPS,craneAim,j
  toOrder(i){const o=pzOpen()[i||0];if(o)this.setPos(o.x,o.y,car.h);},toPizza(){this.setPos(PZPICK.rx,PZPICK.ry,PZPICK.h);},
  toSite(){if(!JOB.active)return;const s=JOB.site;const nr=nearestRoad(s.x,s.y);let h=0;if(nr.r){const p=nr.r.p;let bi=0,bd=1e9;p.forEach((q,i)=>{const d=Math.hypot(q[0]-s.x,q[1]-s.y);if(d<bd){bd=d;bi=i;}});const a=p[Math.max(0,bi-1)],b=p[Math.min(p.length-1,bi+1)];h=Math.atan2(b[1]-a[1],b[0]-a[0]);}this.setPos(s.x,s.y,h);}};
 Object.assign(window.TA,{inWater,waters,SV,failHose,failUrea,veneMats,matsOk,softGround,CRS,CS,capAt,boomLen,buildMenu,svReset,get V(){return V;},set vk(v){vk=v;V=VEH[v];CFG.vk=v;},get vk(){return vk;},RADIO,radioToggle,radioCalc,jobSlotFor,ldGrab,pivA,loadHitsBuilding,bldAt,bInfo,blds,jobRelease,finishJob,get home(){return MAP.home;},
- reaktoriPhase,rkAuto,LR,rkW,rkSlotFor,rkCanHook,lrTake,jobUpdate});
+ reaktoriPhase,rkAuto,LR,rkW,rkSlotFor,rkCanHook,lrTake,jobUpdate,obRect,obSep,craneObs,rkTRect,rkObs,rkTruckEmpty,craneHook,craneAim,get rkMon(){return window.__rkMon;}});
 Object.defineProperty(window.TA,'lr',{get:()=>lrInfo()});
 applyEnv();applyTreeDensity();
 if(QS.get('auto')==='1')startGame();
