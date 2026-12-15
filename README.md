@@ -117,6 +117,27 @@ käynnistys vaatii nettiyhteyden. Toimii tietokoneella ja puhelimessa (kosketuso
 
 Grafiikan voi valita valikosta: **kevyt** puhelimille tai **normaali**.
 
+## Uutta 15.12.2026 (erä 2)
+
+- **Päävalikko**: vaihe 1 valitaan isoista korteista *Nosturi* tai *Muu ajoneuvo*. Pelitavat näytetään valinnan mukaan
+  (nosturikeikka vain nostureille, pizzalähetti muille). Valinta, ajoneuvo ja pelitapa muistetaan kategorioittain.
+- **LTM 1095-5.1 ”Syömähammas”**: viisiakselinen nosturi, 50 m kuusiosainen teleskooppipuomi, max 95 t, tukijalat 7,8 × 8,1 m.
+  Kuormitustaulukko on LTM 1060:n pelimalli skaalattuna ×1,9 (pitkällä puomilla jyrkempi vähennys): noin 16 t / 20 m,
+  9 t / 30 m ja 3,4 t / 45 m täydellä puomilla. Kaikki nosturikeikat toimivat molemmilla nostureilla.
+- **Vastapainojen ballastointi** (molemmat nosturit): kun tukijalat ovat alhaalla, ylävaunu kääntyy 180° taakse,
+  vastapainosylinterit laskeutuvat täkillä lepääviin painoihin, nostavat ne ylävaunun perään ja ylävaunu kääntyy takaisin.
+  T uudelleen = käänteinen järjestys ennen tukijalkojen nostoa. H nopeuttaa. Ilman vastapainoja sallittu kuorma on vain 5 %.
+- **Uusi keikka: Veneen vesillelasku** Tupoksen uimapaikalla. Ranta on pehmeää: ilman tukilevyjä tukijalka uppoaa ja
+  nosturi kallistuu – nosta jalat (T) ja aseta tukilevyt (U, 4 × 0,3 t). Vene (3,5 t, 9 m) nostetaan trailerilta veteen
+  merkittyyn kohtaan, jossa se jää kellumaan.
+- **Huoltoviat** (valikossa päälle/pois, oletus päällä): kaikkipyöräohjauksen (Shift) käyttö rikkoo noin joka neljännellä
+  kerralla takapyöräohjauksen hydrauliikkaletkun. Ajo pysähtyy, alle syntyy öljylammikko ja asentaja tulee pitkällä
+  Sprinterillä vaihtamaan letkun, lisäämään öljyn ja levittämään imeytysainetta. Noin 40 %:ssa tapauksista tarvitaan
+  maanvaihto: kaivinkone kaivaa öljyisen maan kuorma-autoon, toinen kuorma-auto tuo uutta maata ja kaivinkone levittää sen.
+  Noin joka kahdeksannella keikalla ajon aikana tulee AdBlue-vika (tehonrajoitus 50 %, merkkivalo LICCONissa), jonka
+  asentaja korjaa vaihtamalla ureasuuttimen. Keikan aika pysähtyy huollon ajaksi. H nopeuttaa.
+- Testitilassa (`?auto=1`) peli ei kirjoita mitään yhteiseen pistetauluun.
+
 ## Ohjaus
 
 - Nuolet tai WASD: ajo
@@ -127,6 +148,7 @@ Grafiikan voi valita valikosta: **kevyt** puhelimille tai **normaali**.
 - N: Pizzalähetissä seuraava kohde, nosturikeikalla merkinantajan ohjeet näkyviin tai piiloon
 - + ja −: zoomaus
 - Nosturi: T tukijalat, WASD vasen ohjain, nuolet oikea ohjain, G, K/L (kuorman kääntö) ja H (rakennuksen nopeutus), katso yllä
+- U: tukilevyt tukijalkojen alle (venekeikka, pehmeä ranta)
 - J tai ⏭ Keikalle: nosturi suoraan nosturikeikan työmaalle
 - O tai Backspace (📞-painike): kieltäydy nosturikeikasta, ajojärjestelijä antaa toisen keikan
 
