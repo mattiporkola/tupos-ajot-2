@@ -138,6 +138,15 @@ Grafiikan voi valita valikosta: **kevyt** puhelimille tai **normaali**.
   asentaja korjaa vaihtamalla ureasuuttimen. Keikan aika pysähtyy huollon ajaksi. H nopeuttaa.
 - Testitilassa (`?auto=1`) peli ei kirjoita mitään yhteiseen pistetauluun.
 
+## Uutta 15.12.2026 (erä 3): megakeikka LR 1200 + reaktori
+
+- Uusi nosturikeikka **reaktori** (vain LTM 1095 "Syömähammas", kierrossa harvinaisena, paino 0,3). LTM 1060:lla ajojärjestelijä kertoo, että keikka vaatii Syömähampaan, ja antaa toisen keikan.
+- Paikka: Sale Tupoksen itäpiha (vapaa alue n. 76 × 41 m, ei rakennuksia 2 m:n sisällä, ei ajoteitä).
+- Vaihe 1 – kokoaminen LTM 1095:llä: 10 rekkaa tulee teitä pitkin kaksi kerrallaan (telat 2 × 18 t, keskiballasti 2 × 10 t, vastapainot 7 × 10 t, puomin juuri 7 m, ristikot 3 × 12 m + 6 m + 3 m, pää 8 m, koukkupylpyrä). Nosturin paikka A (telat ja painot) ja paikka B (puomi pukeille); J siirtää nosturin paikasta toiseen, kun tuet ovat ylhäällä. Osat lukittuvat/tapittuvat merkittyihin kohtiin, merkinantaja numeroi vaiheet ("Vaihe 3/19 – seuraavaksi vasen tela") ja HUD näyttää etenemispalkin.
+- Vaihe 2 – LR 1200 nostaa 60 m ristikkopuomin pystyyn (animaatio, H nopeuttaa) ja pelaaja ohjaa LR 1200:aa samoilla ohjaimilla (ei teleskooppia). LICCON: n. 81 t @ 16 m. 76 t reaktori tulee moniakselisella erikoiskuljetuksella ja lasketaan betoniperustukselle.
+- Vaihe 3 – purku: LR laskee puomin, LTM 1095 lastaa osat takaisin rekkoihin (ylin vastapaino ensin), rekat lähtevät täysinä.
+- Debug: `TA.reaktoriPhase(n)` (1 = alku, 2 = puomi nousee / LR-ohjaus, 3 = reaktori paikallaan → purku, 4 = purku alkaa), `TA.lr` (tila), `TA.rkAuto(k)` (siirtää k seuraavaa osaa paikalleen).
+
 ## Ohjaus
 
 - Nuolet tai WASD: ajo
