@@ -1436,18 +1436,20 @@ function radioUpdate(dt){const el=document.getElementById('radio');if(!el)return
 // ---------- Huoltoviat (nosturit): takapyöräohjauksen hydrauliikkaletku ja AdBlue-ureasuutin ----------
 // Hose: every use of the all-wheel steering (Shift edge while driving a crane) has a 25 % chance to burst the hose. The crane
 // stops, an oil puddle grows under it, a mechanic arrives in a long white Sprinter, changes the hose, tops up the oil and
-// spreads absorbent. In ~40 % of the cases the oil has soaked into the ground: an excavator digs the soil onto truck 1,
+// then asks the driver to move the crane about its own length off the puddle (nobody can absorb oil or change soil under a
+// crane; target box + max 5 km/h, automatic after 25 s or H; outriggers are lifted first) and only then spreads absorbent. In ~40 % of the cases the oil has soaked into the ground: an excavator digs the soil onto truck 1,
 // truck 2 brings new soil and the excavator spreads and pats it. Urea: ~1/8 of the jobs get an AdBlue fault on the way
 // (power limited to 50 %: top speed and crane speeds); the same mechanic changes the nozzle. The job timer is frozen
 // while a fault is being handled. H = ×4. Menu setting "Huoltoviat" (CFG.faults). Debug: TA.failHose(ground), TA.failUrea().
 const SV={active:false,kind:'',phase:'',t:0,stop:false,urea:false,fast:false,uses:0,fails:0,ureaAt:0,ureaDist:0,lastS:false,ground:false,
- van:null,mech:null,exc:null,tr1:null,tr2:null,puddle:null,pile:null,panel:null,leavers:[],objs:[],lines:[],lineT:0,lastNow:0,cyc:0,side:1,done:[],wd:{replan:0,snap:0,park:0}};
+ van:null,mech:null,exc:null,tr1:null,tr2:null,puddle:null,pile:null,panel:null,leavers:[],objs:[],lines:[],lineT:0,lastNow:0,cyc:0,side:1,done:[],wd:{replan:0,snap:0,park:0,mvfail:0,mvauto:0,mvplayer:0,stowreset:0},slow:false,mv:null,mvA:null,mvPre:null,marker:null,chk:{}};
 function svPow(){return SV.urea?0.5:1;}
-function svFast(){if(CR.balDir){CR.balFast=!CR.balFast;say(CR.balFast?'Vastapainojen asennus nopeutettu ⏩':'Normaali nopeus',1.2);return true;}
+function svFast(){if(SV.active&&(SV.phase==='movereq'||SV.phase==='stowreq')){if(!SV.mvH){SV.mvH=true;say(SV.phase==='stowreq'?'Tukijalat nostetaan ja nosturi siirretään automaattisesti ⏩':'Nosturi siirretään automaattisesti pois öljyn päältä ⏩',1.6);}return true;}
+ if(CR.balDir){CR.balFast=!CR.balFast;say(CR.balFast?'Vastapainojen asennus nopeutettu ⏩':'Normaali nopeus',1.2);return true;}
  if(SV.active){SV.fast=!SV.fast;say(SV.fast?'Huolto nopeutettu ×4 ⏩':'Normaali huoltonopeus',1.2);return true;}return false;}
 const svRm=o=>{if(o&&o.parent)o.parent.remove(o);};
 function svReset(){for(const o of SV.objs)svRm(o);for(const a of SV.leavers)svRm(a.g);for(const o of SV.done)svRm(o);
- Object.assign(SV,{active:false,kind:'',phase:'',t:0,stop:false,urea:false,fast:false,ureaAt:0,ureaDist:0,van:null,mech:null,exc:null,tr1:null,tr2:null,puddle:null,pile:null,panel:null,leavers:[],objs:[],lines:[],lineT:0,cyc:0,tot:0,done:[]});
+ Object.assign(SV,{active:false,kind:'',phase:'',t:0,stop:false,urea:false,fast:false,ureaAt:0,ureaDist:0,van:null,mech:null,exc:null,tr1:null,tr2:null,puddle:null,pile:null,panel:null,leavers:[],objs:[],lines:[],lineT:0,cyc:0,tot:0,done:[],slow:false,mvBlk:0,mv:null,mvA:null,mvPre:null,marker:null,mvH:false,chk:{}});
  const b=document.getElementById('svb');if(b)b.style.display='none';}
 function svAdd(o){scene.add(o);SV.objs.push(o);o.traverse(c=>{if(c.isMesh)c.castShadow=true;c.userData.noCollide=true;});return o;}
 // ---------- talk (speech bubble) ----------
@@ -1585,7 +1587,8 @@ const SVDIM={van:[3.5,1.05],exc:[2.1,1.35],tip:[4.3,1.25]};
 function svFrame(){const fx=Math.cos(car.h),fz=Math.sin(car.h);return {fx,fz,nx:-fz,nz:fx};}
 const svFree=(x,z)=>!hitBuilding(x,z)&&!inWater(x,z);
 function svAt(lx,lz){const f=svFrame();return [car.x+f.fx*lx+f.nx*lz,car.y+f.fz*lx+f.nz*lz];}
-function svVanSpot(){for(const lx of [-(V.len/2+6),V.len/2+6,-(V.len/2+10),V.len/2+10])for(const lz of [0,1.5,-1.5]){const [x,z]=svAt(lx,lz);if(svFree(x,z)&&svFree(...svAt(lx-3.5*Math.sign(lx),lz))&&svFree(...svAt(lx+3.5*Math.sign(lx),lz)))return [x,z];}return svAt(-(V.len/2+6),0);}
+function svVanSpot(){const pl=SV.kind==='hose'?SV.mvPre:null;if(pl){const q=svVanSpotMv(pl);if(q)return q;}
+ for(const lx of [-(V.len/2+6),V.len/2+6,-(V.len/2+10),V.len/2+10])for(const lz of [0,1.5,-1.5]){const [x,z]=svAt(lx,lz);if(svFree(x,z)&&svFree(...svAt(lx-3.5*Math.sign(lx),lz))&&svFree(...svAt(lx+3.5*Math.sign(lx),lz)))return [x,z];}return svAt(-(V.len/2+6),0);}
 function svWalkTo(tx,tz){const m=SV.mech;m.tx=tx;m.tz=tz;}
 function svMechStep(dt){const m=SV.mech;if(!m)return true;const ud=m.g.userData;const dx=m.tx-m.x,dz=m.tz-m.z,d=Math.hypot(dx,dz);
  if(d>0.2){const st=Math.min(d,1.6*dt);m.x+=dx/d*st;m.z+=dz/d*st;m.h=Math.atan2(dz,dx);m.ph+=dt*7;ud.legs[0].rotation.z=Math.sin(m.ph)*0.5;ud.legs[1].rotation.z=-Math.sin(m.ph)*0.5;ud.arm.rotation.z=Math.sin(m.ph)*0.35;}
@@ -1599,18 +1602,18 @@ function svPuddle(){const g=new THREE.Group();const mat=new THREE.MeshStandardMa
  const [x,z]=svAt(-V.len*0.28,SV.side*(V.wid/2-0.2));g.position.set(x,groundH(x,z)+0.13,z);g.scale.setScalar(0.25);svAdd(g);SV.puddle={g,mat,x,z,r:0.25};}
 function svPuddleSize(r){const P=SV.puddle;if(!P)return;P.r=r;P.g.scale.setScalar(r);}
 // ---------- start ----------
-function svBegin(kind){SV.active=true;SV.kind=kind;SV.phase='van';SV.t=0;SV.tot=0;SV.pt=0;SV.fast=false;SV.fails++;SV.lastNow=performance.now();SV.cyc=0;for(const o of SV.done)svRm(o);SV.done=[];
+function svBegin(kind){SV.active=true;SV.kind=kind;SV.phase='van';SV.t=0;SV.tot=0;SV.pt=0;SV.fast=false;SV.fails++;SV.lastNow=performance.now();SV.cyc=0;SV.slow=false;SV.mv=SV.mvA=SV.mvPre=null;SV.marker=null;SV.mvH=false;SV.mvBlk=0;SV.mvBlkSaid=false;SV.chk={absorbMin:99,digMin:99,out:0};for(const o of SV.done)svRm(o);SV.done=[];
  let best=1;for(const s of [1,-1]){const [x,z]=svAt(-V.len*0.28,s*(V.wid/2+6));if(svFree(x,z)){best=s;break;}}SV.side=best;}
 function svNewAgent(g,tx,tz,lo,hi,speed,dim,lane,from,h){const pl=svPlan(tx,tz,lo,hi,dim,lane===undefined?1.5:lane,from);return svAgent(g,pl.pts,speed,lane,{dim,roadN:pl.roadN,h});}
 function svCallMech(){const [vx,vz]=svVanSpot();SV.vanSpot=[vx,vz];SV.anchor=[car.x,car.y];const g=svAdd(makeSprinter());
  SV.van=svNewAgent(g,vx,vz,90,170,11,SVDIM.van);trafficClearAt(vx,vz,20);}
 function failHose(ground){if(!running||!isCrane(vk)||SV.active||CR.tip)return false;svBegin('hose');SV.ground=ground===undefined?Math.random()<0.4:!!ground;SV.stop=true;car.v=0;
- sfxNoise(1.4,1200,0.5);sfxTone(900,180,0.6,0.08,'sawtooth');svPuddle();svTalk('hose');svCallMech();
+ sfxNoise(1.4,1200,0.5);sfxTone(900,180,0.6,0.08,'sawtooth');svPuddle();try{SV.mvPre=svMovePlan();}catch(e){SV.mvPre=null;}svTalk('hose');svCallMech();
  say('💥 PSSSHHH! Takapyöräohjauksen hydrauliikkaletku poksahti!\nAjo pysähtyi ja öljyä valuu maahan. Asentaja on tulossa – keikan aika on pysäytetty (H = nopeuta)',5);return true;}
 function failUrea(){if(!running||!isCrane(vk)||SV.active||CR.tip)return false;svBegin('urea');SV.urea=true;SV.stop=false;sfxTone(660,660,0.18,0.06,'square');setTimeout(()=>sfxTone(660,660,0.18,0.06,'square'),260);svTalk('urea');svCallMech();
  say('⚠ AdBlue-järjestelmän vika – tehonrajoitus!\nHuippunopeus ja nosturin liikkeet 50 %. Asentaja tulee Sprinterillä – pysähdy odottamaan (H = nopeuta)',5);return true;}
 function svJobStart(){if(CFG.faults!==false&&isCrane(vk)&&!SV.active&&Math.random()<1/8){SV.ureaAt=80+Math.random()*220;SV.ureaDist=0;}else SV.ureaAt=0;}
-function svEnd(msg){SV.active=false;SV.tot=0;SV.stop=false;SV.urea=false;SV.fast=false;SV.phase='';if(SV.mech){svRm(SV.mech.g);SV.mech=null;}
+function svEnd(msg){SV.active=false;SV.tot=0;SV.stop=false;SV.slow=false;SV.mvBlk=0;SV.mvA=null;SV.mvH=false;SV.marker=null;SV.urea=false;SV.fast=false;SV.phase='';if(SV.mech){svRm(SV.mech.g);SV.mech=null;}
  for(const o of SV.objs)if(o!==(SV.puddle&&SV.puddle.g)&&o!==(SV.pile&&SV.pile.g))svRm(o);SV.objs=[];if(SV.puddle)SV.done.push(SV.puddle.g);if(SV.pile)svRm(SV.pile.g);SV.puddle=null;SV.pile=null;SV.van=SV.exc=SV.tr1=SV.tr2=null;say(msg,3.5);}
 // ---------- per-step update (from step(), 80-physics.js) ----------
 function svStep(dt0,S){if(!running)return;try{svStep1(dt0,S);}catch(e){console.warn('huolto',e);try{svEnd('✅ Huolto valmis – ajo jatkuu!');}catch(e2){SV.active=false;SV.stop=false;SV.urea=false;}}}
@@ -1628,7 +1631,7 @@ function svStep1(dt0,S){
  if(SV.phase==='van'&&SV.t>150&&SV.van)svSnap(SV.van);
  if(SV.phase==='exc_in'&&SV.t>150){svSnap(SV.exc);svSnap(SV.tr1);}
  if(SV.phase==='soil_in'&&SV.t>150)svSnap(SV.tr2);
- if((SV.phase==='walk'||SV.phase==='back')&&SV.t>45&&SV.mech){SV.mech.x=SV.mech.tx;SV.mech.z=SV.mech.tz;}
+ if((SV.phase==='walk'||SV.phase==='back'||SV.phase==='walk2')&&SV.t>45&&SV.mech){SV.mech.x=SV.mech.tx;SV.mech.z=SV.mech.tz;}
  if(SV.kind==='hose'&&P&&['van','walk','hose'].includes(SV.phase)){SV.pt=(SV.pt||0)+dt;svPuddleSize(Math.min(2.4,0.25+SV.pt*0.12));}
  const ph=SV.phase,f=svFrame();
  if(ph==='van'){svDrive(SV.van,dt);
@@ -1639,16 +1642,147 @@ function svStep1(dt0,S){
  else if(ph==='walk'){if(svMechStep(dt)){SV.mech.work=true;SV.t=0;SV.phase=SV.kind==='hose'?'hose':'open';
    if(SV.kind==='urea'){const g=new THREE.Group();mkBox(g,0.9,0.5,0.04,0.45,0,0,stdM(0x9aa4ad,{metalness:0.7,roughness:0.3}));const [x,z]=svAt(V.len*0.1,-SV.side*(V.wid/2+0.03));g.position.set(x,groundH(x,z)+1.05,z);g.rotation.y=-car.h;svAdd(g);SV.panel=g;}}}
  else if(ph==='hose'){svMechStep(dt);if(SV.t>8){SV.t=0;SV.phase='oil';say('Letku vaihdettu – lisätään hydrauliöljyä',2);}}
- else if(ph==='oil'){svMechStep(dt);if(SV.t>5){SV.t=0;SV.phase='absorb';say('Levitetään imeytysainetta öljylammikkoon',2);if(P)dustBurst(P.x,groundH(P.x,P.z),P.z,6,1.5);}}
- else if(ph==='absorb'){svMechStep(dt);const u=Math.min(1,SV.t/6);if(P){P.mat.color.setRGB(0.08+0.76*u,0.055+0.75*u,0.024+0.68*u);P.mat.roughness=0.05+0.9*u;P.mat.metalness=0.4*(1-u);P.mat.opacity=SV.ground?0.88:0.88*(1-Math.max(0,(u-0.5)*2));const sh=P.g.children[4];if(sh)sh.material.opacity=0.35*(1-u);}
-  if(u>=1){SV.t=0;SV.phase='back';SV.mech.work=false;const vp=SV.van.g.position,vh=SV.van.h;svWalkTo(vp.x-Math.sin(vh)*1.4,vp.z+Math.cos(vh)*1.4);
-   if(SV.ground){if(P){P.mat.color.setHex(0x2a1d12);P.mat.roughness=1;P.mat.opacity=0.9;}SV.lines.push({w:'Asentaja',t:'Öljyä ehti imeytyä maahan – tänne tarvitaan maanvaihto.'});say('⚠ Öljyä valui maahan – maanvaihto! Kaivinkone ja kuorma-autot ovat tulossa',3.5);}}}
+ else if(ph==='oil'){svMechStep(dt);if(SV.t>5){SV.t=0;svMoveBegin();}}
+ else if(ph==='stowreq'||ph==='stow'||ph==='movereq'||ph==='automove'){svMechStep(dt);svMoveStep(dt,ph);}
+ else if(ph==='walk2'){if(svMechStep(dt)){SV.mech.work=true;SV.t=0;SV.phase='absorb';say('Levitetään imeytysainetta öljylammikkoon',2);if(P)dustBurst(P.x,groundH(P.x,P.z),P.z,6,1.5);}}
+ else if(ph==='absorb'){svMechStep(dt);SV.chk.absorbMin=Math.min(SV.chk.absorbMin,svPudSep());const u=Math.min(1,SV.t/6);if(P){P.mat.color.setRGB(0.08+0.76*u,0.055+0.75*u,0.024+0.68*u);P.mat.roughness=0.05+0.9*u;P.mat.metalness=0.4*(1-u);P.mat.opacity=0.88*(1-Math.max(0,(u-0.5)*2));const sh=P.g.children[4];if(sh)sh.material.opacity=0.35*(1-u);}
+  if(u>=1){SV.t=0;SV.phase='back';SV.mech.work=false;const vp=SV.van.g.position,vh=SV.van.h;svWalkTo(vp.x-Math.sin(vh)*1.4,vp.z+Math.cos(vh)*1.4);}}
  else if(ph==='open'){svMechStep(dt);if(SV.panel)SV.panel.children[0].rotation.y=-1.3*Math.min(1,SV.t/3);if(SV.t>3){SV.t=0;SV.phase='nozzle';say('Pakoputken suoja auki – ureasuuttimen vaihto',2);}}
  else if(ph==='nozzle'){svMechStep(dt);if(SV.t>14){SV.t=0;SV.phase='close';}}
  else if(ph==='close'){svMechStep(dt);if(SV.panel)SV.panel.children[0].rotation.y=-1.3*Math.max(0,1-SV.t/3);if(SV.t>3){SV.t=0;SV.phase='back';SV.mech.work=false;SV.urea=false;const vp=SV.van.g.position,vh=SV.van.h;svWalkTo(vp.x-Math.sin(vh)*1.4,vp.z+Math.cos(vh)*1.4);say('Suutin vaihdettu – AdBlue-järjestelmä kunnossa, teho palautui',2.5);}}
  else if(ph==='back'){if(svMechStep(dt)){svRm(SV.mech.g);SV.mech=null;svLeave(SV.van);SV.van=null;
-   if(SV.kind==='hose'&&SV.ground){svExcStart();}else svEnd(SV.kind==='hose'?'✅ Letku vaihdettu ja öljyt imeytetty – ajo jatkuu!':'✅ AdBlue-vika korjattu – täysi teho käytössä, ajo jatkuu!');}}
+   if(SV.kind==='hose'&&SV.ground){svExcStart();}else svEnd(SV.kind==='hose'?'✅ Letku vaihdettu ja öljyt imeytetty – ajo jatkuu!'+(SV.chk.out?'\nLaske tukijalat uudelleen (T), kun nosturi on paikallaan':''):'✅ AdBlue-vika korjattu – täysi teho käytössä, ajo jatkuu!');}}
  else svExcStep(dt,ph);}
+// ---------- moving the crane off the puddle (realism: oil cannot be absorbed nor soil changed under a crane) ----------
+// After the hose change the mechanic asks the driver to move the crane about its own length (LTM 1060 ~12 m, LTM 1095
+// ~15 m) off the puddle. A yellow target box is shown and driving is allowed at max 5 km/h. No move within 25 s (or H)
+// -> the crane rolls there by itself. Preference: forward along the road, then backwards, then sideways (crab steering),
+// then any free spot nearby; never into a building / water / another vehicle / a load. Outriggers out -> the mechanic
+// asks to lift them (T); after 20 s (or H) they come up automatically (a hanging load is first set down on the ground).
+const SVPR=3.0;// max puddle radius: circles reach 1.24 × scale 2.4
+const SVROADR=r=>!!MOTOR[r.t]&&r.t!=='track';
+function svPudSepAt(x,z,h){const P=SV.puddle;if(!P)return 99;return obSep(obRect(x,z,h,V.len/2,V.wid/2,0),{c:1,x:P.x,z:P.z,r:SVPR});}
+function svPudSep(){return svPudSepAt(car.x,car.y,car.h);}
+function svPoseFree(x,z,h,m){const L=V.len/2+(m||0),W=V.wid/2+(m||0),c=Math.cos(h),s=Math.sin(h);
+ for(const a of [-1,-0.5,0,0.5,1])for(const b of [-1,0,1])if(!svFree(x+c*a*L-s*b*W,z+s*a*L+c*b*W))return false;return true;}
+function svPoseRoad(x,z,h){const c=Math.cos(h),s=Math.sin(h);for(const a of [-0.4,0,0.4]){const r=nearestRoad(x+c*a*V.len,z+s*a*V.len,SVROADR);if(!r.r||r.d>1.0)return false;}return true;}
+// other things the crane must not drive into: the Sprinter, the job truck, the LR 1200 (megakeikka) and loads on the ground
+function svMvObs(){const o=[];
+ try{if(SV.van&&SV.van.g){const p=SV.van.g.position;o.push(obRect(p.x,p.z,SV.van.h,SVDIM.van[0],SVDIM.van[1],0));}}catch(e){}
+ try{if(JOB.active&&JOB.truck&&JOB.truck.g){const p=JOB.truck.g.position;o.push(obRect(p.x,p.z,-JOB.truck.g.rotation.y,5.5,1.4,0));}}catch(e){}
+ try{if(JOB.active&&JOB.R&&JOB.R.lrObs)for(const q of JOB.R.lrObs)if(q&&(q.c||q.p))o.push(q);}catch(e){}
+ try{const bb=new THREE.Box3();for(const l of LOADS){if(!l.mesh||!l.mesh.visible||l.att)continue;bb.setFromObject(l.mesh);if(!isFinite(bb.min.x))continue;const cx=(bb.min.x+bb.max.x)/2,cz=(bb.min.z+bb.max.z)/2;if(Math.hypot(cx-car.x,cz-car.y)>90)continue;o.push(obRect(cx,cz,0,(bb.max.x-bb.min.x)/2,(bb.max.z-bb.min.z)/2,0));}}catch(e){}
+ return o;}
+function svPoseOk(x,z,h,obs,m){if(!svPoseFree(x,z,h,m))return false;const r=obRect(x,z,h,V.len/2,V.wid/2,0);for(const o of obs)if(obSep(r,o)<0.6)return false;return true;}
+// centre line of the road under the crane from the crane's projection in the driving direction (dir +1 forward / -1 back);
+// at the end of a way it continues on the connected motor road that turns least
+function svRoadPts(dir,need){const nr=nearestRoad(car.x,car.y,SVROADR);if(!nr.r||nr.d>2.5)return null;let r=nr.r,p=r.p;
+ let bi=0,bt=0,bd=1e9;for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],dx=b[0]-a[0],dz=b[1]-a[1],L2=dx*dx+dz*dz||1;const t=Math.max(0,Math.min(1,((car.x-a[0])*dx+(car.y-a[1])*dz)/L2));const q=Math.hypot(a[0]+dx*t-car.x,a[1]+dz*t-car.y);if(q<bd){bd=q;bi=i;bt=t;}}
+ const a=p[bi],b=p[bi+1];if(!b)return null;const sh=Math.atan2(b[1]-a[1],b[0]-a[0]);const cs=Math.cos(wrapA(car.h+(dir<0?Math.PI:0)-sh));if(Math.abs(cs)<0.6)return null;
+ let st=cs>0?1:-1,i=st>0?bi+1:bi,acc=0,hops=0;const pts=[[a[0]+(b[0]-a[0])*bt,a[1]+(b[1]-a[1])*bt]];
+ for(let guard=0;guard<500&&acc<need;guard++){
+  if(i<0||i>=p.length){const e=pts[pts.length-1],q=pts[pts.length-2];if(!q||hops++>=4)break;const hd=Math.atan2(e[1]-q[1],e[0]-q[0]);let best=null,bs=0.5;
+   for(const s2 of roads){if(s2===r||!SVROADR(s2))continue;const sp=s2.p;if(sp.length<2)continue;for(const [k,k2,s3] of [[0,1,1],[sp.length-1,sp.length-2,-1]]){if(Math.abs(sp[k][0]-e[0])>1.5||Math.abs(sp[k][1]-e[1])>1.5)continue;const c2=Math.cos(wrapA(Math.atan2(sp[k2][1]-sp[k][1],sp[k2][0]-sp[k][0])-hd));if(c2>bs){bs=c2;best={s2,k2,s3};}}}
+   if(!best)break;r=best.s2;p=r.p;i=best.k2;st=best.s3;continue;}
+  const l=pts[pts.length-1],q=p[i];const L=Math.hypot(q[0]-l[0],q[1]-l[1]);if(L>0.05){acc+=L;pts.push([q[0],q[1]]);}i+=st;}
+ return pts.length>=2?pts:null;}
+// poses [x,z,h] every 0.5 m along the road centre line, keeping the crane's lateral offset (clamped into the road)
+function svPosesRoad(pts,d,dir){if(!pts)return null;const cum=[0];for(let k=1;k<pts.length;k++)cum.push(cum[k-1]+Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]));if(cum[cum.length-1]<d)return null;
+ const w0=Math.atan2(pts[1][1]-pts[0][1],pts[1][0]-pts[0][0]);const off0=(car.x-pts[0][0])*-Math.sin(w0)+(car.y-pts[0][1])*Math.cos(w0);const nr=nearestRoad(car.x,car.y,SVROADR);
+ const lim=nr.r?Math.max(0,nr.r.w/2-V.wid/2-0.3):0;const off=Math.max(-lim,Math.min(lim,off0));const hO=dir<0?Math.PI:0;const dh0=wrapA(car.h-(w0+hO));const out=[];let sg=0;
+ for(let t=0;t<=d+1e-6;t+=0.5){while(sg<pts.length-2&&cum[sg+1]<t)sg++;const a=pts[sg],b=pts[sg+1],L=(cum[sg+1]-cum[sg])||1,u=Math.min(1,(t-cum[sg])/L);const wd=Math.atan2(b[1]-a[1],b[0]-a[0]);
+  const k=Math.max(0,1-t/6),o=off+(off0-off)*k;out.push([a[0]+(b[0]-a[0])*u-Math.sin(wd)*o,a[1]+(b[1]-a[1])*u+Math.cos(wd)*o,wd+hO+dh0*k]);}
+ return out;}
+function svPosesLine(x0,z0,h0,x1,z1,h1){const d=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.ceil(d/0.5)),out=[];for(let k=0;k<=n;k++){const u=k/n;out.push([x0+(x1-x0)*u,z0+(z1-z0)*u,h0+wrapA(h1-h0)*u]);}return out;}
+function svMvEval(poses,obs){if(!poses||poses.length<2)return null;const n=poses.length,e=poses[n-1];
+ if(svPudSepAt(e[0],e[1],e[2])<1.0||!svPoseOk(e[0],e[1],e[2],obs,0.3))return null;let s=0;
+ for(let k=1;k<n;k++){s+=Math.hypot(poses[k][0]-poses[k-1][0],poses[k][1]-poses[k-1][1]);if(s<2.5||k%2)continue;if(!svPoseOk(poses[k][0],poses[k][1],poses[k][2],obs,0))return null;}
+ return {poses,road:svPoseRoad(e[0],e[1],e[2]),len:s};}
+// best move: {poses, kind, dir, road, len, d (straight distance)} or null
+function svMovePlan(){const L=V.len,d0=Math.ceil(L)+1,obs=svMvObs(),C=[],x=car.x,z=car.y,h=car.h,f=svFrame();
+ const add=(c,kind,dir,pen)=>{if(c){c.kind=kind;c.dir=dir;c.score=pen+(c.road?0:30)+Math.max(0,c.len-d0)*0.4;C.push(c);}return !!c;};
+ for(const dir of [1,-1]){let got=false;for(const dd of [0,3,6,10,15]){const d=d0+dd;
+   if(add(svMvEval(svPosesRoad(svRoadPts(dir,d+1),d,dir),obs),'road',dir,dir>0?0:12))got=true;
+   if(add(svMvEval(svPosesLine(x,z,h,x+f.fx*d*dir,z+f.fz*d*dir,h),obs),'straight',dir,dir>0?2:14))got=true;if(got)break;}}
+ if(!C.some(c=>c.road))for(const sd of [1,-1])for(const lon of [0,L*0.5,-L*0.5,L]){const t=svAt(lon,sd*(V.wid+SVPR+1.6));add(svMvEval(svPosesLine(x,z,h,t[0],t[1],h),obs),'side',0,22);}
+ if(!C.length){// anything nearby: road nodes within 70 m, then a ring of free spots (slow straight glide there)
+  for(let u=0;u<nodes.length;u++){const q=nodes[u];const dd=Math.hypot(q[0]-x,q[1]-z);if(dd<L*0.8||dd>70)continue;for(const [v,Le,t] of adj[u]){if(!SVROAD(t))continue;const o=nodes[v];const hh=Math.atan2(o[1]-q[1],o[0]-q[0]);
+    for(const h2 of [hh,hh+Math.PI]){const c={poses:svPosesLine(x,z,h,q[0],q[1],h2)};const e=c.poses[c.poses.length-1];if(svPudSepAt(e[0],e[1],e[2])<1.0||!svPoseOk(e[0],e[1],e[2],obs,0.3))continue;c.road=svPoseRoad(e[0],e[1],e[2]);c.len=dd;add(c,'near',0,40+dd);}}}
+  if(!C.length)for(const rr of [1,1.5,2,2.6,3.4])for(let k=0;k<16;k++){const a=h+k*Math.PI/8,tx=x+Math.cos(a)*rr*L,tz=z+Math.sin(a)*rr*L;if(svPudSepAt(tx,tz,h)<1.0||!svPoseOk(tx,tz,h,obs,0.3))continue;const c={poses:svPosesLine(x,z,h,tx,tz,h),road:svPoseRoad(tx,tz,h),len:rr*L};add(c,'near',0,60+rr*L);}}
+ if(!C.length)return null;C.sort((a,b)=>a.score-b.score);const b=C[0];const e=b.poses[b.poses.length-1];b.d=Math.hypot(e[0]-x,e[1]-z);return b;}
+// sweep of the planned move (crane rectangles every ~2 m, inflated by m)
+function svCorr(pl,m){const o=[];if(!pl)return o;const ps=pl.poses;for(let k=0;k<ps.length;k+=4)o.push(obRect(ps[k][0],ps[k][1],ps[k][2],V.len/2+m,V.wid/2+m,0));const e=ps[ps.length-1];o.push(obRect(e[0],e[1],e[2],V.len/2+m,V.wid/2+m,0));return o;}
+// Sprinter spot that keeps the move corridor free (on the opposite side of the move first)
+function svVanSpotMv(pl){const e=pl.poses[pl.poses.length-1];const fwd=svLoc(e[0],e[1])[0]>=0;const corr=svCorr(pl,1.6);const B=svBox();const P=SV.puddle;const cr=obRect(car.x,car.y,car.h,B.hx,B.hz,0);
+ for(const lon of [6,10,14,18])for(const sg of fwd?[-1,1]:[1,-1])for(const lz of [0,1.5,-1.5,4,-4]){const lx=sg*(V.len/2+lon);const [x,z]=svAt(lx,lz);
+  if(!svFree(x,z)||!svFree(...svAt(lx-3.5,lz))||!svFree(...svAt(lx+3.5,lz)))continue;const r=obRect(x,z,car.h,SVDIM.van[0],SVDIM.van[1],0);if(obSep(r,cr)<1.0)continue;
+  if(P&&obSep(r,{c:1,x:P.x,z:P.z,r:SVPR})<0.5)continue;let ok=true;for(const q of corr)if(obSep(r,q)<0){ok=false;break;}if(ok)return [x,z];}
+ return null;}
+// spot around the puddle at radius rad (free, not rejected by bad(x,z)), nearest to the mechanic
+function svPudSpot(rad,bad){const P=SV.puddle,m=SV.mech;if(!P)return null;let best=null,bd=1e9;
+ for(let k=0;k<16;k++){const a=k*Math.PI/8,x=P.x+Math.cos(a)*rad,z=P.z+Math.sin(a)*rad;if(!svFree(x,z)||bad(x,z))continue;const d=m?Math.hypot(x-m.x,z-m.z):0;if(d<bd){bd=d;best=[x,z];}}return best;}
+function svStandby(){if(!SV.mech||!SV.puddle)return;const corr=svCorr(SV.mv,1.2);const q=svPudSpot(SVPR+1.4,(x,z)=>svInBox(x,z,1.0)||corr.some(r=>obIn(r.p,x,z)))||svPudSpot(SVPR+3,(x,z)=>corr.some(r=>obIn(r.p,x,z)));
+ if(q){svWalkTo(q[0],q[1]);SV.mech.fx=SV.puddle.x;SV.mech.fz=SV.puddle.z;}}
+function svMarker(pl){if(SV.marker){svRm(SV.marker);const i=SV.objs.indexOf(SV.marker);if(i>=0)SV.objs.splice(i,1);SV.marker=null;}if(!pl)return;
+ const e=pl.poses[pl.poses.length-1],g=new THREE.Group(),mat=new THREE.MeshBasicMaterial({color:0xffd400,transparent:true,opacity:0.9,depthWrite:false});const L=V.len+0.6,W=V.wid+0.6,t=0.3;
+ for(const [w,d,x,z] of [[L,t,0,W/2],[L,t,0,-W/2],[t,W,L/2,0],[t,W,-L/2,0]]){const m=new THREE.Mesh(new THREE.BoxGeometry(w,0.08,d),mat);m.position.set(x,0,z);g.add(m);}
+ for(const k of [-1,0,1])for(const sd of [1,-1]){const m=new THREE.Mesh(new THREE.BoxGeometry(0.9,0.06,0.25),mat);m.position.set(k*2.2+0.3,0,sd*0.32);m.rotation.y=sd*0.6;g.add(m);}
+ const fill=new THREE.Mesh(new THREE.PlaneGeometry(L,W),new THREE.MeshBasicMaterial({color:0xffd400,transparent:true,opacity:0.16,depthWrite:false,side:THREE.DoubleSide}));fill.rotation.x=-Math.PI/2;g.add(fill);
+ g.add(labelSpr('SIIRRÄ TÄHÄN',1.5,3.4,'#f2c200','#111'));let gy=-1e9;{const c=Math.cos(e[2]),sn=Math.sin(e[2]);for(const [u,w] of [[0,0],[1,1],[1,-1],[-1,1],[-1,-1]]){const px=e[0]+c*u*L/2-sn*w*W/2,pz=e[1]+sn*u*L/2+c*w*W/2;gy=Math.max(gy,groundH(px,pz));}}
+ g.position.set(e[0],gy+0.25,e[1]);g.traverse(c=>{c.renderOrder=4;});g.rotation.y=-e[2];svAdd(g);g.traverse(c=>{if(c.isMesh)c.castShadow=false;});SV.marker=g;SV.markMat=mat;}
+function svMoveBegin(){SV.lines.push({w:'Asentaja',t:'Letku vaihdettu. Siirrä nosturi pois öljyn päältä niin päästään imeyttämään.'});if(SV.mech)SV.mech.work=false;SV.t=0;
+ if(CR.state!=='drive'){SV.phase='stowreq';SV.chk.out=1;svStandby();say('📻 Asentaja: Nosta tukijalat ylös (T), niin nosturi voidaan siirtää pois öljyn päältä.\nH = automaattisesti · muuten nousevat itsestään 20 s kuluttua',5);return;}
+ svMoveReq();}
+function svMoveReq(){SV.phase='movereq';SV.t=0;SV.mvIdle=0;SV.mv0=[car.x,car.y,car.h];let pl=null;try{pl=svMovePlan();}catch(e){console.warn('siirto',e);}SV.mv=pl;
+ if(svPudSep()>=1.0&&svPoseFree(car.x,car.y,car.h,0)){SV.chk.mvBy='none';svMoved();return;}
+ if(!pl){SV.wd.mvfail++;SV.chk.mvFail=1;}else{svMarker(pl);const e=pl.poses[pl.poses.length-1];trafficClearAt(e[0],e[1],25);}
+ SV.stop=false;SV.slow=true;svStandby();const D=pl?Math.max(1,Math.round(pl.d)):Math.ceil(V.len)+1;
+ const w=!pl?'pois':pl.kind==='side'?'sivulle':pl.kind==='near'?'keltaiseen ruutuun':pl.dir<0?'taaksepäin (peruuta)':'eteenpäin';
+ say('📻 Asentaja: Aja nosturia '+w+' noin '+D+' m pois öljyn päältä'+(pl?' – keltainen ruutu näyttää paikan':'')+' (max 5 km/h).\nH = siirrä automaattisesti · muuten nosturi siirtyy itsestään 25 s kuluttua',6);}
+function svAutoStow(){SV.phase='stow';SV.t=0;SV.chk.stow=SV.chk.stow||'auto';if(CR.state==='drive')return;CR.balFast=true;
+ if(CR.load){const l=CR.load;l.att=false;CR.load=null;CR.landed=true;try{const p=l.mesh.position;p.y=groundH(p.x,p.z)+(l.h||0)/2;l.fall=false;}catch(e){}}
+ if(CR.state==='ready'||CR.state==='sunk'||CR.state==='deploying')CR.state='stowing';say('Tukijalat nostetaan ylös siirtoa varten…',2);}
+function svAutoMove(){SV.stop=true;SV.slow=false;SV.mvBlk=0;car.v=0;let pl=SV.mv;const m0=SV.mv0||[car.x,car.y,car.h];
+ if(!pl||Math.hypot(car.x-m0[0],car.y-m0[1])>0.8||Math.abs(wrapA(car.h-m0[2]))>0.05){let p2=null;try{p2=svMovePlan();}catch(e){}if(p2)pl=p2;else if(pl){const e=pl.poses[pl.poses.length-1];pl=Object.assign({},pl,{poses:svPosesLine(car.x,car.y,car.h,e[0],e[1],e[2])});}}
+ if(!pl){SV.wd.mvfail++;SV.chk.mvFail=1;svMoved();return;}
+ SV.mv=pl;svMarker(pl);const ps=pl.poses,cum=[0];for(let k=1;k<ps.length;k++)cum.push(cum[k-1]+Math.hypot(ps[k][0]-ps[k-1][0],ps[k][1]-ps[k-1][1]));
+ SV.mvA={poses:ps,cum,s:0,v:0};SV.phase='automove';SV.t=0;SV.chk.mvBy='auto';SV.wd.mvauto++;const e=ps[ps.length-1];trafficClearAt(e[0],e[1],25);say('Nosturi siirtyy hitaasti pois öljyn päältä…',2);}
+// while the player drives the crane off the puddle: don't let it drive into the Sprinter or the mechanic (physics reads SV.mvBlk)
+function svMvBlock(){SV.mvBlk=0;const ob=[];if(SV.van&&SV.van.g){const p=SV.van.g.position;ob.push(obRect(p.x,p.z,SV.van.h,SVDIM.van[0],SVDIM.van[1],0));}if(SV.mech)ob.push({c:1,x:SV.mech.x,z:SV.mech.z,r:0.5});if(!ob.length)return;
+ const f=svFrame(),cur=obRect(car.x,car.y,car.h,V.len/2,V.wid/2,0);for(const d of [1,-1]){const pr=obRect(car.x+f.fx*d*0.6,car.y+f.fz*d*0.6,car.h,V.len/2,V.wid/2,0);for(const o of ob){const sp=obSep(pr,o);if(sp<0.25&&sp<obSep(cur,o)-1e-4){SV.mvBlk=d;if(!SV.mvBlkSaid){SV.mvBlkSaid=true;say(o.c?'Varo asentajaa!':'Varo huoltoautoa!',1.5);}break;}}if(SV.mvBlk)break;}}
+function svMoveStep(dt,ph){
+ if(SV.markMat)SV.markMat.opacity=0.55+0.4*Math.sin(performance.now()/180);
+ if(ph==='stowreq'){if(CR.state==='drive'){SV.chk.stow=SV.chk.stow||'player';svMoveReq();return;}if(CR.state==='stowing'){SV.phase='stow';SV.t=0;SV.chk.stow='player';return;}
+  if(SV.mvH||SV.t>20)svAutoStow();return;}
+ if(ph==='stow'){if(CR.state==='ready'||CR.state==='sunk')CR.state='stowing';if(CR.state==='drive'){svMoveReq();return;}
+  if(SV.t>45){SV.wd.stowreset++;SV.chk.stow='reset';craneReset();svMoveReq();}return;}
+ if(ph==='movereq'){if(CR.state!=='drive'){SV.stop=true;SV.slow=false;car.v=0;SV.phase='stowreq';SV.t=0;SV.chk.out=1;return;}
+  svMvBlock();const v=Math.abs(car.v);if(v<0.05)SV.mvIdle+=dt;
+  if(v<0.05&&svPudSep()>=0.8&&svPoseFree(car.x,car.y,car.h,0)&&Math.hypot(car.x-SV.mv0[0],car.y-SV.mv0[1])>0.5){SV.chk.mvBy='player';SV.wd.mvplayer++;svMoved();}
+  else if(SV.mvH||SV.mvIdle>25||SV.t>75)svAutoMove();return;}
+ if(ph==='automove'){const A=SV.mvA,n=A.poses.length,Lt=A.cum[n-1],left=Lt-A.s;A.v=Math.min(1.4,A.v+0.7*dt,Math.sqrt(2*0.7*Math.max(0,left))+0.15);A.s=Math.min(Lt,A.s+A.v*dt);
+  let k=0;while(k<n-2&&A.cum[k+1]<A.s)k++;const a=A.poses[k],b=A.poses[k+1]||a,L=(A.cum[k+1]-A.cum[k])||1,u=Math.max(0,Math.min(1,(A.s-A.cum[k])/L));
+  car.x=a[0]+(b[0]-a[0])*u;car.y=a[1]+(b[1]-a[1])*u;car.h=car.th=a[2]+wrapA(b[2]-a[2])*u;car.v=0;
+  if(A.s>=Lt-1e-3||SV.t>Lt/1.4+20){const e=A.poses[n-1];car.x=e[0];car.y=e[1];car.h=car.th=e[2];svMoved();}}}
+// crane is off the puddle: absorb (mechanic) or, when the oil soaked into the ground, the mechanic leaves and the excavator comes
+function svMoved(){SV.stop=true;SV.slow=false;SV.mvBlk=0;car.v=0;SV.mvA=null;if(SV.marker){svRm(SV.marker);const i=SV.objs.indexOf(SV.marker);if(i>=0)SV.objs.splice(i,1);SV.marker=null;SV.markMat=null;}
+ SV.chk.sepMove=+svPudSep().toFixed(2);SV.chk.mvPos=[car.x,car.y,car.h];SV.chk.mvKind=SV.mv?SV.mv.kind:'';SV.chk.mvDir=SV.mv?SV.mv.dir:0;SV.chk.mvD=SV.mv?+SV.mv.d.toFixed(1):0;SV.t=0;const P=SV.puddle,m=SV.mech;
+ if(!m){SV.phase='back';return;}m.work=false;
+ if(SV.ground){if(P){P.mat.color.setHex(0x2a1d12);P.mat.roughness=1;P.mat.opacity=0.9;}SV.lines.push({w:'Asentaja',t:'Öljyä ehti imeytyä maahan – tänne tarvitaan maanvaihto.'});say('⚠ Öljyä valui maahan – maanvaihto! Kaivinkone ja kuorma-autot ovat tulossa',3.5);
+  SV.phase='back';const vp=SV.van.g.position,vh=SV.van.h;svWalkTo(vp.x-Math.sin(vh)*1.4,vp.z+Math.cos(vh)*1.4);return;}
+ const q=P?svPudSpot(1.24*P.r+0.5,(x,z)=>svInBox(x,z,0.8))||svPudSpot(1.24*P.r+1.2,()=>false):null;if(q)svWalkTo(q[0],q[1]);if(P){m.fx=P.x;m.fz=P.z;}
+ SV.phase='walk2';say('Nosturi on pois öljyn päältä – asentaja levittää imeytysainetta',2.2);}
+// excavator / truck spots around the puddle (away from the crane first), outside the crane's keep-out box, on free ground
+function svExcSpots2(){const P=SV.puddle;if(!P)return null;const B=svBox();const away=Math.atan2(P.z-car.y,P.x-car.x);let best=null;
+ const ok=(x,z,h,D,m)=>{const c=Math.cos(h),s=Math.sin(h);for(const a of [-1,0,1])for(const b of [-1,0,1]){const px=x+c*a*D[0]-s*b*D[1],pz=z+s*a*D[0]+c*b*D[1];if(!svFree(px,pz)||svInBox(px,pz,m,B))return false;}return true;};
+ const rd=(x,z)=>{const r=nearestRoad(x,z,SVROADR);return r.r&&r.d<1.5;};
+ for(const da of [0,0.5,-0.5,1.0,-1.0,1.6,-1.6,2.2,-2.2,Math.PI])for(const de of [SVPR+2.4,SVPR+4]){const a=away+da;const E=[P.x+Math.cos(a)*de,P.z+Math.sin(a)*de],hE=a+Math.PI;
+  if(!ok(E[0],E[1],hE,SVDIM.exc,1.6))continue;const n=[-Math.sin(a),Math.cos(a)];
+  for(const ts of [1,-1])for(const tb of [0,3]){const T=[E[0]+n[0]*ts*4.8+Math.cos(a)*tb,E[1]+n[1]*ts*4.8+Math.sin(a)*tb],hT=a;if(!ok(T[0],T[1],hT,SVDIM.tip,1.6))continue;
+   const tr=obRect(T[0],T[1],hT,SVDIM.tip[0],SVDIM.tip[1],0);if(obSep(tr,{c:1,x:P.x,z:P.z,r:SVPR})<0.5||obSep(tr,obRect(E[0],E[1],hE,SVDIM.exc[0],SVDIM.exc[1],0))<0.8)continue;
+   const sc=Math.abs(da)*3+(de-SVPR)+tb*0.5+(rd(E[0],E[1])?0:4)+(rd(T[0],T[1])?0:4);if(!best||sc<best.sc){let pile=[T[0]-Math.cos(hT)*(SVDIM.tip[0]+1.4),T[1]-Math.sin(hT)*(SVDIM.tip[0]+1.4)];
+    if(svInBox(pile[0],pile[1],1.0,B)||!svFree(pile[0],pile[1]))pile=[T[0]+n[0]*ts*3.2,T[1]+n[1]*ts*3.2];best={sc,dig:[P.x,P.z],E,T,hE,hT,pile};}}}
+ return best;}
 // ---------- soil replacement ----------
 const EXP={rest:[0.55,-2.2,-1.0],reach:[0.15,-1.25,-0.6],curl:[0.15,-1.25,0.9],lift:[0.75,-1.5,0.9],dump:[0.75,-1.5,-1.3],flat:[0.05,-1.35,-0.2]};
 function excPose(ud,A,B,u){const e=ease(u);ud.boom.rotation.z=A[0]+(B[0]-A[0])*e;ud.arm.rotation.z=A[1]+(B[1]-A[1])*e;ud.bk.rotation.z=A[2]+(B[2]-A[2])*e;}
@@ -1660,15 +1794,17 @@ function svExcSpots(s,behind){const P=SV.puddle,f=svFrame();const dig=[P.x+f.nx*
  else{const bx=-(V.len/2+5.5);E=[car.x+f.fx*bx,car.y+f.fz*bx];T=[car.x+f.fx*(bx-11),car.y+f.fz*(bx-11)];}
  const ok=(c,hl,hw)=>{for(const a of [-hl,0,hl])for(const b of [-hw,0,hw]){if(!svFree(c[0]+f.fx*a+f.nx*b,c[1]+f.fz*a+f.nz*b))return false;}return true;};
  return {dig,E,T,ok:ok(E,2.0,1.5)&&ok(T,4.4,1.4)};}
-function svExcStart(){const f=svFrame(),s=SV.side;let sp=svExcSpots(s,false);if(!sp.ok){const b=svExcSpots(s,true);if(b.ok)sp=b;}
- const dig=sp.dig,E=sp.E,T=sp.T;
- SV.dig=dig;SV.E=E;SV.T=T;SV.pileAt=[T[0]-f.fx*3.4-f.nx*s*1.9,T[1]-f.fz*3.4-f.nz*s*1.9];trafficClearAt(E[0],E[1],25);
+function svExcStart(){const f=svFrame(),s=SV.side;const s2=svExcSpots2();SV.hE=SV.hT=car.h;
+ if(s2){SV.dig=s2.dig;SV.E=s2.E;SV.T=s2.T;SV.hE=s2.hE;SV.hT=s2.hT;SV.pileAt=s2.pile;}
+ else{let sp=svExcSpots(s,false);if(!sp.ok){const b=svExcSpots(s,true);if(b.ok)sp=b;}SV.dig=sp.dig;SV.E=sp.E;SV.T=sp.T;SV.pileAt=[sp.T[0]-f.fx*3.4-f.nx*s*1.9,sp.T[1]-f.fz*3.4-f.nz*s*1.9];}
+ const E=SV.E,T=SV.T;trafficClearAt(E[0],E[1],25);
  SV.exc=svNewAgent(svAdd(makeExcavator()),E[0],E[1],70,140,6,SVDIM.exc,1.3);
  SV.tr1=svNewAgent(svAdd(makeTipper()),T[0],T[1],90,170,9,SVDIM.tip);SV.phase='exc_in';SV.t=0;SV.cyc=0;}
 function svExcStep(dt,ph){const E=SV.exc,f=svFrame();
- if(ph==='exc_in'){svDrive(E,dt);svDrive(SV.tr1,dt);if(E.done)svTurn(E,car.h,dt*2);if(SV.tr1.done)svTurn(SV.tr1,car.h,dt*2);
+ if(ph==='exc_in'){svDrive(E,dt);svDrive(SV.tr1,dt);if(E.done)svTurn(E,SV.hE,dt*2);if(SV.tr1.done)svTurn(SV.tr1,SV.hT,dt*2);
   if(E.done&&SV.tr1.done&&SV.t>2){SV.phase='dig';SV.t=0;SV.cyc=0;say('Kaivinkone kaivaa öljyisen maan kuorma-autoon',2.2);}return;}
  const ud=E&&E.g.userData;
+ if(ph==='dig'||ph==='spread'||ph==='tap')SV.chk.digMin=Math.min(SV.chk.digMin,svPudSep());
  if(ph==='dig'||ph==='spread'){const C=4.5,u=SV.t/C;const from=ph==='dig'?SV.dig:SV.pileAt,to=ph==='dig'?[SV.tr1.g.position.x-Math.cos(SV.tr1.h)*1.2,SV.tr1.g.position.z-Math.sin(SV.tr1.h)*1.2]:SV.dig;
   if(u<0.22){excSwing(E,from[0],from[1],dt*6);excPose(ud,EXP.lift,EXP.reach,u/0.22);}
   else if(u<0.36){excPose(ud,EXP.reach,EXP.curl,(u-0.22)/0.14);if(!SV.scoop){SV.scoop=true;ud.load.visible=true;dustBurst(from[0],groundH(from[0],from[1]),from[1],2,0.8);sfxNoise(0.4,300,0.12);
@@ -1682,16 +1818,16 @@ function svExcStep(dt,ph){const E=SV.exc,f=svFrame();
    if(ph==='dig'&&SV.cyc>=3){svLeave(SV.tr1);SV.tr1=null;const T=SV.T;const g=svAdd(makeTipper());g.userData.fill.visible=true;g.userData.fill.scale.y=0.9;SV.tr2=svNewAgent(g,T[0],T[1],80,150,9,SVDIM.tip);SV.phase='soil_in';say('Kuorma-auto 1 vie öljyisen maan pois – kuorma-auto 2 tuo uutta maata',2.5);}
    else if(ph==='spread'&&SV.cyc>=2){SV.phase='tap';SV.t=0;if(SV.pile){svRm(SV.pile.g);SV.pile=null;}say('Kaivinkone levittää ja taputtelee uuden maan',2);}}
   return;}
- if(ph==='soil_in'){svDrive(SV.tr2,dt);excPose(ud,EXP.lift,EXP.rest,Math.min(1,SV.t));if(SV.tr2.done){svTurn(SV.tr2,car.h,dt*2);if(SV.t>1.5){SV.phase='dump';SV.t=0;}}return;}
+ if(ph==='soil_in'){svDrive(SV.tr2,dt);excPose(ud,EXP.lift,EXP.rest,Math.min(1,SV.t));if(SV.tr2.done){svTurn(SV.tr2,SV.hT,dt*2);if(SV.t>1.5){SV.phase='dump';SV.t=0;}}return;}
  if(ph==='dump'){const b=SV.tr2.g.userData;const u=Math.min(1,SV.t/3);b.box.rotation.z=-0.75*Math.sin(Math.min(1,u*1.3)*Math.PI/2)*(u<0.85?1:(1-u)/0.15);
   if(u>0.35&&!SV.pile){const m=new THREE.Mesh(new THREE.ConeGeometry(1.4,1.1,12),stdM(0x6b4a2a,{roughness:1}));const p=SV.pileAt;m.position.set(p[0],groundH(p[0],p[1])+0.5,p[1]);m.scale.y=0.1;svAdd(m);SV.pile={g:m};dustBurst(p[0],groundH(p[0],p[1]),p[1],4,1.5);sfxNoise(1.2,220,0.3);}
   if(SV.pile)SV.pile.g.scale.y=Math.min(1,SV.pile.g.scale.y+dt*0.8);b.fill.scale.y=Math.max(0.01,0.9*(1-u));
   if(u>=1){b.box.rotation.z=0;b.fill.visible=false;svLeave(SV.tr2);SV.tr2=null;SV.phase='spread';SV.t=0;SV.cyc=0;}return;}
  if(ph==='tap'){excSwing(E,SV.dig[0],SV.dig[1],dt*6);const k=Math.sin(SV.t*Math.PI*2/1.1);excPose(ud,EXP.flat,[0.25,-1.35,-0.2],Math.max(0,k));if(SV.t%1.1<dt*1.01&&SV.t>0.5){sfxTone(120,60,0.12,0.12,'triangle');if(SV.puddle&&Math.random()<0.5)dustBurst(SV.dig[0],groundH(SV.dig[0],SV.dig[1]),SV.dig[1],1,0.6);}
-  if(SV.t>3.6){excPose(ud,EXP.flat,EXP.rest,1);svLeave(SV.exc);SV.exc=null;svEnd('✅ Maanvaihto valmis ja letku vaihdettu – ajo jatkuu!');}return;}}
-function svHud(){if(!SV.active)return '';const N={van:'asentaja ajaa paikalle',walk:'asentaja kävelee nosturille',hose:'letkun vaihto',oil:'hydrauliöljyn lisäys',absorb:'imeytysaineen levitys',open:'pakoputken suojan avaus',nozzle:'ureasuuttimen vaihto',close:'suojan kiinnitys',back:'asentaja palaa autolle',
+  if(SV.t>3.6){excPose(ud,EXP.flat,EXP.rest,1);svLeave(SV.exc);SV.exc=null;svEnd('✅ Maanvaihto valmis ja letku vaihdettu – ajo jatkuu!'+(SV.chk.out?'\nLaske tukijalat uudelleen (T), kun nosturi on paikallaan':''));}return;}}
+function svHud(){if(!SV.active)return '';const N={stowreq:'nosta tukijalat ylös (T) · H = automaattisesti',stow:'tukijalat nousevat',movereq:'siirrä nosturi pois öljyn päältä keltaiseen ruutuun (max 5 km/h) · H = automaattisesti, muuten '+Math.max(0,Math.ceil(25-(SV.mvIdle||0)))+' s',automove:'nosturi siirtyy pois öljyn päältä',walk2:'asentaja menee lammikolle',van:'asentaja ajaa paikalle',walk:'asentaja kävelee nosturille',hose:'letkun vaihto',oil:'hydrauliöljyn lisäys',absorb:'imeytysaineen levitys',open:'pakoputken suojan avaus',nozzle:'ureasuuttimen vaihto',close:'suojan kiinnitys',back:'asentaja palaa autolle',
  exc_in:'kaivinkone ja kuorma-auto tulossa',dig:'öljyisen maan kaivuu ('+SV.cyc+'/3)',soil_in:'uutta maata tulossa',dump:'kuorma-auto kippaa maata',spread:'maan levitys',tap:'taputtelu'};
- return '🔧 <b>'+(SV.kind==='hose'?'Letkurikko':'AdBlue-vika')+'</b>: '+(N[SV.phase]||'')+(SV.fast?' ⏩ ×4':' · H = nopeuta')+(SV.stop?' · ajo pysäytetty':' · teho 50 %')+(JOB.active&&JOB.phase!=='done'?' · keikan aika pysäytetty':'')+'<br>';}
+ return '🔧 <b>'+(SV.kind==='hose'?'Letkurikko':'AdBlue-vika')+'</b>: '+(N[SV.phase]||'')+(SV.fast?' ⏩ ×4':(SV.phase==='movereq'||SV.phase==='stowreq')?'':' · H = nopeuta')+(SV.stop?' · ajo pysäytetty':SV.slow?' · ajo max 5 km/h':' · teho 50 %')+(JOB.active&&JOB.phase!=='done'?' · keikan aika pysäytetty':'')+'<br>';}
 
 // ==== 69-reaktori.js ====
 // ---------- Megakeikka: LR 1200 -telanosturin kokoaminen LTM 1095:llä + reaktorin nosto Sale Tupoksen pihalla ----------
@@ -2466,7 +2602,7 @@ function step(dt){
  if(vk==='potkukelkka'){if(snowy){vmax=onRoad&&MOTOR[rt]?(MAINR[rt]?12:16):onRoad?16:11;}else{vmax=6;if(Math.abs(car.v)>1&&!spec.dryMsg){spec.dryMsg=1;say('Jalakset raapivat asfalttia – kelkka kulkee parhaiten talvella!',2.5);}}
   if(S&&F&&spec.stam>0){vmax+=snowy?7:2;accel*=2.2;spec.stam=Math.max(0,spec.stam-dt/6);}else spec.stam=Math.min(1,spec.stam+dt/(F?14:5));}
  if(water&&!(vk==='hevonen'&&spec.t>0)){vmax=vk==='atv'?(spec.t>0?30:18):vk==='hevonen'?7:5;}
- vmax/=3.6;vmax*=svPow();
+ vmax/=3.6;vmax*=svPow();if(SV.slow)vmax=Math.min(vmax,5/3.6);// moving the crane off the oil puddle: max 5 km/h
  const trac=0.45+0.55*mu,brk=V.brk*(0.3+0.7*mu);
  if(F)car.v+=accel*trac*dt*(car.v<0?2:1)*(1-Math.min(0.6,Math.max(0,car.v)/vmax*0.6));
  if((B&&car.v>0.3)||BR)car.v-=Math.sign(car.v)*Math.min(Math.abs(car.v),brk*dt);else if(B)car.v-=1.5*trac*dt;
@@ -2475,7 +2611,7 @@ function step(dt){
  // slope: uphill slows, downhill speeds up a little
  const fx0=Math.cos(car.h),fy0=Math.sin(car.h);
  if(!flying){const sl=(groundH(car.x+fx0*2,car.y+fy0*2)-groundH(car.x-fx0*2,car.y-fy0*2))/4;car.v-=9.81*sl*(vk==='potkukelkka'?0.9:0.5)*dt;car.slope=sl;}
- if(car.v>vmax)car.v-=Math.min(car.v-vmax,3.5*dt);if(car.v<-10/3.6)car.v=-10/3.6;
+ if(car.v>vmax)car.v-=Math.min(car.v-vmax,3.5*dt);if(car.v<-10/3.6)car.v=-10/3.6;if(SV.slow&&car.v<-5/3.6)car.v=-5/3.6;if(SV.slow&&SV.mvBlk&&car.v*SV.mvBlk>0)car.v=0;
  let maxSt=V.steer-Math.min(V.steer*0.6,Math.abs(car.v)/45);
  if(isCrane(vk)&&S&&Math.abs(car.v)<6)maxSt*=2;
  const ts=(L?-1:0)+(R?1:0);car.steer+=(ts*maxSt-car.steer)*Math.min(1,dt*5);
@@ -2643,6 +2779,9 @@ Object.assign(window.TA,{inWater,waters,SV,failHose,failUrea,veneMats,matsOk,sof
  reaktoriPhase,rkAuto,LR,rkW,rkSlotFor,rkCanHook,lrTake,jobUpdate,obRect,obSep,craneObs,rkTRect,rkObs,rkTruckEmpty,craneHook,craneAim,get rkMon(){return window.__rkMon;}});
 Object.defineProperty(window.TA,'lr',{get:()=>lrInfo()});
 Object.assign(window.TA,{roads,MAP,svRoute,svPlan,svBox,get running(){return running;}});
+// Object.assign copies getter values once -> live accessors for the debug/test API
+Object.defineProperty(window.TA,'running',{get:()=>running,configurable:true});Object.defineProperty(window.TA,'V',{get:()=>V,configurable:true});Object.defineProperty(window.TA,'vk',{get:()=>vk,set:v=>{vk=v;V=VEH[v];CFG.vk=v;},configurable:true});
+Object.assign(window.TA,{svMovePlan,svRoadPts,svPosesRoad,svMvEval,svMvObs,svPoseOk,svPudSep,svPoseFree});
 applyEnv();applyTreeDensity();
 if(QS.get('auto')==='1')startGame();
 if(QS.get('cam'))camMode=+QS.get('cam');
