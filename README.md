@@ -69,6 +69,28 @@ käynnistys vaatii nettiyhteyden. Toimii tietokoneella ja puhelimessa (kosketuso
    - **Koulun laajennus, Tupoksen koulu**: kuorma-auton lavalta puretaan viisi ontelolaattaa (1,0–1,3 t,
      1,2 × 8 m) perustukselle vierekkäisiin merkittyihin paikkoihin (0/5). Laatta napsahtaa paikalleen, kun
      se on lähellä ja oikeassa asennossa. Lopuksi kuorma-auto lähtee.
+   - **Kattoristikot**: satunnaisen kadun varrelle rakennetaan uuden omakotitalon runko (seinät ilman kattoa, 10 × 8 m).
+     Kuorma-autossa on kuusi kevyttä kattoristikkoa (0,25 t, 9 m leveä, 2 m korkea). Ristikot nostetaan seinien päälle
+     merkittyihin kohtiin 1,2 m välein ja oikeaan suuntaan (**K/L**, tuuli kääntää pitkää kuormaa hieman). Kirvesmies
+     kiinnittää jokaisen ristikon (noin 7 s, **H** nopeuttaa) ennen kuin seuraavan voi nostaa (0/6).
+   - **Kiuas ja palju (sokkonosto)**: omakotitalon taakse sisäpihalle nostetaan kiuas (0,15 t) ja palju (0,35 t).
+     Nosturi seisoo talon edessä tiellä, eikä kuljettaja näe laskupaikkaa suoraan. Merkinantajan ohjeet ovat tällä
+     keikalla pakolliset ja näkyvät isolla (N ei piilota niitä). Kuorma pitää nostaa katon yli.
+   - **Rekan pelastus ojasta**: 9 t kuorma-auto on kyljellään ojassa tien vieressä. Koukku kiinnitetään yläreunaan, ja
+     rekka kääntyy kaatumisreunansa ympäri sitä mukaa kuin koukku nousee (kallistus riippuu koukun korkeudesta
+     kiinnityspisteen yläpuolella; puomin kärki pitää viedä kääntöreunan päälle). Tasapainokohdan jälkeen rekka kaatuu
+     pyörilleen. Sitten se nostetaan tielle merkittyyn ruutuun. Kääntövaiheessa nosturi kantaa noin puolet painosta,
+     ja koko 9 t nosto vaatii lyhyen säteen. Ylikuorma ja kaatuminen toimivat normaalisti.
+   - **Joulukuusi, Sale Tupos**: 12 m kuusi (0,6 t, verkotettu) makaa kuorma-auton lavalla. Kiinnitys on latvassa,
+     joten kuusi nousee pystyyn tyven ympäri, kun koukku nousee. Pystyssä oleva kuusi lasketaan jalustaan; silloin
+     verkko avautuu ja valot syttyvät.
+   - **Merkinantaja (radiomies)**: jokaisella nosturikeikalla laskupaikan lähellä seisoo huomioliivinen merkinantaja,
+     joka näyttää käsimerkkejä (ylös, alas, stop, kääntö, lähemmäs ja kauemmas, odota) ja antaa radio-ohjeita ruudun
+     alareunan laatikossa: esim. "Kääntöä vasemmalle… hitaasti", "Vinssiä alas 2 metriä", "Teleskooppia sisään",
+     "Kuorma heiluu – odota", "Stop – hyvä!". Ohjeet lasketaan kuorman ja kohteen erosta, ja teksti vaihtuu
+     korkeintaan kerran sekunnissa. Jos kuorma osuu rakennukseen, tulee heti "STOP STOP STOP". Keikan lopussa saa
+     pienen bonuksen: +40, jos törmäyksiä ei ollut, ja +30, jos kuorma heilui vähän. **N** näyttää tai piilottaa
+     ohjeet (oletuksena ne näkyvät).
    - **⏭ Keikalle (J)**: ajon voi ohittaa. J tai ⏭ Keikalle -painike siirtää nosturin suoraan työmaan
      pystytyspaikalle oikeaan suuntaan pysähdyksiin, tukijalat ylhäällä (lasket ne itse T:llä). Muu liikenne siirtyy
      pois paikalta. Keikan aika alkaa saapumisesta, ja tavoiteaika sisältää vain työmaaosuuden, joten siirrosta
@@ -102,7 +124,7 @@ Grafiikan voi valita valikosta: **kevyt** puhelimille tai **normaali**.
 - Shift: ajoneuvon erikoiskyky
 - C: kameran vaihto (takaa, kaukaa, ohjaamo, ylhäältä)
 - M: minikartan mittakaava
-- N: Pizzalähetissä seuraava kohde
+- N: Pizzalähetissä seuraava kohde, nosturikeikalla merkinantajan ohjeet näkyviin tai piiloon
 - + ja −: zoomaus
 - Nosturi: T tukijalat, WASD vasen ohjain, nuolet oikea ohjain, G, K/L (kuorman kääntö) ja H (rakennuksen nopeutus), katso yllä
 - J tai ⏭ Keikalle: nosturi suoraan nosturikeikan työmaalle
