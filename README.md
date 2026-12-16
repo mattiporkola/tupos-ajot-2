@@ -160,6 +160,17 @@ Grafiikan voi valita valikosta: **kevyt** puhelimille tai **normaali**.
 - Debug: `TA.reaktoriPhase(n)` (1 = alku, 2 = puomi nousee / LR-ohjaus, 3 = reaktori paikallaan → purku, 4 = purku alkaa), `TA.lr` (tila), `TA.rkAuto(k)` (siirtää k seuraavaa osaa paikalleen).
 - Korjaus 15.12. klo 15.45: LR 1200 kootaan tiukassa 19 vaiheen järjestyksessä: telat (vasen, oikea) → keskiballasti 2 × 10 t → vuorotellen puomin osa ja vastapainolevy (juuri, paino 1, ristikko 12, paino 2, …, pää, paino 7) → koukkupylpyrä. Puomin juuri tapitetaan ylävaunuun ja jokainen osa lasketaan edellisen eteen. Rekat tuovat osat tarvejärjestyksessä (paino- ja puomirekka vuorotellen) ja pysäköivät kaikki A-paikoille. LTM 1095 nostaa paikalta A kaiken paitsi puomin pään ja koukkupylpyrän (paikka B). Väärää osaa ei voi kiinnittää (merkinantaja kieltää); purku tehdään tarkalleen käänteisessä järjestyksessä. HUD näyttää etenemislistan (✔ / ▶).
 
+## Uutta 16.12.2026: tuulivoimalan asennus LR 1800:lla
+
+- Uusi nosturikeikka **Tuulivoimala: LR 1800** (molemmilla LTM-nostureilla, kierrossa paino 0,4; testissä `?job=tuuli`). Paikka haetaan automaattisesti avoimelta pellolta tien vierestä (ei rakennuksia, ajoteitä eikä vettä n. 150 × 80 m alueella, korkeusero alle 3,5 m).
+- LR 1800 -telanosturi seisoo pellolla **valmiiksi koottuna** (84 m pääpuomi + 12 m kiinteä apupuomi). Kun LTM saapuu (tai J), se pysäköidään pellon laitaan ja pelaaja siirtyy LR 1800:n ohjaamoon.
+- **Tela-ajo**: T vaihtaa tela-ajon ja nostotilan. Tela-ajossa W/S ajaa eteen/taakse (n. 4 km/h), A/D kääntää telat (myös paikallaan); oikea ohjain (vinssi, puomi) toimii yhä. Telat pysähtyvät esteisiin (perustus, rekat, LTM, maassa olevat osat, rakennukset). Ensin LR 1800 ajetaan keltaiselle nostopaikalle (merkinantaja pysäyttää merkille).
+- **Nostot järjestyksessä**: tornin osat 1/4–4/4 (62, 52, 44 ja 36 t, 14 m) → naselli + napa (92 t) → siivet 1/3–3/3 (14 t, 30 m). Tornin osat tulevat rekassa makuullaan ja kääntyvät pystyyn, kun ne nostetaan tarpeeksi korkealle. Naselli käännetään K/L:llä napa nosturia kohti; siipi viedään vaakasuoraan napaan, minkä jälkeen roottori kääntyy 120° seuraavalle siivelle.
+- **Rekat** tuovat osat yksi kerrallaan asennusjärjestyksessä (4 tornirekkaa, nasellirekka, 3 pitkää siipirekkaa). Seuraava rekka lähtee tulemaan, kun edellinen on purettu ja lähtenyt. Rekat käyttävät samaa törmäystarkistusta kuin megakeikassa: ne eivät aja nosturin, perustuksen tai toistensa läpi vaan odottavat ("Odotan, nosturi tiellä").
+- **Asentajat** (3 hahmoa) kävelevät laipan ympäri, kiipeävät tornin tikkaita sitä mukaa kuin torni kasvaa ja pulttaavat jokaisen liitoksen (tornin laipat, naselli tornin huipulla, siipien juuret) – seuraavaa nostoa ei voi aloittaa ennen kuin he ovat valmiita (H nopeuttaa ×6).
+- **Kuormitus**: LICCON-kuormitustaulukko n. 126 t @ 17,5 m, 114 t @ 19,3 m, 100 t @ 22 m, 61 t @ 36 m. Pitkä puomi taipuu enemmän (säde kasvaa kuorman mukana). Naselli on noin 85 %:n nosto nostopaikalta – jos LR 1800 on väärässä paikassa, se ylikuormittuu (yli 100 %) ja kaatuu 115 %:ssa.
+- Debug: `TA.tuuliPhase(n)` (1 = uusi keikka, 2 = työmaalla nostopaikalla, 3 = torni valmis, 4 = naselli paikallaan, 5 = valmis), `TA.tvAuto(k)` (k seuraavaa osaa paikalleen), `TA.tv` (tila). Automaattitesti `test/tvtest.js` (`TVT.run()`) ajaa koko keikan oikealla fysiikalla.
+
 ## Ohjaus
 
 - Nuolet tai WASD: ajo
@@ -173,6 +184,7 @@ Grafiikan voi valita valikosta: **kevyt** puhelimille tai **normaali**.
 - U: tukilevyt tukijalkojen alle (venekeikka, pehmeä ranta)
 - J tai ⏭ Keikalle: nosturi suoraan nosturikeikan työmaalle
 - O tai Backspace (📞-painike): kieltäydy nosturikeikasta, ajojärjestelijä antaa toisen keikan
+- T tuulivoimalakeikalla (LR 1800): tela-ajo / nostotila
 
 Puhelimessa käytetään ruudun painikkeita. Nosturitilassa näkyy kaksi virtuaalista ohjainta ja painikepaneeli.
 
