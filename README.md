@@ -115,7 +115,34 @@ käynnistys vaatii nettiyhteyden. Toimii tietokoneella ja puhelimessa (kosketuso
    autoja, pyöräilijöitä ja jalankulkijoita ei ole, mutta nopeusrajoitukset ja merkit näkyvät. Valinta tallentuu
    selaimeen ja koskee kaikkia pelitapoja.
 
-Grafiikan voi valita valikosta: **kevyt** puhelimille tai **normaali**.
+Grafiikan laadun voi valita valikosta: **matala** (puhelimien oletus), **normaali** (tietokoneen oletus) tai **korkea**.
+
+## Uutta 24.12.2026: katot ja grafiikka
+
+- **Katot**: rakennuksilla on oikean malliset katot. Kartta-aineistossa ei ole kattotietoja, joten muoto päätellään
+  rakennustyypistä, pohjan muodosta ja rakennuksen tunnisteesta (aina sama katto samalle talolle):
+  omakoti-, pari- ja rivitaloilla harjakatto pohjan pitkän sivun suuntaan (kaltevuus 18–27°), osalla auma- tai
+  pulpettikatto; autotalleilla ja piharakennuksilla matala harja- tai pulpettikatto; Salella, koululla, päiväkodeilla ja
+  halleilla tasakatto reunapelteineen (kapeilla pitkillä julkisilla rakennuksilla loiva harjakatto). L-, T- ja U-pohjissa
+  siivillä on oma harjansa, epäsäännölliset pohjat saavat tasakaton. Räystäät ylittävät seinän, päätykolmiot ovat seinän
+  väriset, osalla omakotitaloista on savupiippu. Tiili- ja peltikatot (musta, harmaa, tiilenpunainen, ruskea, vihreä);
+  talvella katoilla on lunta ja sateella pinta kiiltää. Törmäysmallit ovat ennallaan (pohjapiirros), ja nosturin
+  kuorman pitää ylittää rakennus harjan korkeudelta. Geometria: `src/15-roofs.js`, testit `node test/roof.test.mjs`.
+- **Seinät**: ikkunat, ovet (tien puolella), sokkeli ja värivaihtelu; ikkunoissa on valot illalla ja yöllä.
+  Tuttujen paikkojen tunnusvärit (Sale, koulu, päiväkodit) ovat ennallaan.
+- **Taivas ja valo**: liukuvärjätty taivas, aurinko tai kuu, liikkuvat pilvet; auringon suunta ja väri vaihtuvat
+  vuorokaudenajan mukaan. Selkeään säähän ei ole lisätty sumua tai utua; sade, sumu ja talvi toimivat kuten ennen.
+- **Pinnat**: asfaltti, sora ja nurmi proseduraalisilla tekstuureilla, keskiviiva ja reunaviivat pää- ja kokoojateillä,
+  talvella lumipinta. **Kasvillisuus**: kuuset, koivut ja männyt uusilla muodoilla ja värivaihtelulla, pihoilla pensaita.
+- **Laatuasetus**: *matala* = ei varjoja, pieni piirtotarkkuus, puolet puista yksinkertaisina, ei pensaita;
+  *normaali* = varjot pelaajan ympärillä (2048), kaikki puut ja pensaat; *korkea* = tarkemmat ja laajemmat varjot (4096),
+  40 % enemmän puita, pensaiden varjot. Katot, taivas ja pintatekstuurit kuuluvat kaikkiin tasoihin.
+  Osoiteparametri `?gfx=kevyt|normaali|korkea`.
+- Kaikki on proseduraalista (ei kuva- tai mallitiedostoja), ja peli on edelleen yksi `index.html`.
+- Testit: `node build.mjs && node check.mjs && node --check _chk.mjs`, `node test/roof.test.mjs` (kattogeometria) ja
+  selaintesti `test/gfxtest.js` (laatutasot sekä jokainen sää × vuorokaudenaika ilman konsolivirheitä): aja
+  `node build.mjs --debug`, avaa `_debug.html?auto=1`, liitä tiedosto konsoliin ja aja `await GFXT.run()`.
+  `_debug.html` sisältää testikoukut (`src/95-debug.js`); julkaistavassa `index.html`:ssä niitä ei ole.
 
 ## Uutta 15.12.2026 (erä 2)
 
