@@ -85,7 +85,7 @@ body.touch #radio{bottom:auto;top:54px;font-size:14px}body.touch #radio.big{font
 <p style="font-size:13px;opacity:.85"><b>Uutta:</b> isompi nosturi LTM 1095-5.1 ”Syömähammas” (50 m puomi, 95 t). Tukijalkojen jälkeen nosturi ballastoi vastapainot automaattisesti (ylävaunu kääntyy taakse, sylinterit nostavat painot täkiltä) – H nopeuttaa. Veneen vesillelasku uimarannalla: ranta on pehmeä, joten aseta ensin tukilevyt (<b>U</b>). <b>Megakeikka</b> (vain Syömähammas, harvinainen): kokoa LR 1200 -telanosturi Sale Tupoksen pihalla rekkojen tuomista osista, nosta 76 t reaktori LR 1200:lla ja pura nosturi takaisin rekkoihin. <b>Tuulivoimala</b> (uusi keikka): valmiiksi pystyssä oleva LR 1800 -telanosturi pellolla – aja se teloilla nostopaikalle (T vaihtaa tela-ajon ja nostotilan) ja nosta rekkojen tuomat osat järjestyksessä: 4 tornin osaa (kääntyvät pystyyn noston aikana), naselli ja 3 siipeä napaan. Asentajat kiipeävät torniin ja pulttaavat jokaisen liitoksen ennen seuraavaa nostoa. Huoltoviat: kaikkipyöräohjaus (Shift) voi rikkoa hydrauliikkaletkun ja AdBlue-vika rajoittaa tehoa – asentaja tulee paikalle, ja keikan aika pysähtyy huollon ajaksi (H nopeuttaa).</p>
 <h3>Pelaajan nimi</h3><input id="pName" maxlength="20" placeholder="Kirjoita nimesi" autocomplete="nickname" style="font-size:18px;padding:8px 12px;border-radius:7px;border:2px solid #ffd400;background:#122012;color:#fff;text-align:center;width:min(280px,80vw)"><div id="pNameW" style="display:none;color:#ff7a6a;font-size:13px;margin-top:4px">Kirjoita ensin nimesi, niin pisteet tallentuvat pistetauluun.</div>
 <h3>1. Valitse ajoneuvo</h3><div id="vcat"></div><div id="cards"></div>
-<h3>2. Valitse pelitapa</h3><div id="modes"></div>
+<h3>2. Valitse pelitapa</h3><div id="modes"></div><div id="tutOpt" style="display:none"></div>
 <h3>3. Aika, sää, liikenne ja grafiikka</h3>
 <h4>Vuorokaudenaika</h4><div class="chips" id="todC"></div>
 <h4>Sää</h4><div class="chips" id="wxC"></div>
@@ -97,6 +97,7 @@ body.touch #radio{bottom:auto;top:54px;font-size:14px}body.touch #radio.big{font
 <h4>Väri</h4><div class="chips" id="colC"></div>
 <h4>Vanteet</h4><div class="chips" id="rimC"></div>
 <h4>Ääni</h4><div class="chips" id="sndC"></div>
+<h4>Äänenvoimakkuus (kaikki äänet)</h4><div class="chips" id="volRow" style="align-items:center"><input type="range" id="volR" min="0" max="100" step="5" style="width:min(240px,58vw);accent-color:#ffd400"> <span id="volV" style="min-width:3.5em;display:inline-block"></span><div class="chip" id="muteC">🔇 Mykistä</div><div class="chip" id="ambC">🌲 Ympäristöäänet</div></div>
 <div id="go">Aja!</div>
 <h3>🏆 Pistetaulu</h3><div id="board"></div><div id="boardNote" style="font-size:11px;opacity:.55;margin-top:4px"></div></div>
 <div id="end"></div>
@@ -2998,10 +2999,10 @@ function allowedFor(k){return (k==='bike'||k==='hevonen'||k==='potkukelkka')?(t=
 let tStart=0;
 const SERV=['shop','supermarket','convenience','clinic','dentist','library','school','kindergarten','social_facility','pharmacy','post_office','townhall','restaurant','cafe','fuel'];
 const OUT=['playground','dog_park','swimming_area','shelter','pitch','park','track','sports_centre','nature_reserve','picnic_site','fitness_station'];
-const MODES={kadut:{n:'Kadut',d:'Satunnaiset kadunnimet koko Tupoksesta. Klassinen tienetsintä.'},palvelut:{n:'Palvelut',d:'Sale, neuvola, kirjasto, koulu, päiväkodit, hammashoitola… Käy kaikki läpi.'},ulkoilu:{n:'Ulkoilupaikat',d:'Kierrä leikkipuistot, koirapuistot, uimaranta, laavu ja kentät.'},vapaa:{n:'Vapaa ajo',d:'Ei kohteita eikä kelloa. Ajele ympäriinsä ja katsele Tuposta.'},nosturi:{n:'Nosturikeikka',d:'Vain nostureille. Vaihtuvat keikat: kontti, autokatos kotona, hakesiilo ja ontelolaatat Tupoksen koululle, kattoristikot, kiuas ja palju sokkonostona, rekka ojasta, joulukuusi, veneen vesillelasku uimarannalla ja tuulivoimalan asennus LR 1800 -telanosturilla. Merkinantaja ohjaa radiolla (N). Älä ylikuormita – nosturi voi kaatua!'},pizza:{n:'🍕 Pizzalähetti',d:'Hae tilaukset Limingan Pizza & Kebabista Limingan keskustasta ja vie ne kuumina Tupokseen. Kolarit ja äkkijarrutukset pilaavat pizzat. Paras kulkupeli: mopo tai Anglia.'}};
+const MODES={kadut:{n:'Kadut',d:'Satunnaiset kadunnimet koko Tupoksesta. Klassinen tienetsintä.'},palvelut:{n:'Palvelut',d:'Sale, neuvola, kirjasto, koulu, päiväkodit, hammashoitola… Käy kaikki läpi.'},ulkoilu:{n:'Ulkoilupaikat',d:'Kierrä leikkipuistot, koirapuistot, uimaranta, laavu ja kentät.'},rasti:{n:'Tutuksi: rastiajo',d:'Tunnista Tupoksen oikeat paikat: saat paikan nimen ja vihjeen, aja perille. 5 rastia, aika ja pisteet. Lisävihje 💡-painikkeesta tai N:llä.'},visa:{n:'Tutuksi: tietovisa',d:'Aja vapaasti. Kun ohitat tutun paikan, tulee lyhyt kysymys 2–4 vaihtoehdolla. Oikeasta vastauksesta pisteitä.'},vapaa:{n:'Vapaa ajo',d:'Ei kohteita eikä kelloa. Ajele ympäriinsä ja katsele Tuposta.'},nosturi:{n:'Nosturikeikka',d:'Vain nostureille. Vaihtuvat keikat: kontti, autokatos kotona, hakesiilo ja ontelolaatat Tupoksen koululle, kattoristikot, kiuas ja palju sokkonostona, rekka ojasta, joulukuusi, veneen vesillelasku uimarannalla ja tuulivoimalan asennus LR 1800 -telanosturilla. Merkinantaja ohjaa radiolla (N). Älä ylikuormita – nosturi voi kaatua!'},pizza:{n:'🍕 Pizzalähetti',d:'Hae tilaukset Limingan Pizza & Kebabista Limingan keskustasta ja vie ne kuumina Tupokseen. Kolarit ja äkkijarrutukset pilaavat pizzat. Paras kulkupeli: mopo tai Anglia.'}};
 let mode=MODES[CFG.mode]?CFG.mode:'kadut',visited=new Set(),tourT0=0;
 function modeTargets(){return mode==='kadut'?targets.filter(t=>t.kind==='katu'):mode==='palvelut'?targets.filter(t=>SERV.includes(t.kind)):mode==='ulkoilu'?targets.filter(t=>OUT.includes(t.kind)):[];}
-function newTarget(){if(mode==='pizza')return;if(mode==='vapaa'||mode==='nosturi'){if(mode==='vapaa')target=null;return;}
+function newTarget(){if(mode==='pizza')return;if(mode==='rasti'){rastiNext();return;}if(mode==='visa'){visaStart();return;}if(mode==='vapaa'||mode==='nosturi'){if(mode==='vapaa')target=null;return;}
  if(mode!=='kadut'){const all=modeTargets();if(all.length&&visited.size>=all.length){const tt=Math.round((performance.now()-tourT0)/1000);say('Kaikki '+all.length+' kohdetta käyty!\nKokonaisaika '+Math.floor(tt/60)+' min '+(tt%60)+' s',6);visited=new Set();tourT0=performance.now();setTimeout(()=>{if(running)newTarget();},6500);return;}}
  const allowed=allowedFor(vk);const src=nodeNear(car.x,car.y,allowed);if(src<0){say('Aja tielle!');setTimeout(newTarget,2000);return;}
  const dist=dijkstra(src,allowed);const rng=RNG[vk];
@@ -3057,18 +3058,18 @@ function initSnd(){if(SND.ac)return;try{const ac=new (window.AudioContext||windo
  SND.wh=ac.createOscillator();SND.wh.type='sine';SND.whG=ac.createGain();SND.whG.gain.value=0;SND.wh.connect(SND.whG);SND.whG.connect(master);
  const nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;SND.noiseBuf=nb;
  SND.scr=ac.createBufferSource();SND.scr.buffer=nb;SND.scr.loop=true;SND.scrF=ac.createBiquadFilter();SND.scrF.type='bandpass';SND.scrF.frequency.value=2500;SND.scrG=ac.createGain();SND.scrG.gain.value=0;SND.scr.connect(SND.scrF);SND.scrF.connect(SND.scrG);SND.scrG.connect(master);
- [SND.osc,SND.sub,SND.wh,SND.scr].forEach(o=>o.start());SND.jT=0;SND.prevF=0;}catch(e){}}
+ [SND.osc,SND.sub,SND.wh,SND.scr].forEach(o=>o.start());SND.jT=0;SND.prevF=0;audInit();}catch(e){}}
 function pop(t0){const ac=SND.ac;const s=ac.createBufferSource();s.buffer=SND.noiseBuf;const g=ac.createGain();const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=900;s.connect(f);f.connect(g);g.connect(SND.master);g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(0.35,t0+0.005);g.gain.exponentialRampToValueAtTime(0.0001,t0+0.07);s.start(t0,Math.random()*0.5);s.stop(t0+0.1);}
 function bell(t0){const ac=SND.ac;for(const f of [2093,2637,3136]){const o=ac.createOscillator();o.type='sine';o.frequency.value=f*(0.98+Math.random()*0.04);const g=ac.createGain();o.connect(g);g.connect(SND.master);g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(0.05,t0+0.005);g.gain.exponentialRampToValueAtTime(0.0001,t0+0.35);o.start(t0);o.stop(t0+0.4);}}
-function updateSound(dt,F,info){if(!SND.ac)return;const p=sndProfile();const kmh=Math.abs(car.v)*3.6;const on=SND.on&&running;const ac=SND.ac,t=ac.currentTime;
- const crane=craneActive();const rpm=crane?(Math.abs(CR.util)>0?20:0)+25*Math.max(Math.abs(CR.ax.slew),Math.abs(CR.ax.luff),Math.abs(CR.ax.tele),Math.abs(CR.ax.hoist)):kmh;
- const fr=p.base?p.base+rpm*p.mul+(F?10:0):0;SND.osc.frequency.setTargetAtTime(fr||50,t,0.05);SND.sub.frequency.setTargetAtTime((fr||50)/2,t,0.05);SND.flt.frequency.value=p.cut||400;SND.flt.Q.value=p.q||1;SND.subG.gain.value=p.sub||0;
+function updateSound(dt,F,info){if(!SND.ac)return;const p=sndProfile();const kmh=(Math.abs(car.v)*3.6)||0;const on=SND.on&&running;const ac=SND.ac,t=ac.currentTime;
+ const crane=craneActive();const rpm=crane?(Math.abs(CR.util)>0?20:0)+25*Math.max(Math.abs(CR.ax.slew),Math.abs(CR.ax.luff),Math.abs(CR.ax.tele),Math.abs(CR.ax.hoist))||0:kmh;
+ const fr=p.base?p.base+(crane?rpm:engEq(rpm))*p.mul+(F?10:0):0;SND.osc.frequency.setTargetAtTime(fr||50,t,0.05);SND.sub.frequency.setTargetAtTime((fr||50)/2,t,0.05);SND.flt.frequency.value=p.cut||400;SND.flt.Q.value=p.q||1;SND.subG.gain.value=p.sub||0;
  SND.gain.gain.setTargetAtTime(on&&p.g?p.g*(1+(F?0.8:0)):0,t,0.05);
  SND.wh.frequency.setTargetAtTime(900+rpm*55,t,0.1);SND.whG.gain.setTargetAtTime(on&&p.whistle?0.012+Math.min(0.03,rpm/1200):0,t,0.1);
  const scrape=vk==='potkukelkka'&&!ENV.winter&&kmh>1;SND.scrG.gain.setTargetAtTime(on&&scrape?Math.min(0.08,kmh/60):0,t,0.08);
  if(on&&p.pops&&SND.prevF&&!F&&kmh>25){for(let i=0;i<4;i++)pop(t+0.05+i*0.09+Math.random()*0.04);}SND.prevF=F;
  if(on&&p.jingle&&kmh>1.5){SND.jT-=dt;if(SND.jT<=0){bell(t+0.01);SND.jT=Math.max(0.18,0.9-kmh/25);}}}
-document.getElementById('snd').onclick=()=>{SND.on=!SND.on;document.getElementById('snd').style.opacity=SND.on?1:.4;};
+// snd button: 73-aanet.js (sndCycle: volume steps + mute, remembered in CFG)
 document.getElementById('menuB').onclick=()=>{running=false;document.getElementById('menu').style.display='block';buildMenu();};
 // ---------- menu ----------
 function chipRow(id,obj,cur,onPick){const el=document.getElementById(id);el.innerHTML='';for(const k in obj){const d=document.createElement('div');d.className='chip'+(k===cur?' sel':'');d.textContent=obj[k];d.onclick=()=>{onPick(k);[...el.children].forEach(c=>c.classList.remove('sel'));d.classList.add('sel');};el.appendChild(d);}}
@@ -3093,7 +3094,7 @@ function buildMenu(){const vc=vcatOf(vk);CFG.vcat=vc;const vcEl=document.getElem
  chipRow('todC',TODS,CFG.tod,k=>{CFG.tod=k;saveCFG();});chipRow('wxC',WXS,CFG.wx,k=>{CFG.wx=k;saveCFG();});chipRow('gfxC',GFXS,CFG.gfx,k=>{CFG.gfx=k;saveCFG();});chipRow('trafC',TRAFS,CFG.traffic,k=>{CFG.traffic=k;saveCFG();});
  chipRow('fltC',{on:'Päällä',off:'Pois'},CFG.faults===false?'off':'on',k=>{CFG.faults=k==='on';saveCFG();});document.getElementById('fltH').style.display=vc==='nosturi'?'':'none';document.getElementById('fltC').style.display=vc==='nosturi'?'':'none';buildCust();}
 function buildModes(){const md=document.getElementById('modes');md.innerHTML='';const vc=vcatOf(vk);for(const k in MODES){if(!modeOk(k,vc))continue;const d=document.createElement('div');d.className='mode'+(k===mode?' sel':'');d.dataset.k=k;d.innerHTML='<b>'+MODES[k].n+'</b><br>'+MODES[k].d;
- d.onclick=()=>{mode=k;CFG.mode=k;[...md.children].forEach(c=>c.classList.remove('sel'));d.classList.add('sel');if(k==='nosturi'&&!isCrane(vk)){vk='ltm';CFG.vk='ltm';buildMenu();}if(k==='pizza'&&vk!=='mopo'){vk='mopo';CFG.vk='mopo';buildMenu();}saveCFG();};md.appendChild(d);}}
+ d.onclick=()=>{mode=k;CFG.mode=k;[...md.children].forEach(c=>c.classList.remove('sel'));d.classList.add('sel');if(k==='nosturi'&&!isCrane(vk)){vk='ltm';CFG.vk='ltm';buildMenu();}if(k==='pizza'&&vk!=='mopo'){vk='mopo';CFG.vk='mopo';buildMenu();}saveCFG();try{tutMenu();}catch(e){}};md.appendChild(d);}try{tutMenu();}catch(e){}}
 buildMenu();
 const home=(MAP.start||[0,0]);let lastGfx=CFG.gfx;
 function startGame(){document.getElementById('menu').style.display='none';joyLabels();initSnd();V=VEH[vk];CFG.vk=vk;CFG.mode=mode;saveCFG();
@@ -3102,9 +3103,179 @@ function startGame(){document.getElementById('menu').style.display='none';joyLab
  car={x:q[0],y:q[1],h,v:0,steer:0,slip:0,th:h};spec={t:0,cd:0,stam:1,fly:0,plow:false,overT:0,prevS:0};score=0;gold=silver=bronze=misses=crashes=0;TR.hits=0;recent=[];target=null;visited=new Set();tourT0=performance.now();
  document.getElementById('splbl').textContent=SPNAME[vk];craneReset();endJob();svReset();JOB.n=0;JOB.ok=0;JOB.fails=0;JOB.last='';document.getElementById('end').style.display='none';PLOW.m=0;
  modelKey='';zoom=Z0[vk]*(innerWidth<innerHeight?0.62:1);running=true;initTraffic();
- pizzaReset();if(mode==='pizza'){pizzaStart();return;}
+ pizzaReset();tutReset();if(mode==='pizza'){pizzaStart();return;}
  if(mode==='vapaa')say('Vapaa ajo – nauti maisemista!',2.5);if(mode==='nosturi'){if(!isCrane(vk)){mode='kadut';}else{newJob();return;}}newTarget();}
 document.getElementById('go').onclick=startGame;
+
+// ==== 72-tutuksi.js ====
+// ---------- Tutuksi-tehtävät: rastiajo + tietovisa (26.12.2026) ----------
+// Kohteet ovat pelin omia OSM-nimikohteita (MAP.pois). Pois jätetty social_facility (nimet/luonne epävarmoja).
+// Tulokset localStorageen avaimella 'tuposTutuksi'. Huom: tilamuuttujat ovat var-muuttujia, koska buildMenu()
+// kutsuu tutMenu()-funktiota jo ennen kuin tämä osa on suoritettu.
+var TUT_KEY='tuposTutuksi';
+var TUT={gen:0,r:null,v:null,q:null,rec:null};
+var TUTK={playground:['🛝','leikkipuisto','Leikkipuisto – täällä on keinuja ja liukumäkiä'],dog_park:['🐕','koirapuisto','Koirapuisto – aidattu alue, jossa koirat saavat juosta'],
+ kindergarten:['🧸','päiväkoti','Päiväkoti – täällä lapset leikkivät ja oppivat'],school:['🏫','koulu','Koulu – täällä opiskellaan'],pitch:['⚽','pelikenttä','Pelikenttä – täällä pelataan palloa'],
+ library:['📚','kirjasto','Kirjasto – täältä lainataan kirjoja'],shop:['🛒','kauppa','Kauppa – täältä ostetaan ruokaa'],dentist:['🦷','hammashoitola','Hammashoitola – täällä tarkastetaan hampaat'],
+ clinic:['🩺','terveydenhoito','Terveydenhoito – täällä käydään terveystarkastuksessa'],swimming_area:['🏊','uimapaikka','Uimapaikka – kesällä täällä uidaan'],shelter:['🔥','laavu','Laavu – katos ja nuotiopaikka retkeilijöille'],
+ park:['🌳','puisto','Puisto – ulkoilua luonnon keskellä'],track:['🚲','pyörärata','Pump track – kumpuileva rata pyörille ja skeittilaudoille'],fitness_station:['💪','ulkokuntoilupaikka','Ulkokuntoilupaikka – kuntoiluvälineitä ulkona']};
+function tutPois(){return (MAP.pois||[]).filter(p=>TUTK[p[1]]).map(p=>({name:p[0],kind:p[1],x:p[2],y:p[3],bi:p[4]}));}
+function tutLoad(){if(TUT.rec)return TUT.rec;let r=null;try{r=JSON.parse(localStorage.getItem(TUT_KEY)||'null');}catch(e){}
+ r=r&&typeof r==='object'?r:{};r.rasti=Object.assign({plays:0,best:0,bestT:0,last:[]},r.rasti||{});r.visa=Object.assign({plays:0,ans:0,ok:0,best:0,bestStreak:0},r.visa||{});TUT.rec=r;return r;}
+function tutSave(){try{localStorage.setItem(TUT_KEY,JSON.stringify(tutLoad()));}catch(e){}}
+function tutDirFi(dx,dy){const a=Math.atan2(-dy,dx)*180/Math.PI;const D=['itään','koilliseen','pohjoiseen','luoteeseen','länteen','lounaaseen','etelään','kaakkoon'];return D[((Math.round(a/45)%8)+8)%8];}
+function tutStreet(p){try{const nr=nearestRoad(p.x,p.y);return nr&&nr.r&&nr.r.n&&nr.d<70?nr.r.n:'';}catch(e){return '';}}
+function tutShuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function tutChime(ok){if(typeof sfxTone!=='function')return;if(ok){sfxTone(660,660,0.12,0.06,'triangle');setTimeout(()=>sfxTone(880,880,0.18,0.06,'triangle'),120);setTimeout(()=>sfxTone(1175,1175,0.22,0.05,'triangle'),250);}else{sfxTone(330,220,0.35,0.06,'triangle');}}
+function tutReset(){TUT.gen++;TUT.r=null;TUT.v={ans:0,ok:0,streak:0,pts:0,asked:new Set(),lastQ:performance.now(),lastS:performance.now()};quizClose();const b=document.getElementById('tutH');if(b)b.style.display='none';}
+function tutPaused(){return !!(TUT.q&&TUT.q.open);}
+// ----- rastiajo -----
+function rastiNext(){if(mode!=='rasti')return;const g=TUT.gen;const R=TUT.r||(TUT.r={i:0,n:5,pts:0,t0:performance.now(),done:new Set(),res:[],noArrow:0});
+ if(R.i>=R.n){rastiFinish();return;}
+ const allowed=allowedFor(vk);const src=nodeNear(car.x,car.y,allowed);if(src<0){say('Aja tielle!');setTimeout(()=>{if(running&&TUT.gen===g&&!target)rastiNext();},2000);return;}
+ const dist=dijkstra(src,allowed);const pool=tutPois();let c=[];
+ for(let pass=0;pass<2&&!c.length;pass++){for(const p of pool){if(R.done.has(p.name))continue;const n=nodeNear(p.x,p.y,allowed);if(n<0)continue;const d=dist[n];if(!isFinite(d)||(pass===0&&(d<150||Math.hypot(p.x-car.x,p.y-car.y)<120)))continue;c.push([p,d,n]);}if(!c.length&&pass===0&&R.done.size)R.done.clear();}
+ if(!c.length){say('Ei rasteja tällä ajoneuvolla');return;}
+ c.sort((a,b)=>a[1]-b[1]);c=c.slice(0,4);const [p,d,n]=c[Math.floor(Math.random()*c.length)];
+ for(const q of pool)if(Math.hypot(q.x-p.x,q.y-p.y)<40)R.done.add(q.name); // sama rakennus/paikka vain kerran per kierros
+ const nd=nodes[n],dn=Math.hypot(nd[0]-p.x,nd[1]-p.y),easy=CFG.tutDiff==='helppo',K=TUTK[p.kind];
+ target={name:p.name,x:p.x,y:p.y,kind:p.kind,rasti:true,job:true,emo:K[0],clue:K[2],street:tutStreet(p),rad:Math.max(22,Math.min(70,dn+15)),route:d,T:Math.round(d/V.avg+12),t0:performance.now(),lvl:easy?2:0,arrowOn:easy,easy};
+ R.i++;say('🚩 Rasti '+R.i+'/'+R.n+': '+p.name+'\n'+K[2],3.4);tutChime(true);}
+function rastiHint(){const t=target;if(!running||mode!=='rasti'||!t||!t.rasti||t.lvl>=2)return;t.lvl++;if(t.lvl>=2)t.arrowOn=true;
+ say(t.lvl>=2?'💡 Nuoli näyttää suunnan':'💡 '+(t.street?'Lähellä katua '+t.street+' · ':'')+'noin '+Math.round(Math.hypot(t.x-car.x,t.y-car.y))+' m '+tutDirFi(t.x-car.x,t.y-car.y),2.2);}
+function rastiArrive(el){const t=target,R=TUT.r,g=TUT.gen;if(!t||!R)return;let medal,pts;
+ if(el<=t.T*0.8){medal='KULTA';pts=300;gold++;}else if(el<=t.T){medal='HOPEA';pts=200;silver++;}else if(el<=t.T*1.4){medal='PRONSSI';pts=120;bronze++;}else{medal='Perillä';pts=60;}
+ let bonus=!t.arrowOn&&!t.easy?100:0;if(bonus)R.noArrow++;pts+=bonus;score+=pts;R.pts+=pts;R.res.push({n:t.name,t:Math.round(el),p:pts});
+ say(medal+'! '+t.emo+' '+t.name+'\n'+el.toFixed(0)+' s · +'+pts+(bonus?' (löysit ilman nuolta +100)':''),2.6);tutChime(true);target=null;
+ setTimeout(()=>{if(running&&TUT.gen===g&&mode==='rasti')rastiNext();},2000);}
+function rastiFinish(){const R=TUT.r,g=TUT.gen;if(!R)return;const tt=Math.round((performance.now()-R.t0)/1000);const rec=tutLoad().rasti;const newBest=R.pts>rec.best;
+ rec.plays++;if(newBest)rec.best=R.pts;if(!rec.bestT||tt<rec.bestT)rec.bestT=tt;rec.last.unshift({d:new Date().toISOString().slice(0,10),p:R.pts,t:tt,v:vk,e:CFG.tutDiff==='helppo'?1:0});rec.last.length=Math.min(rec.last.length,10);tutSave();
+ say('🏁 Rastiajo valmis! '+R.n+' rastia\n'+R.pts+' pistettä · '+Math.floor(tt/60)+' min '+(tt%60)+' s'+(newBest?'\n⭐ Uusi ennätys!':'\nEnnätys '+rec.best+' p'),7);tutChime(true);
+ TUT.r=null;target=null;setTimeout(()=>{if(running&&TUT.gen===g&&mode==='rasti')rastiNext();},7500);}
+// ----- tietovisa -----
+function visaStart(){target=null;const v=tutLoad().visa;v.plays++;tutSave();say('❓ Tietovisa: aja tuttujen paikkojen ohi!\nKun ohitat kohteen, saat kysymyksen.',3.5);}
+function visaAskPlace(p){const pool=tutPois();const K=TUTK[p.kind];const noKindQ=/esikoulu/i.test(p.name);
+ if(!noKindQ&&Math.random()<0.4){const labs=[...new Set(Object.values(TUTK).map(k=>k[1]))].filter(l=>l!==K[1]);const opts=tutShuffle([K[1],...tutShuffle(labs).slice(0,2)]);
+  quizOpen({title:'❓ Millainen paikka?',q:'Mikä paikka on <b>'+p.name+'</b>?',opts,ans:opts.indexOf(K[1]),tell:K[0]+' '+p.name+' on '+K[1]+'.'});return;}
+ const far=pool.filter(q=>q.name!==p.name&&Math.hypot(q.x-p.x,q.y-p.y)>80);const same=tutShuffle(far.filter(q=>q.kind===p.kind)),oth=tutShuffle(far.filter(q=>q.kind!==p.kind));
+ const names=[];for(const q of same.concat(oth))if(!names.includes(q.name)&&names.length<3)names.push(q.name);
+ const opts=tutShuffle([p.name,...names]);quizOpen({title:'❓ Tunnistatko paikan?',q:'Ohitit juuri tutun paikan ('+K[0]+' '+K[1]+'). Mikä se on?',opts,ans:opts.indexOf(p.name),tell:'Se oli '+K[0]+' '+p.name+'.'});}
+function visaAskStreet(st){const all=[...new Set(targets.filter(t=>t.kind==='katu').map(t=>t.name))].filter(n=>n&&n!==st);if(all.length<2)return false;
+ const opts=tutShuffle([st,...tutShuffle(all).slice(0,2)]);quizOpen({title:'🛣️ Missä olet?',q:'Millä kadulla ajat nyt?',opts,ans:opts.indexOf(st),tell:'Ajat kadulla '+st+'.'});return true;}
+function visaUpdate(dt,info){const v=TUT.v;if(!v||tutPaused())return;const now=performance.now();if(now-v.lastQ<15000)return;const kmh=Math.abs(car.v)*3.6;if(kmh<3)return;
+ let best=null,bd=1e9;for(const p of tutPois()){if(v.asked.has(p.name))continue;const d=Math.hypot(p.x-car.x,p.y-car.y);if(d<(p.bi>=0?50:40)&&d<bd){bd=d;best=p;}}
+ if(best){for(const q of tutPois())if(Math.hypot(q.x-best.x,q.y-best.y)<40)v.asked.add(q.name);v.lastQ=now;visaAskPlace(best);return;}
+ if(now-v.lastQ>45000&&now-v.lastS>90000&&info&&info.street){v.lastS=now;if(visaAskStreet(info.street))v.lastQ=now;}}
+// ----- kysymysikkuna -----
+function quizOpen(o){TUT.q=Object.assign({open:true,answered:false},o);car.v*=0.2;let el=document.getElementById('tutQ');if(!el){el=document.createElement('div');el.id='tutQ';document.body.appendChild(el);
+  ['pointerdown','touchstart','mousedown'].forEach(ev=>el.addEventListener(ev,e=>e.stopPropagation(),{passive:true}));}
+ el.innerHTML='<h2>'+o.title+'</h2><div class="q">'+o.q+'</div><div class="opts">'+o.opts.map((s,i)=>'<button data-i="'+i+'"><span class="k">'+(i+1)+'</span> '+s+'</button>').join('')+'</div><div class="fb"></div>';
+ [...el.querySelectorAll('button')].forEach(b=>b.onclick=e=>{e.preventDefault();quizAnswer(+b.dataset.i);});el.style.display='block';if(typeof sfxTone==='function')sfxTone(880,1320,0.12,0.04,'sine');}
+function quizAnswer(i){const q=TUT.q,v=TUT.v;if(!q||!q.open||q.answered||!v)return;q.answered=true;const ok=i===q.ans,el=document.getElementById('tutQ');
+ v.ans++;let pts=0;if(ok){v.ok++;v.streak++;pts=50+10*Math.min(5,v.streak-1);score+=pts;v.pts+=pts;gold++;}else v.streak=0;
+ const r=tutLoad().visa;r.ans++;if(ok)r.ok++;r.bestStreak=Math.max(r.bestStreak,v.streak);r.best=Math.max(r.best,v.pts);tutSave();
+ if(el){[...el.querySelectorAll('button')].forEach((b,k)=>{if(k===q.ans)b.classList.add('ok');else if(k===i)b.classList.add('ng');b.disabled=true;});
+  el.querySelector('.fb').innerHTML=ok?'✅ Oikein! +'+pts+(v.streak>1?' · putki '+v.streak:''):'❌ Ei ihan. '+q.tell;}
+ tutChime(ok);const g=TUT.gen;setTimeout(()=>{if(TUT.gen===g&&TUT.q===q)quizClose();},ok?1500:2800);}
+function quizClose(){if(TUT.q)TUT.q.open=false;TUT.q=null;const el=document.getElementById('tutQ');if(el)el.style.display='none';}
+// ----- kehys, HUD, valikko -----
+function tutUpdate(dt,info){let b=document.getElementById('tutH');const show=running&&mode==='rasti'&&target&&target.rasti&&target.lvl<2;if(b)b.style.display=show?'flex':'none';
+ if(mode==='visa'){visaUpdate(dt,info);return;}
+ if(mode!=='rasti'||!target||!target.rasti)return;const t=target,el=(performance.now()-t.t0)/1000;
+ if(!t.easy){if(el>15&&t.lvl<1)t.lvl=1;if(el>35&&t.lvl<2){t.lvl=2;t.arrowOn=true;}}
+ if(Math.hypot(t.x-car.x,t.y-car.y)<t.rad&&!(spec.fly>0))rastiArrive(el);}
+function tutHud(){if(!running)return '';
+ if(mode==='rasti'){const R=TUT.r,t=target;if(!t||!t.rasti)return R?'🚩 Rastiajo '+R.i+'/'+R.n+' · '+R.pts+' p<br>':'';const el=(performance.now()-t.t0)/1000;const d=Math.round(Math.hypot(t.x-car.x,t.y-car.y));
+  let h='🚩 Rasti <b>'+R.i+'/'+R.n+'</b>: '+t.emo+' <b>'+t.name+'</b><br><span style="opacity:.85">'+t.clue+'</span><br>';
+  if(t.lvl>=1)h+='💡 '+(t.street?'Lähellä katua <b>'+t.street+'</b> · ':'')+'noin '+d+' m '+tutDirFi(t.x-car.x,t.y-car.y)+'<br>';
+  return h+'Aika <b>'+el.toFixed(0)+' s</b> · kulta '+Math.round(t.T*0.8)+' s'+(t.lvl<2?' · lisävihje: 💡 tai N':'')+' · kierros '+R.pts+' p<br>';}
+ if(mode==='visa'){const v=TUT.v||{ok:0,ans:0,streak:0};return '❓ Tietovisa: oikein <b>'+v.ok+'/'+v.ans+'</b>'+(v.streak>1?' · putki '+v.streak:'')+'<br><span style="opacity:.8">Aja tuttujen paikkojen ohi – kysymys tulee ohittaessa.</span><br>';}
+ return '';}
+function tutMenu(){const box=document.getElementById('tutOpt');if(!box)return;if(mode!=='rasti'&&mode!=='visa'){box.style.display='none';return;}box.style.display='block';const r=tutLoad();
+ if(mode==='rasti'){const D={tavallinen:'Tavallinen: vihjeet vähitellen',helppo:'Helppo: nuoli näkyy heti'};
+  box.innerHTML='<h4>Rastiajon vaikeus</h4><div class="chips" id="tutD"></div><div style="font-size:13px;opacity:.85;margin-top:4px">5 rastia kierroksessa. '+(r.rasti.plays?'Ennätys <b>'+r.rasti.best+' p</b> · nopein kierros '+Math.floor(r.rasti.bestT/60)+' min '+(r.rasti.bestT%60)+' s · kierroksia '+r.rasti.plays:'Ei vielä tuloksia tällä laitteella.')+'</div>';
+  chipRow('tutD',D,CFG.tutDiff==='helppo'?'helppo':'tavallinen',k=>{CFG.tutDiff=k;saveCFG();});}
+ else{const v=r.visa;box.innerHTML='<div style="font-size:13px;opacity:.85;margin-top:4px">'+(v.ans?'Vastattu '+v.ans+' kysymykseen, oikein '+v.ok+' ('+Math.round(100*v.ok/v.ans)+' %) · pisin putki '+v.bestStreak+' · paras peli '+v.best+' p':'Ei vielä tuloksia tällä laitteella.')+'</div>';}}
+(function tutInit(){const st=document.createElement('style');st.textContent='#tutQ{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;background:rgba(10,32,16,.95);border:3px solid #ffd400;border-radius:14px;padding:12px 14px;width:min(540px,92vw);max-height:90vh;overflow:auto;color:#fff;text-align:center;box-shadow:0 6px 30px #0009}'+
+ '#tutQ h2{margin:0 0 4px;font-size:clamp(17px,4.4vw,23px);color:#ffd400}#tutQ .q{font-size:clamp(15px,4vw,20px);margin:4px 0 10px}#tutQ .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}'+
+ '#tutQ button{font:inherit;font-size:clamp(14px,3.8vw,18px);padding:10px 8px;min-height:50px;border-radius:10px;border:2px solid #ffd400;background:#1d3d22;color:#fff;cursor:pointer;touch-action:manipulation}#tutQ button .k{opacity:.55;font-size:.8em}'+
+ '#tutQ button.ok{background:#2e7d32;border-color:#b9f6ca}#tutQ button.ng{background:#8e2424;border-color:#ffb4b4}#tutQ .fb{min-height:1.4em;margin-top:8px;font-size:clamp(14px,3.8vw,18px)}'+
+ '#tutH{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(120px + env(safe-area-inset-bottom));z-index:31;background:#ffd400;color:#122;font-weight:bold;border-radius:22px;padding:8px 16px;font-size:16px;align-items:center;cursor:pointer;user-select:none;box-shadow:0 2px 10px #0007}';
+ document.head.appendChild(st);const b=document.createElement('div');b.id='tutH';b.textContent='💡 Vihje';document.body.appendChild(b);
+ b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();rastiHint();});
+ addEventListener('keydown',e=>{if(inField(e))return;const k=e.key.toLowerCase();if(tutPaused()){if(k>='1'&&k<='4'){quizAnswer(+k-1);e.preventDefault();}return;}if(k==='n'&&running&&mode==='rasti')rastiHint();});
+ window.TUT=TUT;window.TUTF={tutPois,rastiNext,rastiHint,rastiArrive,visaAskPlace,visaAskStreet,quizAnswer,quizClose,tutLoad,tutReset,get target(){return target;},get mode(){return mode;}};tutMenu();})();
+
+// ==== 73-aanet.js ====
+// ---------- äänet: Web Audio -synteesi, ei äänitiedostoja (26.12.2026) ----------
+// Moottori (70-game.js updateSound, vaihteet engEq), vilkku (automaattinen kääntyessä hitaasti), jarrutus/rengasvinkuna,
+// törmäys, nosturin hydrauliikka + tukijalat, ympäristö (tuuli, sade, linnut). Äänenvoimakkuus + mykistys: CFG.vol / CFG.mute.
+// AudioContext luodaan vasta ensimmäisestä kosketuksesta / näppäimestä / Aja!-painalluksesta (initSnd).
+var AUD={vol:typeof CFG.vol==='number'?Math.max(0,Math.min(1,CFG.vol)):0.8,mute:!!CFG.mute,amb:CFG.amb!==false,prevCr:0,prevV:0,steerT:0,blinkSide:0,blinkHold:0,blinkPh:0,birdT:4,prevJack:0,vilkEl:null,vilkS:''};
+SND.on=!AUD.mute;
+var NO_ENGINE_GEARS=['bike','hevonen','potkukelkka','mopo'],NO_BLINK=['bike','hevonen','potkukelkka'],NO_SQUEAL=['hevonen','potkukelkka'],OPEN_VEH=['bike','mopo','atv','hevonen','potkukelkka','traktori'];
+function audGain(){return AUD.mute?0:AUD.vol;}
+// moottorin "kierrokset": vaihteellinen käyrä (kierrokset nousevat vaihteella ja putoavat vaihtaessa), palauttaa km/h-ekvivalentin
+function engEq(k){if(NO_ENGINE_GEARS.includes(vk))return k;const w=(vk==='traktori'||vk==='lumiaura'||isCrane(vk))?13:21;const g=Math.min(5,Math.floor(k/w)),f=(k-g*w)/w;return g===0?8+30*f:20+20*f+g*2;}
+function audNoise(off){const s=SND.ac.createBufferSource();s.buffer=SND.noiseBuf;s.loop=true;s.start(0,off||0);return s;}
+function audChain(src,nodes,g0){let n=src;for(const x of nodes){n.connect(x);n=x;}const g=SND.ac.createGain();g.gain.value=g0||0;n.connect(g);g.connect(SND.master);return g;}
+function audInit(){const ac=SND.ac;if(!ac||SND.aud)return;try{SND.master.gain.value=audGain();
+ const bp=(f,q)=>{const b=ac.createBiquadFilter();b.type='bandpass';b.frequency.value=f;b.Q.value=q;return b;},lp=f=>{const b=ac.createBiquadFilter();b.type='lowpass';b.frequency.value=f;return b;},hp=f=>{const b=ac.createBiquadFilter();b.type='highpass';b.frequency.value=f;return b;};
+ const A={};A.sqF=bp(2300,7);A.sqG=audChain(audNoise(0.1),[A.sqF]);
+ A.sqO=ac.createOscillator();A.sqO.type='triangle';A.sqO.frequency.value=1850;A.sqTG=audChain(A.sqO,[]);A.sqO.start();
+ A.hyO=ac.createOscillator();A.hyO.type='sawtooth';A.hyO.frequency.value=110;A.hyF=bp(700,2.5);A.hyG=audChain(A.hyO,[A.hyF]);A.hyO.start();A.hyN=audChain(audNoise(0.3),[hp(3200)]);
+ A.windF=lp(450);A.windG=audChain(audNoise(0.5),[A.windF]);A.rainG=audChain(audNoise(0.7),[hp(1400),lp(7000)]);
+ SND.aud=A;}catch(e){}}
+function audWake(){initSnd();if(SND.ac&&SND.ac.state==='suspended')try{SND.ac.resume();}catch(e){}}
+function audEnv(o,t0,a,d,peak){o.gain.setValueAtTime(0.0001,t0);o.gain.exponentialRampToValueAtTime(peak,t0+a);o.gain.exponentialRampToValueAtTime(0.0001,t0+a+d);}
+function audCrash(k){if(!SND.ac||!SND.on)return;const ac=SND.ac,t=ac.currentTime;try{
+ const s=ac.createBufferSource();s.buffer=SND.noiseBuf;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(2600,t);f.frequency.exponentialRampToValueAtTime(300,t+0.5);const g=ac.createGain();s.connect(f);f.connect(g);g.connect(SND.master);audEnv(g,t,0.005,0.55,0.5*k);s.start(t,Math.random()*0.4);s.stop(t+0.7);
+ const o=ac.createOscillator();o.type='sine';o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(38,t+0.35);const g2=ac.createGain();o.connect(g2);g2.connect(SND.master);audEnv(g2,t,0.005,0.4,0.55*k);o.start(t);o.stop(t+0.5);
+ const m=ac.createOscillator();m.type='triangle';m.frequency.setValueAtTime(520,t);m.frequency.exponentialRampToValueAtTime(260,t+0.3);const g3=ac.createGain();m.connect(g3);g3.connect(SND.master);audEnv(g3,t+0.02,0.004,0.3,0.12*k);m.start(t);m.stop(t+0.45);}catch(e){}}
+function audClick(hi){if(!SND.ac||!SND.on)return;const ac=SND.ac,t=ac.currentTime;try{const o=ac.createOscillator();o.type='square';o.frequency.value=hi?2100:1500;const f=ac.createBiquadFilter();f.type='highpass';f.frequency.value=900;const g=ac.createGain();o.connect(f);f.connect(g);g.connect(SND.master);audEnv(g,t,0.002,0.03,0.05);o.start(t);o.stop(t+0.05);}catch(e){}}
+function audBird(){if(!SND.ac||!SND.on)return;const ac=SND.ac,t0=ac.currentTime,n=2+Math.floor(Math.random()*3),f0=2600+Math.random()*1400;try{for(let i=0;i<n;i++){const t=t0+i*(0.11+Math.random()*0.05);const o=ac.createOscillator();o.type='sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f0*1.45,t+0.05);o.frequency.exponentialRampToValueAtTime(f0*0.9,t+0.09);const g=ac.createGain();o.connect(g);g.connect(SND.master);audEnv(g,t,0.01,0.08,0.018);o.start(t);o.stop(t+0.12);}}catch(e){}}
+function audSet(g,v,t,tc){g.gain.setTargetAtTime(v,t,tc||0.06);}
+function audVilk(side,lit){if(!AUD.vilkEl){const e=document.createElement('div');e.id='vilk';e.style.cssText='position:fixed;left:50%;top:calc(52px + env(safe-area-inset-top));transform:translateX(-50%);z-index:30;font-size:26px;font-weight:bold;color:#3f3;text-shadow:0 0 8px #0f0,0 1px 2px #000;pointer-events:none;display:none';document.body.appendChild(e);AUD.vilkEl=e;}
+ const s=side?(side<0?'◀':'')+(lit?'1':'0')+(side>0?'▶':''):'';if(s===AUD.vilkS)return;AUD.vilkS=s;const e=AUD.vilkEl;if(!side){e.style.display='none';return;}e.style.display='block';e.textContent=side<0?'◀':'▶';e.style.opacity=lit?1:0.18;}
+function audioFrame(dt,info){const kmh=(Math.abs(car.v)*3.6)||0;const crane=running&&craneActive();const paused=typeof tutPaused==='function'&&tutPaused();
+ // vilkku (myös mykistettynä näkyy ruudulla)
+ const L=keys['arrowleft']||keys['a']||touch.l,R=keys['arrowright']||keys['d']||touch.r;
+ if(running&&!crane&&!paused&&!NO_BLINK.includes(vk)&&(L!==R)&&kmh>1.5&&kmh<38){AUD.steerT+=dt;if(AUD.steerT>0.3){if(AUD.blinkSide!==(L?-1:1))AUD.blinkPh=0;AUD.blinkSide=L?-1:1;AUD.blinkHold=1.2;}}
+ else{AUD.steerT=0;AUD.blinkHold-=dt;if(AUD.blinkHold<=0||!running)AUD.blinkSide=0;}
+ if(AUD.blinkSide){const p0=AUD.blinkPh;AUD.blinkPh=(AUD.blinkPh+dt)%0.76;if(p0===0||AUD.blinkPh<p0)audClick(true);else if(p0<0.38&&AUD.blinkPh>=0.38)audClick(false);}
+ audVilk(AUD.blinkSide,AUD.blinkPh<0.38);
+ if(!SND.ac||!SND.aud)return;const ac=SND.ac,t=ac.currentTime,A=SND.aud,on=running&&SND.on;
+ if(!running)audSet(SND.gain,0,t,0.1);else if(paused)updateSound(dt,false);
+ // törmäys
+ if(running&&crashes>AUD.prevCr)audCrash(Math.min(1,0.45+kmh/40));AUD.prevCr=crashes;
+ // jarrutus / rengasvinkuna
+ const BR=keys[' ']||((keys['arrowdown']||keys['s']||touch.b)&&car.v>1)||((keys['arrowup']||keys['w']||touch.f)&&car.v<-1);
+ const acc=(Math.abs(car.v)-AUD.prevV)/Math.max(dt,1e-3);AUD.prevV=Math.abs(car.v);
+ let sq=0;if(on&&!crane&&!paused&&!NO_SQUEAL.includes(vk)&&kmh>16&&(BR||acc<-7)){sq=Math.min(1,(kmh-16)/40)*(ENV.winter?0.3:ENV.rain?0.5:1)*(info&&info.onRoad===false?0.25:1)*(vk==='bike'?0.4:1);}
+ A.sqF.frequency.setTargetAtTime(1900+kmh*12+Math.random()*200,t,0.05);A.sqO.frequency.setTargetAtTime(1700+kmh*6+Math.sin(t*23)*40,t,0.03);
+ audSet(A.sqG,sq*0.06,t,0.04);audSet(A.sqTG,sq*0.016,t,0.04);
+ // nosturi: hydrauliikka + tukijalat
+ let hy=0;if(on&&isCrane(vk)&&typeof CR!=='undefined'){const ax=CR.ax||{};const a=Math.max(Math.abs(ax.slew||0),Math.abs(ax.luff||0),Math.abs(ax.tele||0),Math.abs(ax.hoist||0));const jm=Math.abs((CR.jack||0)+(CR.out||0)-AUD.prevJack)>1e-4?1:0;hy=crane?Math.min(1,a+jm*0.8):jm*0.8;A.hyO.frequency.setTargetAtTime(85+a*70+jm*30,t,0.08);}
+ AUD.prevJack=typeof CR!=='undefined'?(CR.jack||0)+(CR.out||0):0;audSet(A.hyG,hy*0.035,t,0.08);audSet(A.hyN,hy*0.008,t,0.08);
+ // ympäristö
+ const amb=on&&AUD.amb;const open=OPEN_VEH.includes(vk);
+ let w=(ENV.fog?0.003:ENV.winter?0.009:0.005)*(ENV.night?0.8:1)+(open?kmh/60*0.03:kmh/100*0.007);A.windF.frequency.setTargetAtTime(350+kmh*8,t,0.2);
+ audSet(A.windG,amb?Math.min(0.05,w):0,t,0.3);audSet(A.rainG,amb&&ENV.rain?0.03:0,t,0.4);
+ if(amb&&!ENV.winter&&!ENV.rain&&!ENV.night&&!ENV.fog){AUD.birdT-=dt;if(AUD.birdT<=0){audBird();AUD.birdT=(CFG.tod==='ilta'?9:4)+Math.random()*9;}}}
+// ----- äänenvoimakkuus: ruudun painike + valikko -----
+function audApply(){SND.on=!AUD.mute;if(SND.ac&&SND.master)SND.master.gain.setTargetAtTime(audGain(),SND.ac.currentTime,0.03);CFG.vol=AUD.vol;CFG.mute=AUD.mute;CFG.amb=AUD.amb;saveCFG();audUI();}
+function audIcon(){return AUD.mute||AUD.vol<=0?'🔇':AUD.vol>0.65?'🔊':AUD.vol>0.35?'🔉':'🔈';}
+function audUI(){const b=document.getElementById('snd');if(b){b.textContent=audIcon()+' Ääni';b.style.opacity=AUD.mute?0.45:1;b.title='Äänenvoimakkuus '+(AUD.mute?'mykistetty':Math.round(AUD.vol*100)+' %')+' (napauta vaihtaaksesi)';}
+ const r=document.getElementById('volR'),v=document.getElementById('volV'),m=document.getElementById('muteC'),a=document.getElementById('ambC');
+ if(r)r.value=Math.round(AUD.vol*100);if(v)v.textContent=Math.round(AUD.vol*100)+' %';if(m){m.classList.toggle('sel',AUD.mute);m.textContent=AUD.mute?'🔇 Mykistetty':'🔇 Mykistä';}if(a)a.classList.toggle('sel',AUD.amb);}
+function sndCycle(){audWake();if(AUD.mute){AUD.mute=false;AUD.vol=1;}else if(AUD.vol>0.65)AUD.vol=0.6;else if(AUD.vol>0.35)AUD.vol=0.3;else AUD.mute=true;audApply();say('Ääni: '+(AUD.mute?'mykistetty':Math.round(AUD.vol*100)+' %'),1);}
+(function audBoot(){document.getElementById('snd').onclick=sndCycle;
+ ['pointerdown','touchstart','keydown'].forEach(ev=>addEventListener(ev,audWake,{passive:true,capture:true}));
+ const r=document.getElementById('volR');if(r)r.addEventListener('input',()=>{AUD.vol=(+r.value)/100;if(AUD.vol>0)AUD.mute=false;audApply();});
+ if(r)r.addEventListener('change',()=>{audWake();if(typeof sfxTone==='function')sfxTone(880,880,0.12,0.06,'triangle');});
+ const m=document.getElementById('muteC');if(m)m.onclick=()=>{AUD.mute=!AUD.mute;audApply();};
+ const a=document.getElementById('ambC');if(a)a.onclick=()=>{AUD.amb=!AUD.amb;audApply();};
+ audUI();window.AUD=AUD;window.AUDF={audioFrame,audCrash,engEq,sndCycle,audApply,get SND(){return SND;}};})();
 
 // ==== 75-pizza.js ====
 // ---------- Pizzalähetti: Limingan Pizza & Kebab -> Tupos ----------
@@ -3369,7 +3540,7 @@ const camPos=new THREE.Vector3(),camLook=new THREE.Vector3(),_w=new THREE.Vector
 const $=id=>document.getElementById(id);
 let fpsE=30;
 function frame(now){const rdt=(now-last)/1000;const dt=Math.min(0.05,rdt);last=now;if(rdt>0)fpsE=fpsE*0.95+0.05/rdt;
- let info={onRoad:true,street:'',lim:0,mu:1};if(running)info=step(dt);if(running&&mode==='pizza')pizzaUpdate(dt,info);
+ let info={onRoad:true,street:'',lim:0,mu:1};if(running&&!tutPaused())info=step(dt);if(running&&mode==='pizza')pizzaUpdate(dt,info);if(running)tutUpdate(dt,info);audioFrame(dt,info);
  const mKey=vk+(mode==='pizza'?'|pz':'');if(modelKey!==mKey){if(model)scene.remove(model);if(trailer){scene.remove(trailer);trailer=null;}model=makeModel(vk);model.rotation.order='YZX';modelKey=mKey;scene.add(model);if(model.userData.trailer){trailer=model.userData.trailer;trailer.rotation.order='YZX';scene.add(trailer);}camInit=false;
   headSpot.position.set(0,0,0);}
  const fl=spec.fly>0?Math.sin(Math.min(1,spec.fly/4)*Math.PI)*14:(vk==='hevonen'&&spec.t>0?Math.sin((1-spec.t/0.9)*Math.PI)*1.3:0);
@@ -3409,7 +3580,7 @@ function frame(now){const rdt=(now-last)/1000;const dt=Math.min(0.05,rdt);last=n
   if(camMode===3){back=3;high=CD[vk]*mul*4*ext;}else{back=BK[vk]*mul*(camMode===1?1.9:1)*ext;high=HI[vk]*mul*(camMode===1?2.1:1)*(crane?2:1)*ext;}
   camPos.set(cx-fx*back,gy+fl+high,cz-fz*back);if(!camInit){cam.position.copy(camPos);camInit=true;}else cam.position.lerp(camPos,1-Math.exp(-dt*5));
   if(camMode===3)camLook.set(cx,gy+fl,cz);else if(crane)camLook.set(cx,gy+Math.max(4,(CR.hook.y-gy)*0.6),cz);else camLook.set(car.x+fx*3,gy+fl+1.1*(isCrane(vk)||vk==='lumiaura'?2:1),car.y+fz*3);cam.lookAt(camLook);}
- if(target){const ty=groundH(target.x,target.y);beacon.visible=true;beacon.position.set(target.x,ty,target.y);arrow.visible=!crane;arrow.position.set(car.x,gy+fl+V.wid*0.9+ARROWH[vk],car.y);arrow.rotation.y=-Math.atan2(target.y-car.y,target.x-car.x);arrow.scale.setScalar(isCrane(vk)?1.4:vk==='hevonen'?0.4:0.55);}else{beacon.visible=false;arrow.visible=false;}
+ if(target){const ty=groundH(target.x,target.y);const hideT=!!(target.rasti&&!target.arrowOn);beacon.visible=!hideT;beacon.position.set(target.x,ty,target.y);arrow.visible=!crane&&!hideT;arrow.position.set(car.x,gy+fl+V.wid*0.9+ARROWH[vk],car.y);arrow.rotation.y=-Math.atan2(target.y-car.y,target.x-car.x);arrow.scale.setScalar(isCrane(vk)?1.4:vk==='hevonen'?0.4:0.55);}else{beacon.visible=false;arrow.visible=false;}
  if(JOB.active&&JOB.phase!=='drive'){beacon.visible=false;}
  if(running)updateTraffic(dt);
  updateLabels();updateLamps(dt);updatePrecip(dt,cam.position.x,cam.position.y,cam.position.z);
@@ -3428,7 +3599,7 @@ function frame(now){const rdt=(now-last)/1000;const dt=Math.min(0.05,rdt);last=n
  const kmh=Math.round(Math.abs(car.v)*3.6);$('speedo').innerHTML=kmh+'<small>km/h'+(spec.fly>0?' · ilmassa':info.water?' · vesi':info.onRoad?'':' · maasto')+(running&&isCrane(vk)&&!crane&&(keys['shift']||keys['e']||touch.s)?' · kaikkipyöräohjaus':'')+(SV.urea?' · ⚠ AdBlue':'')+(running&&ENV.winter&&info.mu<0.7?' · liukas':running&&ENV.rain?' · märkä':'')+'</small>';
  let h='';if(target&&!target.job){const el=(performance.now()-tStart)/1000;const dist=Math.round(Math.hypot(target.x-car.x,target.y-car.y));h+='Kohde: <b>'+target.name+'</b>'+(target.kind!=='katu'?' ('+(KIND[target.kind]||target.kind)+')':'')+' · '+dist+' m<br>Aika <b>'+el.toFixed(0)+' s</b> · kulta '+target.gold+' / hopea '+target.T+' / pronssi '+Math.round(target.bronze)+' s<br>';}
  h+=svHud();if(JOB.active)h+=jobHud(crane);
- if(mode==='pizza'&&PZ.active)h+=pizzaHud();
+ if(mode==='pizza'&&PZ.active)h+=pizzaHud();h+=tutHud();
  h+='Pisteet <b>'+score+'</b> · 🥇'+gold+' 🥈'+silver+' 🥉'+bronze+(crashes?' · kolarit '+crashes:'')+(vk==='lumiaura'&&PLOW.m?' · aurattu '+PLOW.m+' m':'');$('hud').innerHTML=h;
  if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').textContent='';}
  sun.position.set(car.x+SUNDIR.x,SUNDIR.y,car.y+SUNDIR.z);sun.target.position.set(car.x,gy,car.y);sun.target.updateMatrixWorld();
@@ -3473,7 +3644,7 @@ function drawMini(){if(!mini)buildMini();const S=Math.min(160,innerWidth*0.32)*D
  ctx.globalAlpha=1;
  if(typeof PZ!=='undefined'&&PZ.active&&PZ.route&&PZ.route.pts.length>1){ctx.strokeStyle='#00e5ff';ctx.lineWidth=Math.max(2,2.5*DPR);ctx.lineJoin='round';ctx.beginPath();PZ.route.pts.forEach((q,i)=>{const p=mp(q[0],q[1]);if(i)ctx.lineTo(p[0],p[1]);else ctx.moveTo(p[0],p[1]);});ctx.stroke();}
  if(typeof PZ!=='undefined'&&PZ.active)for(const o of PZ.orders){if(o.done)continue;const p=mp(o.x,o.y);ctx.fillStyle=o.heat>60?'#ff7a1a':o.heat>30?'#ffc400':'#5ab4ff';ctx.beginPath();ctx.arc(p[0],p[1],3.5*DPR,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.stroke();}
- if(target){const p=mp(target.x,target.y);ctx.fillStyle='#ff3';ctx.beginPath();ctx.arc(p[0],p[1],4*DPR,0,7);ctx.fill();}
+ if(target&&!(target.rasti&&!target.arrowOn)){const p=mp(target.x,target.y);ctx.fillStyle='#ff3';ctx.beginPath();ctx.arc(p[0],p[1],4*DPR,0,7);ctx.fill();}
  if(running)for(const a of TR.agents){if(a.x===undefined||!a.mesh.visible)continue;const p=mp(a.x,a.y);ctx.fillStyle=a.type==='car'?'#9cf':a.type==='bike'?'#fc6':'#fff';ctx.fillRect(p[0]-DPR,p[1]-DPR,2*DPR,2*DPR);}
  const c=mp(car.x,car.y);ctx.translate(c[0],c[1]);ctx.rotate(car.h);ctx.fillStyle='#f33';ctx.beginPath();ctx.moveTo(6*DPR,0);ctx.lineTo(-4*DPR,-4*DPR);ctx.lineTo(-4*DPR,4*DPR);ctx.fill();ctx.restore();
  ctx.strokeStyle='#ffd400';ctx.lineWidth=1.5;ctx.strokeRect(x0,y0,S,S);ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(x0,y0+S-13*DPR,S,13*DPR);ctx.fillStyle='#fff';ctx.font=(10*DPR)+'px Arial';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(MININ[miniLvl]+' (M)',x0+4*DPR,y0+S-6.5*DPR);}
