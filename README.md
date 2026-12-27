@@ -8,6 +8,28 @@ alkuperäisestä [Tupos Ajot](https://github.com/mattiporkola/tupos-ajot) -pelis
 Peli on yksi `index.html`-tiedosto. Vain three.js-kirjasto ladataan CDN:stä, joten ensimmäinen
 käynnistys vaatii nettiyhteyden. Toimii tietokoneella ja puhelimessa (kosketusohjaimet).
 
+## Tutuksi-tehtävät ja äänet (26.12.2026)
+
+- **Tutuksi: rastiajo** (valikko → pelitapa): peli antaa Tupoksen oikean paikan nimen ja vihjeen (millainen paikka
+  se on), aja perille. 5 rastia kierroksessa, aika ja mitali (kulta/hopea/pronssi), +100 jos löydät ilman nuolta.
+  Vihjeet tulevat vähitellen (15 s: katu + suunta ja etäisyys, 35 s: nuoli) tai heti 💡-painikkeesta / N-näppäimellä.
+  Vaikeus *Tavallinen* tai *Helppo* (nuoli näkyy heti).
+- **Tutuksi: tietovisa**: aja vapaasti; kun ohitat tutun paikan, peli pysähtyy ja kysyy 2–4 vaihtoehdolla
+  (mikä paikka tämä on / millainen paikka / millä kadulla ajat). Vastaus napauttamalla tai näppäimillä 1–4.
+- Kohteet ovat vain pelin omia OpenStreetMap-nimikohteita (leikkipuistot, koulu, päiväkodit, kirjasto, Sale,
+  koirapuistot, uimapaikka, laavu ...). Epävarmat (social_facility) on jätetty pois; paikkoja ei ole keksitty.
+- Tulokset tallentuvat laitteelle (localStorage `tuposTutuksi`) ja näkyvät valikossa.
+- **Äänet** syntetisoidaan Web Audiolla (ei äänitiedostoja): moottori, jonka kierrokset seuraavat nopeutta
+  vaihteineen, vilkku (kääntyessä hitaasti, näkyy myös ruudulla), jarrutus/rengasvinkuna, törmäys, nosturin
+  hydrauliikka ja tukijalat sekä kevyt ympäristö (tuuli, sade, linnut). Äänet alkavat ensimmäisestä
+  kosketuksesta. Voimakkuus, mykistys ja ympäristöäänet valikossa; ruudun 🔊-painike vaihtaa 100 % → 60 % →
+  30 % → mykistetty. Asetus muistetaan.
+- Koodi: `src/72-tutuksi.js`, `src/73-aanet.js`. Testi: `node build.mjs --debug && node test/tutuksi.test.mjs`
+  (lisäksi `--gfx` ajaa myös gfxtestin). Suorituskykyvertailu vanhaan: `node build.mjs && node test/perf_vertailu.mjs 3 --visa`
+  (oikea GPU, CPU hidastettu 4x, laatu Matala, siemennetty Math.random, vanha = `_backup_src_2612/index.html`).
+- Suorituskyky 27.12.2026 (Intel UHD, 1280x720, CPU 4x, 3+3 ajoa): paikallaan vanha 31,6 / uusi 31,5 FPS (−0,2 %),
+  ajossa vanha 32,7 / uusi 33,1 FPS (+1,3 %), piirtokutsut 279 → 277. Peli ei raskaantunut.
+
 ## Uutta versiossa 2
 
 1. **Vuorokaudenaika ja sää**: aamu, päivä, ilta tai yö sekä selkeä, sade, sumu tai talvi.
